@@ -6,7 +6,13 @@ import type { ImportCounts } from "@/utils/csvImport/batches";
 import type { CsvRow } from "@/utils/csvImport/engine";
 import { resolveProductCodes } from "@/utils/masters";
 import { escapeLike, katakanaToHiragana, toHalfWidth } from "@/utils/textNormalize";
-import { normalizeEmail, parseOrderCsv, phoneDigits, type ParsedOrderEntry } from "@/utils/crossmall/csvSource";
+import {
+  normalizeEmail,
+  parseOrderCsv,
+  phoneDigits,
+  type ParsedOrderCsv,
+  type ParsedOrderEntry,
+} from "@/utils/crossmall/csvSource";
 import { getCrossmallCutoverDate, rebuildOrderSales } from "@/utils/crossmall/laterLinks";
 import type { NormalizedOrder, PaymentStatus, Shop } from "@/utils/crossmall/types";
 
@@ -81,7 +87,11 @@ type ExistingOrderRow = { crossmall_order_no: string; raw_row: unknown; ordered_
 export const planOrderImport = async (header: string[], rows: CsvRow[]): Promise<OrderImportPlan> => {
   const parsed = parseOrderCsv(header, rows);
   if (!parsed.ok) return parsed;
+  return planParsedOrders(parsed);
+};
 
+// EV-03 手順7・8(CSV・API の共通): 整えた注文を商品マスタ・今の受注と比べて分ける。API の取り込み(EV-09)からも呼ぶ
+export const planParsedOrders = async (parsed: Extract<ParsedOrderCsv, { ok: true }>): Promise<OrderImportPlan> => {
   // 手順7 CH-08 商品コードで商品マスタを引く(読み替えの表 product_code_aliases も見る。CMN-02 の resolveProductCodes)
   const codes = [...new Set(parsed.entries.flatMap((e) => e.order?.items.map((i) => i.productCode) ?? []))];
   const products = await resolveProductCodes("crossmall", codes);
@@ -273,6 +283,9 @@ export const applyOrders = async (
         ship_address1 = excluded.ship_address1, ship_address2 = excluded.ship_address2, ship_phone = excluded.ship_phone,
         payment_method = excluded.payment_method, payment_status = excluded.payment_status,
         requested_delivery_date = excluded.requested_delivery_date, customer_note = excluded.customer_note,
+        -- B-02 0.5: 備考が変わったら AI でもう一度調べる(B-02 01 9.2)
+        note_ai_checked_at = case when orders.customer_note is distinct from excluded.customer_note then null
+                                  else orders.note_ai_checked_at end,
         subtotal = excluded.subtotal, shipping_fee = excluded.shipping_fee, discount = excluded.discount,
         tax = excluded.tax, total = excluded.total, raw_row = excluded.raw_row, import_batch_id = excluded.import_batch_id
       returning id, crossmall_order_no, (xmax = 0) as inserted`;

@@ -66,13 +66,21 @@ const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
   // D-04 特注の仕様確認・概算見積(02 の G02・G04)
   { group: "問い合わせ", href: "/admin/inquiries/custom", label: "特注", feature: "inquiries" },
   { group: "問い合わせ", href: "/admin/inquiries/price-items", label: "単価表", feature: "inquiry_settings" },
+  // D-05 見込み顧客の管理(02 の G01。最小限の版)
+  { group: "問い合わせ", href: "/admin/inquiries/leads", label: "見込み顧客", feature: "inquiries" },
   // D-06 返品依頼への回答(02 の G02。「問い合わせ ＞ 返品」)
   { group: "問い合わせ", href: "/admin/inquiries/returns", label: "返品", feature: "inquiries" },
   // B-01 CROSS MALL からの受注・在庫の取り込み(02 の G01・G05)
   { group: "受注・在庫", href: "/admin/orders", label: "受注", feature: "orders" },
   // B-02 例外注文の抽出(02 の G01)
   { group: "受注・在庫", href: "/admin/orders/exceptions", label: "例外注文", feature: "orders", badge: "exceptions_open" },
+  // B-02 在庫の引当・出荷指示・送り状データ(02 の G03。版0.6 最小限の版)
+  { group: "受注・在庫", href: "/admin/orders/shipping", label: "出荷指示", feature: "orders" },
   { group: "受注・在庫", href: "/admin/inventory", label: "在庫", feature: ["orders", "inventory"] },
+  // B-03 在庫の増減(02 の G02。最小限の版)
+  { group: "受注・在庫", href: "/admin/inventory/movements", label: "在庫の増減", feature: "inventory" },
+  // B-04 循環棚卸(02 の G01。最小限の版。01 10章)
+  { group: "受注・在庫", href: "/admin/stocktake", label: "循環棚卸", feature: "inventory" },
   // A-01 売上データの取り込み・A-02 ABC分析・A-03 需要予測・発注の提案・A-05 在庫指標(各 02 の画面一覧)
   { group: "売上・発注", href: "/admin/sales", label: "売上", feature: "sales" },
   { group: "売上・発注", href: "/admin/sales/import", label: "売上の取り込み", feature: "sales" },
@@ -81,6 +89,8 @@ const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
   { group: "売上・発注", href: "/admin/purchase-orders", label: "発注", feature: "sales" },
   { group: "売上・発注", href: "/admin/forecast/festivals", label: "祭礼カレンダー", feature: "sales" },
   { group: "売上・発注", href: "/admin/sales/dashboard", label: "在庫の指標", feature: "sales" },
+  // A-04 工場への製造指示(02 の G01。最小限の版)
+  { group: "売上・発注", href: "/admin/production", label: "製造指示", feature: "production" },
   // C-01 納品書の読み取り(02 の G01・G04)
   { group: "仕入・検収", href: "/admin/purchasing/slips", label: "納品書", feature: "purchasing" },
   { group: "仕入・検収", href: "/admin/purchasing/item-codes", label: "品番の対応表", feature: "purchasing" },

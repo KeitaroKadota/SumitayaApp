@@ -3,8 +3,15 @@
 // みるきーの src/app/api/cron/* の外枠(CRON_SECRET の確認・結果の記録・二重実行の防止)を参考にし、
 // 二重実行の防止はシートの代わりに cron_runs の重複不可の制約で行う。
 import { ATTENDANCE_CHECK_JOB, runAttendanceCheck } from "@/utils/attendanceCron";
+import { CROSSMALL_API_SYNC_JOB, isCrossmallApiConfigured, runCrossmallApiSyncJob } from "@/utils/crossmallApiSync";
 import { query } from "@/utils/db";
+import { FORECAST_AUTO_JOB, runForecastAuto } from "@/utils/forecastAuto";
 import { todayJST } from "@/utils/jst";
+import { LEAD_FOLLOW_JOB, runLeadFollowJob } from "@/utils/leads";
+import { ORDER_EXCEPTIONS_CHECK_JOB, runOrderExceptionsCheck } from "@/utils/orderNoteAi";
+import { PRODUCTION_DRAFTS_JOB, runProductionDraftsJob } from "@/utils/productionOrders";
+import { SHIPMENT_ALLOCATION_JOB, runShipmentAllocationJob } from "@/utils/shipments";
+import { STOCKTAKE_SELECTION_JOB, isStocktakeDay, runStocktakeSelectionJob } from "@/utils/stocktake";
 import { runTaskDigest, taskDigestRunsOn } from "@/utils/taskDigest";
 
 export type DailyJob = {
@@ -33,6 +40,33 @@ const ERROR_MAX = 500;
 const JOBS_BEFORE_DIGEST: DailyJob[] = [
   // 1番目: E-02 勤怠のチェック(前の日まで。その日の異常のタスクをまとめ通知に載せるため先に動かす。E-02 03 EV-12)
   { name: ATTENDANCE_CHECK_JOB, feature: "E-02", run: runAttendanceCheck },
+  // 2番目: B-04 循環棚卸の対象選び(【仮】月曜だけ。B-04 03 EV-01、01 10章)
+  {
+    name: STOCKTAKE_SELECTION_JOB,
+    feature: "B-04",
+    runOn: isStocktakeDay,
+    skipReason: "not_run_day",
+    run: runStocktakeSelectionJob,
+  },
+  // 2番目の続き: B-01 CROSS MALL の API で注文・在庫を取り込む(B-02 の調べ直し・引当より前。B-01 03 EV-09。2026-12-01 追加)。
+  // API のキーが無い間(未接続)は動かさず skipped
+  {
+    name: CROSSMALL_API_SYNC_JOB,
+    feature: "B-01",
+    runOn: isCrossmallApiConfigured,
+    skipReason: "not_configured",
+    run: runCrossmallApiSyncJob,
+  },
+  // 3番目: B-02 例外注文の調べ直し・AIによる備考の確認・タスクの出し直し(B-02 01 9.3。2026-11-25 追加)
+  { name: ORDER_EXCEPTIONS_CHECK_JOB, feature: "B-02", run: () => runOrderExceptionsCheck() },
+  // 3番目の続き: B-02 在庫の引当・出荷指示の下書きとタスク(例外の調べ直しの後。B-02 01 10章。2026-12-01 追加)
+  { name: SHIPMENT_ALLOCATION_JOB, feature: "B-02", run: runShipmentAllocationJob },
+  // 4番目: A-03 予測の自動計算(新しい売上・在庫が取り込まれていた日だけ。A-03 01 12.1。2026-11-25 追加)
+  { name: FORECAST_AUTO_JOB, feature: "A-03", run: runForecastAuto },
+  // 5番目: A-04 製造指示の下書きの自動作成(工場で作る候補・受注した特注から。予測のすぐ後。A-04 01 7章。2026-12-01 追加)
+  { name: PRODUCTION_DRAFTS_JOB, feature: "A-04", run: runProductionDraftsJob },
+  // 6番目: D-05 見込み顧客の更新(特注の案件からの登録・見込み度の計算し直し)とフォローのタスク(D-05 03 EV-02。2026-12-01 追加)
+  { name: LEAD_FOLLOW_JOB, feature: "D-05", run: runLeadFollowJob },
 ];
 
 // 最後は必ず毎朝のまとめ通知(その日のチェックで出たタスクもまとめに入れるため)

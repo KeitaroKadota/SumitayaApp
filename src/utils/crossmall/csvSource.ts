@@ -22,12 +22,12 @@ import {
 import type { NormalizedOrder, NormalizedOrderItem, NormalizedStock, PaymentStatus, Shop } from "./types";
 
 // 金額の上限(integer に入る範囲。00_共通設計 7.3)
-const MAX_AMOUNT = 2_000_000_000;
+export const MAX_AMOUNT = 2_000_000_000;
 // 数量の上限(CH-04)
-const MAX_QUANTITY = 99_999;
+export const MAX_QUANTITY = 99_999;
 
 // 【仮】文字の項目の長さの上限(DB の CHECK と同じ値。00_仮決め一覧 B-01-仮-13)
-const MAX_LENGTHS: Partial<Record<OrderField, number>> = {
+export const MAX_LENGTHS: Partial<Record<OrderField, number>> = {
   crossmallOrderNo: 100,
   shopOrderNo: 100,
   crossmallStatus: 100,
@@ -134,7 +134,7 @@ const parseInteger = (value: string, min: number, max: number): number | null | 
 };
 
 // CH-05 販路
-const toShop = (value: string): Shop | null => {
+export const toShop = (value: string): Shop | null => {
   if (!value.trim()) return null;
   return SHOP_RULES.find((r) => includesAny(value, r.keywords))?.shop ?? null;
 };
@@ -144,7 +144,7 @@ const toPaymentStatus = (value: string): PaymentStatus =>
   value.trim() ? (PAYMENT_STATUS_RULES.find((r) => includesAny(value, r.keywords))?.status ?? "unknown") : "unknown";
 
 // CH-06 郵便番号: 数字以外を取り除き、7桁ならそのまま、それ以外は元の文字のまま
-const toPostalCode = (value: string): string | null => {
+export const toPostalCode = (value: string): string | null => {
   const s = value.trim();
   if (!s) return null;
   const digits = toHalfWidth(s).replace(/\D/g, "");

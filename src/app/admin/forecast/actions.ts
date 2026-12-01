@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/utils/auth";
+import { syncForecastTasks } from "@/utils/forecastAuto";
 import { createDraftsFromSuggestions, runForecast } from "@/utils/forecastServer";
 import { todayJST } from "@/utils/jst";
 
@@ -17,6 +18,8 @@ export async function runForecastAction(_prev: ForecastActionState, _formData: F
   // 手順2〜8
   const result = await runForecast(todayJST(), me.id);
   if (!result.ok) return { error: result.error, notes: [] };
+  // 0.5 発注の提案・工場で作る候補のタスクを出し直す(A-03 01 12.2。失敗しても計算の結果は残す)
+  await syncForecastTasks();
   // 手順9 G01 を開き直す
   revalidatePath("/admin/forecast");
   redirect(

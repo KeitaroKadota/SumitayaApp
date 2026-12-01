@@ -22,6 +22,10 @@ import { LinkButton } from "@/components/LinkButton";
 import { Pagination } from "@/components/Pagination";
 import { Select } from "@/components/Select";
 import { TextInput } from "@/components/TextInput";
+import { CrossmallApiPanel } from "./CrossmallApiPanel";
+
+// 「今すぐ取り込む」(CROSS MALL の API。B-01 EV-10)の Server Action の時間の上限(注文・在庫それぞれ35秒まで API を呼び、登録する)
+export const maxDuration = 120;
 
 const str = (v: string | string[] | undefined): string => (typeof v === "string" ? v.trim() : "");
 
@@ -116,6 +120,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             : `最後の取り込み: ${formatDateTime(latest.at)} 失敗しました${latest.message ? `（${latest.message}）` : ""}`
           : "まだ取り込んでいません。"}
       </p>
+      {/* CROSS MALL の API の状態と「今すぐ取り込む」(EV-10。未接続なら案内だけ) */}
+      <CrossmallApiPanel apiSync={str(params.api_sync)} />
       {/* 例外の案内(未対応があるときだけ)。B-02 の例外注文の一覧へ */}
       {openExceptions > 0 && (
         <Alert tone="warning">

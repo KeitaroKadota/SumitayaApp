@@ -3,7 +3,11 @@
 // (Server Action で送れる大きさは1MBまでで、広げる設定は試験段階の機能のため)。画面(CrossmallImportForm)から fetch で送り、結果を JSON で返す。
 // 先頭で requireAccess を呼ぶ。未ログインなどのときはログイン画面などへの移動(redirect)になる。
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireAccess } from "@/utils/auth";
+import { syncExceptionTask } from "@/utils/orderExceptions";
+import { NOTE_AI_CALLS_AFTER_IMPORT, checkOrderNotesWithAi } from "@/utils/orderNoteAi";
+import { allocateAndSyncTask } from "@/utils/shipments";
 import { transaction } from "@/utils/db";
 import { ENCODING_LABELS } from "@/utils/csvImport/decode";
 import { readUploadedCsv } from "@/utils/csvImport/engine";
@@ -26,8 +30,9 @@ import {
   type OrderPlanKind,
 } from "@/utils/orders";
 
-// 初回に過去分をまとめて入れる場合を考え、実行時間の上限を長めにする(商品の取り込みと同じ)
-export const maxDuration = 60;
+// 初回に過去分をまとめて入れる場合を考え、実行時間の上限を長めにする(商品の取り込みと同じ)。
+// B-02 0.5: 登録の後に応答を返してから AI で備考を調べる(after)ため、その分を足して120秒にする
+export const maxDuration = 120;
 
 const NEXT = "/admin/orders/import";
 const READ_OPTIONS = crossmallReadOptions(ORDER_CSV_MAX_ROWS);
@@ -205,6 +210,18 @@ export async function POST(request: Request) {
     console.error("例外注文を調べられませんでした:", e instanceof Error ? e.message : e);
     exceptions = ",failed";
   }
+  // B-02 0.5: 応答を返した後に、AIで備考を調べ(1回まで)、例外注文のタスクを出し直す(B-02 01 9.1・9.2)。
+  // 途中で止まっても、調べていない注文は翌朝の定期処理で調べる
+  after(async () => {
+    try {
+      await checkOrderNotesWithAi(NOTE_AI_CALLS_AFTER_IMPORT);
+    } catch (e) {
+      console.error("備考をAIで調べられませんでした:", e instanceof Error ? e.message : e);
+    }
+    await syncExceptionTask();
+    // B-02 0.6: 例外の無い注文の在庫を引き当て、出荷指示を作る(B-02 01 10章)
+    await allocateAndSyncTask();
+  });
 
   // 手順7: G01 へ(?imported=新規,更新[,例外の数|failed]&sales_skipped=積み上げなかった組の数)
   revalidatePath("/admin/orders");

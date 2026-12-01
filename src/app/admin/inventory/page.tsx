@@ -93,6 +93,11 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
       ) : (
         <p className="text-sm">CROSS MALL の在庫: {formatDateTime(syncedAt)} 時点</p>
       )}
+      {/* B-03 01 7章: 取り込んだ後の増減(検収・完成品の受け入れ・返品)を足し引きしている */}
+      <p className="text-sm text-ink-muted">
+        ※ 在庫数には、取り込んだ後に登録した在庫の増減（仕入れの入荷・完成品の受け入れ・返品など）を足し引きしています。次の取り込みで CROSS MALL
+        の数に置き換わります。
+      </p>
 
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4">
         <Field id="q" label="検索">

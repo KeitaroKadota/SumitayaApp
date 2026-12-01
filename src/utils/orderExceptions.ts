@@ -1,16 +1,19 @@
 // 例外注文(B-02)のDBの読み書き(03 EV-01〜EV-04、04 CH-12・CH-13)。
 // 権限チェックはしない(呼ぶ側の画面・操作で requireAccess("orders") を済ませている前提)。
-// ルールの判定は orderExceptionRules.ts の計算で行う(AIは使わない)。スクロール360への出荷の依頼は作らない(2026-11-08 決定)。
+// ルールの判定は orderExceptionRules.ts の計算で行う。AIによる備考の確認(ai_note。0.5)は orderNoteAi.ts。
+// スクロール360への出荷の依頼は作らない(2026-11-08 決定)。
 import { query, transaction, type SqlLike } from "@/utils/db";
 import { addDays } from "@/utils/holidays";
 import { combineDateTimeJST, todayJST } from "@/utils/jst";
 import {
+  AI_EXCEPTION_RULES,
   checkOrderExceptions,
   customerKeyOf,
   type ExceptionOrderInput,
   type OrderExceptionRule,
 } from "@/utils/orderExceptionRules";
 import type { PaymentStatus, Shop } from "@/utils/crossmall/types";
+import { completeTasksBySource, createTask } from "@/utils/tasks";
 
 export const ORDER_EXCEPTIONS_URL = "/admin/orders/exceptions";
 export const orderUrl = (id: string) => `/admin/orders/${encodeURIComponent(id)}`;
@@ -167,6 +170,7 @@ const detectChunk = async (ids: string[]): Promise<DetectResult> => {
       await tx`
         update order_exceptions set still_matches = false
         where order_id = any(${checkedIds}::uuid[]) and still_matches
+          and rule_code <> all(${[...AI_EXCEPTION_RULES]}::text[])
           and (order_id::text || ':' || rule_code) <> all(${keep}::text[])`;
     }
     // 手順2: キャンセルの注文は、残っている理由を「もう当たっていない」にする
@@ -355,3 +359,37 @@ export const resolveOrderExceptions = async (orderId: string, note: string | nul
     await tx`update orders set exception_status = 'resolved' where id = ${orderId}`;
     return true;
   });
+
+// ---- 0.5 例外注文のタスク(B-02 01 9.1) ----
+
+const TASK_TYPE = "order_exception";
+const TASK_SOURCE_FEATURE = "B-02";
+const TASK_SOURCE_ID = "open";
+
+// 未対応の例外注文の数で、タスクを出し直す(1件だけ。件数を件名に入れる)。0件なら完了にする。
+// 失敗してもエラーにしない(例外の記録は残っているため)。未対応の件数を返す(数えられなければ null)
+export const syncExceptionTask = async (): Promise<number | null> => {
+  try {
+    const [row] = await query(
+      (sql) => sql<{ n: number }[]>`select count(*)::int as n from orders where exception_status = 'open' and not is_cancelled`
+    );
+    const n = row?.n ?? 0;
+    if (n === 0) {
+      await completeTasksBySource(TASK_SOURCE_FEATURE, TASK_SOURCE_ID, { types: [TASK_TYPE], note: "未対応の例外注文が0件になりました" });
+      return 0;
+    }
+    await createTask({
+      type: TASK_TYPE,
+      title: `【例外注文】未対応の例外注文が ${n} 件あります`,
+      body: "エージェントが、出荷の前に人が確かめるべき注文を見つけました。一覧で理由を確かめ、対応したら「対応済みにする」を押してください。",
+      assigneeFeatureKey: "orders",
+      sourceFeature: TASK_SOURCE_FEATURE,
+      sourceId: TASK_SOURCE_ID,
+      linkUrl: ORDER_EXCEPTIONS_URL,
+    });
+    return n;
+  } catch (e) {
+    console.error("例外注文のタスクを出せませんでした:", e instanceof Error ? e.message : e);
+    return null;
+  }
+};

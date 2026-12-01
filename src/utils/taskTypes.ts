@@ -20,12 +20,22 @@ export const TASK_TYPES = {
   attendance_alert_self: { label: "勤怠の確認", feature: "E-02", manualComplete: false },
   // E-04 受け取った請求書の確認。「確認して支払予定にする」「取り消す」で E-04 が自動で完了にする(E-04 03 の 0.4)
   payable_review: { label: "受け取った請求書の確認", feature: "E-04", manualComplete: false },
-  // B-04 今週の棚卸(【仮】B-04 で決める)
+  // B-04 今週の棚卸(B-04 01 10章。全部数えると B-04 が自動で完了にする)
   stocktake: { label: "今週の棚卸", feature: "B-04", manualComplete: true },
+  // B-02 例外注文の確認(B-02 01 9.1。未対応が0件になると B-02 が自動で完了にする)
+  order_exception: { label: "例外注文の確認", feature: "B-02", manualComplete: false },
+  // B-02 出荷指示の確認(B-02 01 10.5。出荷待ち・在庫不足が0件になると B-02 が自動で完了にする)
+  shipment_check: { label: "出荷指示の確認", feature: "B-02", manualComplete: false },
+  // A-03 発注の提案・工場で作る候補の確認(A-03 01 12.2。次の計算で0品なら A-03 が自動で完了にする)
+  order_suggestion: { label: "発注の提案の確認", feature: "A-03", manualComplete: true },
+  production_suggestion: { label: "工場で作る候補の確認", feature: "A-03", manualComplete: true },
+  // A-04 製造指示の下書きの確認(社長あて。下書きが0件になると A-04 が自動で完了にする)と、工場への製造指示(完成・取消で自動で完了。A-04 01 7.1)
+  production_draft: { label: "製造指示の下書きの確認", feature: "A-04", manualComplete: false },
+  production_order: { label: "製造指示", feature: "A-04", manualComplete: false },
   // C-02 検収の確認(C-02 の 01 の 7章・9章 #8 の仮の値)
   receiving_check: { label: "検収の確認", feature: "C-02", manualComplete: false },
-  // D-05 見込み顧客のフォロー(【仮】D-05 で決める)
-  lead_follow: { label: "見込み顧客のフォロー", feature: "D-05", manualComplete: true },
+  // D-05 見込み顧客のフォロー(D-05 01 7章。見込み顧客の画面で「フォローの記録を足す」と D-05 が自動で完了にする。【仮】D-05-仮-09)
+  lead_follow: { label: "見込み顧客のフォロー", feature: "D-05", manualComplete: false },
 } as const satisfies Record<string, TaskTypeInfo>;
 
 export type TaskType = keyof typeof TASK_TYPES;

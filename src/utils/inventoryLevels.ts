@@ -1,14 +1,17 @@
 // 商品ごとの在庫(inventory_levels)の取り込み・一覧と、在庫数を引く関数(B-01 01 6.3・7.1・7.3、03 EV-05〜EV-08、
 // 04 CH-08・CH-11・CH-12)。権限チェックはしない(呼ぶ側の画面・操作で済ませている前提)。
-// 在庫数(quantity)は B-01 だけが書く。初回は CROSS MALL の在庫CSVの値を正として、取り込むたびに上書きする。
+// 在庫数(quantity)は CROSS MALL の在庫CSVの値を正として、取り込むたびに上書きする。取り込みの間は B-03 の在庫の増減
+// (src/utils/inventoryMovements.ts)が増減の数を足し引きする(理論在庫。B-03 01 7章)。
 import { query, type Sql, type TransactionSql } from "@/utils/db";
 import type { ImportCounts } from "@/utils/csvImport/batches";
 import type { CsvRow } from "@/utils/csvImport/engine";
 import { resolveProductCodes } from "@/utils/masters";
 import { escapeLike } from "@/utils/textNormalize";
 import { DEFAULT_LOCATION_CODE } from "@/utils/crossmall/csvMapping";
-import { parseStockCsv, type ParsedStockEntry } from "@/utils/crossmall/csvSource";
+import { parseStockCsv, type ParsedStockCsv, type ParsedStockEntry } from "@/utils/crossmall/csvSource";
 import type { NormalizedStock } from "@/utils/crossmall/types";
+import { getReservedQuantity } from "@/utils/shipments";
+import { SHIPPING_RULES } from "@/utils/shippingRules";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,7 +62,11 @@ export type StockImportPlan =
 export const planStockImport = async (header: string[], rows: CsvRow[]): Promise<StockImportPlan> => {
   const parsed = parseStockCsv(header, rows);
   if (!parsed.ok) return parsed;
+  return planParsedStocks(parsed);
+};
 
+// EV-05 手順4・5(CSV・API の共通): 整えた在庫を商品マスタ・今の在庫と比べて分ける。API の取り込み(EV-09)からも呼ぶ
+export const planParsedStocks = async (parsed: Extract<ParsedStockCsv, { ok: true }>): Promise<StockImportPlan> => {
   // 手順4 CH-08 商品コードで商品マスタを引く(読み替えの表も見る)
   const codes = [...new Set(parsed.entries.filter((e) => e.stock).map((e) => e.productCode))];
   const products = await resolveProductCodes("crossmall", codes);
@@ -299,5 +306,12 @@ export const getStock = async (productId: string): Promise<StockInfo | null> => 
       where product_id = ${productId} and location_code = ${DEFAULT_LOCATION_CODE}`
   );
   const r = rows[0];
-  return r ? { quantity: r.quantity, available: r.available_quantity, syncedAt: r.synced_at } : null;
+  if (!r) return null;
+  // B-02 0.6: CSVに引き当て可能な数が無いときは、このシステムで出荷待ちに確保した数を引いた「売れる在庫」を返す
+  // (在庫を管理していない商品〔999以上〕は引かない。B-02 01 10.3、【仮】B-02-仮-25)
+  if (r.available_quantity === null && r.quantity < SHIPPING_RULES.unmanagedStockMin) {
+    const reserved = await getReservedQuantity(productId);
+    if (reserved > 0) return { quantity: r.quantity, available: r.quantity - reserved, syncedAt: r.synced_at };
+  }
+  return { quantity: r.quantity, available: r.available_quantity, syncedAt: r.synced_at };
 };

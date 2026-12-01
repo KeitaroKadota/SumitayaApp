@@ -4,6 +4,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { runDailyJobs } from "@/utils/cron";
 
+// A-03 の予測の自動計算(商品 約17,000点)のため、時間の上限を300秒にする(00_共通設計 7.1。2026-11-25)
+export const maxDuration = 300;
+
 export async function GET(request: NextRequest) {
   // CH-14: Authorization が Bearer {CRON_SECRET} と同じであること。CRON_SECRET が無いときはだれからの呼び出しも 401
   const secret = process.env.CRON_SECRET;

@@ -30,6 +30,7 @@ import { callGeminiJson, type AiFailureDetail } from "@/utils/gemini";
 import { CLOSED_INQUIRY_MESSAGE, UUID_PATTERN, saveReplyDraft } from "@/utils/inquiries";
 import { INQUIRY_LIMITS } from "@/utils/inquiryRules";
 import { todayJST } from "@/utils/jst";
+import { syncLeadForQuote } from "@/utils/leads";
 import { listActiveEmployees } from "@/utils/masters";
 import { quoteCustomerText } from "@/utils/prompts/common";
 import {
@@ -149,6 +150,8 @@ export async function createQuoteFromInquiry(inquiryId: string): Promise<void> {
     redirect(`${inquiryUrl(inquiry.id)}?error=save`);
   }
   if (!result.ok) redirect(quoteUrl(result.existingId));
+  // D-05 見込み顧客に自動で登録する(失敗しても止めない。D-05 03 EV-01)
+  await syncLeadForQuote(result.id);
 
   // 手順5
   revalidatePath(LIST_URL);
@@ -204,6 +207,8 @@ export async function saveQuoteSpec(quoteId: string, _prev: FormState, formData:
     params.set("done", "spec");
     if (cleared) params.set("cleared", "1");
   }
+  // D-05 見込み度を計算し直す(失敗しても止めない。D-05 03 EV-01)
+  await syncLeadForQuote(quote.id);
   revalidatePath(LIST_URL);
   revalidatePath(quoteUrl(quote.id));
   redirect(`${quoteUrl(quote.id)}?${params.toString()}`);
@@ -484,6 +489,8 @@ export async function recordFactoryRequestAction(quoteId: string, _prev: FormSta
     console.error("工場への依頼を記録できませんでした:", e instanceof Error ? e.message : e);
   }
   if (!ok) return { errors: {}, formError: "記録できませんでした。時間をおいてもう一度お試しください。", values };
+  // D-05 見込み度を計算し直す(失敗しても止めない。D-05 03 EV-01)
+  await syncLeadForQuote(quote.id);
 
   revalidatePath(LIST_URL);
   revalidatePath(quoteUrl(quote.id));
@@ -525,6 +532,8 @@ export async function changeQuoteStatusAction(quoteId: string, _prev: FormState,
     return { errors: {}, formError: SAVE_FAILED, values };
   }
   if (!ok) return { errors: {}, formError: "ほかの人が先に変えました。画面を開き直してください。", values };
+  // D-05 見込み度・フォロー日を計算し直す(失敗しても止めない。D-05 03 EV-01)
+  await syncLeadForQuote(quote.id);
 
   revalidatePath(LIST_URL);
   revalidatePath(quoteUrl(quote.id));

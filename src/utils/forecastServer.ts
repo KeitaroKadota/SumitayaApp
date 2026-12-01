@@ -97,7 +97,8 @@ export type RunForecastResult =
   | { ok: true; products: number; needOrder: number; production: number; failed: number }
   | { ok: false; error: string };
 
-const loadAndCalc = async (tx: TransactionSql, today: string, by: string): Promise<RunForecastResult> => {
+// by: 計算した人(定期処理から自動で計算したときは空。A-03 01 12.1)
+const loadAndCalc = async (tx: TransactionSql, today: string, by: string | null): Promise<RunForecastResult> => {
   const d = FORECAST_DEFAULTS;
   // 手順2 CH-01
   const prereq = await checkForecastPrereq(today, tx);
@@ -299,7 +300,7 @@ const loadAndCalc = async (tx: TransactionSql, today: string, by: string): Promi
   return { ok: true, products: plans.length, needOrder, production, failed };
 };
 
-export const runForecast = async (today: string, by: string): Promise<RunForecastResult> => {
+export const runForecast = async (today: string, by: string | null): Promise<RunForecastResult> => {
   let result: RunForecastResult;
   try {
     // 計算の全体を1つのトランザクションにし、その間はアドバイザリーロックで、ほかの人の計算を止める(CH-01)

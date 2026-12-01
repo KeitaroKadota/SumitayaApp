@@ -128,6 +128,10 @@ export default async function ForecastPage({ searchParams }: { searchParams: Pro
           <LinkButton href="/admin/purchase-orders">発注</LinkButton>
         </div>
       </div>
+      {/* 0.5 自動で動くことの説明(A-03 01 12.3) */}
+      <p className="text-sm text-ink-muted">
+        予測は、毎朝、新しい売上・在庫が取り込まれていれば自動で計算し直します。予測と実績のずれは、次の計算で自動で補正します（直近8週の実績÷予測。0.7〜1.3倍）。発注が要りそうな商品があれば、タスクでお知らせします。
+      </p>
 
       {calculated !== null && (
         <Alert tone="success">

@@ -38,6 +38,8 @@ export const AI_PURPOSES = {
   delivery_slip_ocr: { featureId: "C-01", label: "納品書の読み取り" },
   received_invoice_read: { featureId: "E-04", label: "受け取った請求書の読み取り" },
   expense_receipt_read: { featureId: "E-07", label: "領収書の読み取りと勘定科目の案" },
+  // 0.5 補助金対応(B-02 01 9.2)
+  order_note_check: { featureId: "B-02", label: "注文の備考の確認" },
 } as const;
 export type AiPurpose = keyof typeof AI_PURPOSES;
 

@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccess } from "@/utils/auth";
 import { RESOLUTION_NOTE_MAX } from "@/utils/orderExceptionRules";
-import { ORDER_EXCEPTIONS_URL, orderUrl, recheckRecentOrders, resolveOrderExceptions } from "@/utils/orderExceptions";
+import { ORDER_EXCEPTIONS_URL, orderUrl, recheckRecentOrders, resolveOrderExceptions, syncExceptionTask } from "@/utils/orderExceptions";
+import { NOTE_AI_CALLS_AFTER_IMPORT, checkOrderNotesWithAi } from "@/utils/orderNoteAi";
 import { formText } from "@/utils/textNormalize";
 
 // ---- EV-02 「例外を調べ直す」(G01) ----
@@ -17,6 +18,13 @@ export async function recheckOrderExceptions(): Promise<void> {
   try {
     // 手順2・3
     result = await recheckRecentOrders();
+    // 0.5 AIで備考を調べ(1回まで)、タスクを出し直す(B-02 01 9.1・9.2。失敗しても調べ直しの結果は出す)
+    try {
+      await checkOrderNotesWithAi(NOTE_AI_CALLS_AFTER_IMPORT);
+    } catch (e) {
+      console.error("備考をAIで調べられませんでした:", e instanceof Error ? e.message : e);
+    }
+    await syncExceptionTask();
   } catch (e) {
     console.error("例外注文を調べ直せませんでした:", e instanceof Error ? e.message : e);
     redirect(`${ORDER_EXCEPTIONS_URL}?rechecked=failed`);
@@ -48,6 +56,8 @@ export async function resolveOrderExceptionsAction(orderId: string, _prev: Resol
     console.error("例外を対応済みにできませんでした:", e instanceof Error ? e.message : e);
     return { error: "保存できませんでした。時間をおいてもう一度お試しください。", done: false, note };
   }
+  // 0.5 タスクを出し直す(未対応が0件なら完了。B-02 01 9.1)
+  if (ok) await syncExceptionTask();
   // 手順6(CH-12 で別の人が先に対応済みにしていたら、何もせずに画面を新しくする)
   revalidatePath(orderUrl(orderId));
   revalidatePath(ORDER_EXCEPTIONS_URL);

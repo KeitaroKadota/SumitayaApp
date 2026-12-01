@@ -2,9 +2,10 @@
 // 権限チェックはしない(呼ぶ側の画面・操作で requireAccess("purchasing") を済ませている前提。C-01 の確定からも呼ぶ)。
 // 照合の計算は receivingMatch.ts。発注の入荷済みの数と状態は A-03 の recordReceipt・cancelReceipt に書いてもらう
 // (C-02 は発注のテーブルに直接書かない。01 6.2)。
-// 【仮】B-03(在庫の増減の記録 inventory_movements・recordMovement)がまだ無いので、検収で在庫の記録は作らない。
-// movement_id は空のまま(00_仮決め一覧 C-02-仮-11。B-03 を作るときに acceptSlip・cancelAcceptance に足す)。
+// 検収で受け入れた数は B-03 の recordMovement で在庫の記録(仕入れの入荷)にし、理論在庫に足す。検収の取消では
+// cancelMovement で戻す(B-03 01 4.1・7章。2026-12-01 B-03 0.5 でつないだ。00_仮決め一覧 C-02-仮-11)。
 import { query, transaction, type SqlLike } from "@/utils/db";
+import { cancelMovement, recordMovement } from "@/utils/inventoryMovements";
 import { formatDateShort } from "@/utils/format";
 import { addBusinessDays } from "@/utils/holidays";
 import { todayJST } from "@/utils/jst";
@@ -348,16 +349,31 @@ export const acceptSlip = async (
         const [po] = await tx<{ status: PoStatus }[]>`select status from purchase_orders where id = ${s.purchase_order_id}`;
         if (!po || !OPEN_PO_STATUSES.includes(po.status)) throw new AcceptAbort("po");
       }
-      const lines = await tx<{ id: string; is_non_stock: boolean; purchase_order_line_id: string | null }[]>`
-        select id, is_non_stock, purchase_order_line_id from delivery_slip_lines where slip_id = ${slipId} order by line_no`;
+      const lines = await tx<{ id: string; is_non_stock: boolean; purchase_order_line_id: string | null; product_id: string | null }[]>`
+        select id, is_non_stock, purchase_order_line_id, product_id from delivery_slip_lines where slip_id = ${slipId} order by line_no`;
+      const today = todayJST();
       for (const l of lines) {
         if (l.is_non_stock) continue;
         const qty = quantities.get(l.id) ?? 0;
         // 3-1・3-2: 発注の入荷済みの数と状態は A-03 の recordReceipt が書く(0 の明細は呼ばない)
         if (mode !== "no_order" && qty > 0 && l.purchase_order_line_id) await recordReceipt(l.purchase_order_line_id, qty, tx);
-        // 3-3: 【仮】B-03 が無いので在庫の記録(recordMovement)は作らない。3-4
+        // 3-3: B-03 の在庫の記録(仕入れの入荷。日付は検収した日)。3-4
+        const movementId =
+          qty > 0 && l.product_id
+            ? (
+                await recordMovement(tx, {
+                  productId: l.product_id,
+                  type: "purchase_receipt",
+                  quantity: qty,
+                  occurredOn: today,
+                  sourceType: "delivery_slip",
+                  sourceId: l.id,
+                  by,
+                })
+              ).id
+            : null;
         await tx`
-          update delivery_slip_lines set accepted_quantity = ${qty}
+          update delivery_slip_lines set accepted_quantity = ${qty}, movement_id = ${movementId}
                  ${mode === "no_order" ? tx`, purchase_order_line_id = null` : tx``}
           where id = ${l.id}`;
       }
@@ -415,7 +431,11 @@ export const cancelAcceptance = async (slipId: string, version: string, reason: 
           where slip_id = ${slipId} and purchase_order_line_id is not null and accepted_quantity > 0 and not is_non_stock`;
         for (const l of lines) await cancelReceipt(l.purchase_order_line_id, l.accepted_quantity, tx);
       }
-      // 【仮】B-03 が無いので在庫の記録の取消(cancelMovement)はしない
+      // B-03 の在庫の記録を取消す(理論在庫から引く)
+      const movements = await tx<{ movement_id: string }[]>`
+        select movement_id from delivery_slip_lines where slip_id = ${slipId} and movement_id is not null`;
+      for (const m of movements)
+        await cancelMovement(tx, m.movement_id, `検収の取消: ${reason}`.slice(0, 200), by, { fromScreen: false });
       await tx`
         update delivery_slip_lines set purchase_order_line_id = null, match_result = null, units_quantity = null,
                expected_quantity = null, expected_unit_price = null, accepted_quantity = null, movement_id = null

@@ -15,6 +15,8 @@ export const ORDER_EXCEPTION_RULES = {
   address: "住所の不備",
   unpaid: "決済が済んでいない",
   bundle: "同梱の依頼",
+  // 0.5 お客様の備考を AI が読んで見つけた確認事項(B-02 01 9.2)
+  ai_note: "AIが備考から見つけた確認事項",
 } as const;
 export type OrderExceptionRule = keyof typeof ORDER_EXCEPTION_RULES;
 export const ORDER_EXCEPTION_RULE_CODES = Object.keys(ORDER_EXCEPTION_RULES) as OrderExceptionRule[];
@@ -229,7 +231,13 @@ export const ORDER_EXCEPTION_CHECKS: Record<OrderExceptionRule, RuleCheck> = {
     if (reasons.length === 0) return null;
     return { reason: reasons.join("／"), detail };
   },
+  // 0.5 AIによる備考の確認(B-02 01 9.2)。決まった言葉のルールではないので、ここでは当てない
+  // (src/utils/orderNoteAi.ts が AI の答えで理由を足す。調べ直しでも still_matches を変えない)
+  ai_note: () => null,
 };
+
+// AI が足す理由(調べ直しで「もう当たっていない」にしないルール)
+export const AI_EXCEPTION_RULES: readonly OrderExceptionRule[] = ["ai_note"];
 
 // 1件の注文を全部のルールで調べる。1つのルールで失敗しても、ほかのルールは続ける(03 EV-01 手順3)
 export const checkOrderExceptions = (

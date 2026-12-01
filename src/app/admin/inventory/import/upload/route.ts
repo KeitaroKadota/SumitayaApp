@@ -1,7 +1,9 @@
 // G04 在庫CSVの「読み込む」(EV-05)・「登録する」(EV-06)。受注CSV(orders/import/upload)と同じく Route Handler で受け取る。
 // 先頭で requireAccess を呼ぶ。未ログインなどのときはログイン画面などへの移動(redirect)になる。
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireAccess } from "@/utils/auth";
+import { allocateAndSyncTask } from "@/utils/shipments";
 import { transaction } from "@/utils/db";
 import { ENCODING_LABELS } from "@/utils/csvImport/decode";
 import { readUploadedCsv } from "@/utils/csvImport/engine";
@@ -192,6 +194,9 @@ export async function POST(request: Request) {
     console.error("在庫の指標を記録できませんでした:", e instanceof Error ? e.message : e);
     kpi = ",kpi_failed";
   }
+
+  // B-02 0.6: 在庫が変わったので、応答を返した後に引き当て直す(在庫不足だった注文を確保できることがある。B-02 01 10章)
+  after(allocateAndSyncTask);
 
   // 手順6: G05 へ(?imported=品数[,kpi_failed])
   revalidatePath("/admin/inventory");
