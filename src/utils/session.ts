@@ -6,6 +6,8 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "sumitaya_session";
 // 【仮】ログインしたままでいられる期間は180日(00_仮決め一覧 CMN01-仮-05)
 const SESSION_DAYS = 180;
+// CH-15 署名の目的。同じ SESSION_SECRET で署名する再設定リンク・LINE連携・アップロードの引換券を、ログインに使わせないため
+const PURPOSE = "session";
 
 export const getSessionSecret = (): Uint8Array => {
   const value = process.env.SESSION_SECRET;
@@ -16,7 +18,7 @@ export const getSessionSecret = (): Uint8Array => {
 export type Session = { employeeId: string; issuedAt: number };
 
 export const createSession = async (employeeId: string) => {
-  const token = await new SignJWT({ employeeId })
+  const token = await new SignJWT({ employeeId, purpose: PURPOSE })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_DAYS}d`)
@@ -39,7 +41,9 @@ export const getSession = async (): Promise<Session | null> => {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, getSessionSecret());
+    const { payload } = await jwtVerify(token, getSessionSecret(), { algorithms: ["HS256"] });
+    // CH-15 目的がログインであること
+    if (payload.purpose !== PURPOSE) return null;
     if (typeof payload.employeeId !== "string" || typeof payload.iat !== "number") return null;
     return { employeeId: payload.employeeId, issuedAt: payload.iat };
   } catch {
