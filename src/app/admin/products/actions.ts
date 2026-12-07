@@ -10,6 +10,7 @@ import { errorSummary, formValues, type FormState } from "@/utils/formState";
 import { ALIAS_SOURCES, type AliasSource } from "@/utils/masterRules";
 import { findProductByCode } from "@/utils/masters";
 import { relinkSalesProducts } from "@/utils/salesRelink";
+import { relinkOrderItemProductsQuietly } from "@/utils/orders";
 import { formText, toHalfWidth } from "@/utils/textNormalize";
 import {
   aliasOwnerCode,
@@ -55,6 +56,16 @@ export async function saveProduct(productId: string | null, _prev: FormState, fo
     }
     console.error("商品を保存できませんでした:", e instanceof Error ? e.message : e);
     return { errors: {}, formError: SAVE_FAILED, values };
+  }
+
+  // 手順4.5(0.6 追記): 新規のときだけ、商品マスタに無かった売上・受注の明細を結び付け直す(失敗しても登録は取り消さない)
+  if (!current) {
+    try {
+      await relinkSalesProducts();
+    } catch (e) {
+      console.error("売上の商品の結び付け直しに失敗しました:", e instanceof Error ? e.message : e);
+    }
+    await relinkOrderItemProductsQuietly();
   }
 
   revalidatePath(LIST_URL);
@@ -122,6 +133,8 @@ export async function addProductAlias(productId: string, _prev: FormState, formD
     console.error("売上の商品の結び付け直しに失敗しました:", e instanceof Error ? e.message : e);
     relink = "&relink_failed=1";
   }
+  // 0.6 追記: 受注の明細も結び付け直す
+  await relinkOrderItemProductsQuietly();
 
   revalidatePath(detailUrl(current.id));
   redirect(`${detailUrl(current.id)}?saved=alias_added${warn}${relink}`);

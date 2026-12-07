@@ -712,3 +712,36 @@ export const getShipmentCounts = async (from: string, to: string): Promise<Shipm
     quantity: Number(r.quantity),
   }));
 };
+
+// CMN-02 03 の 0.6 追記: 商品マスタに無かった受注の明細(product_id が空)を、後から登録した商品に結び付け直す。
+// CROSS MALL の読み替えのコード(product_code_aliases の crossmall)、無ければ商品コードで引く(取り込みのときの CH-08 と同じ順)。
+// 商品の登録(EV-08)・一括登録(EV-12)・読み替えのコードの追加(EV-22)の後に呼ぶ。結び付けた明細の数を返す。
+export const relinkOrderItemProducts = async (): Promise<number> => {
+  const result = await query(
+    (sql) => sql`
+      with cand as (
+        select i.id,
+               coalesce(
+                 (select a.product_id from product_code_aliases a
+                   where a.source = 'crossmall' and a.external_code = i.product_code),
+                 (select p.id from products p where p.product_code = i.product_code)
+               ) as product_id
+        from order_items i
+        where i.product_id is null
+      )
+      update order_items i set product_id = c.product_id
+      from cand c
+      where c.id = i.id and c.product_id is not null`,
+    { timeoutMs: 60_000 }
+  );
+  return result.count;
+};
+
+// 結び付け直しを、失敗しても呼んだ側の処理を止めずに行う(失敗はログに残す)
+export const relinkOrderItemProductsQuietly = async (): Promise<void> => {
+  try {
+    await relinkOrderItemProducts();
+  } catch (e) {
+    console.error("受注の明細の商品の結び付け直しに失敗しました:", e instanceof Error ? e.message : e);
+  }
+};

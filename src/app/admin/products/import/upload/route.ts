@@ -9,6 +9,7 @@ import { readUploadedCsv } from "@/utils/csvImport/engine";
 import { createPreviewBatch, getBatch, lockBatch, markBatchApplied } from "@/utils/csvImport/batches";
 import { applyProductImport, planProductImport, previewRows, PRODUCT_CSV_FORMAT_LABELS } from "@/utils/productCsv";
 import { relinkSalesProducts } from "@/utils/salesRelink";
+import { relinkOrderItemProductsQuietly } from "@/utils/orders";
 import { revalidatePath } from "next/cache";
 import { checkPreviewBatch, PRODUCT_CSV_READ_OPTIONS } from "../importChecks";
 import type { ProductImportResponse } from "../importTypes";
@@ -153,6 +154,8 @@ export async function POST(request: Request) {
     console.error("売上の商品の結び付け直しに失敗しました:", e instanceof Error ? e.message : e);
     relinked = ",failed";
   }
+  // CMN-02 03 の 0.6 追記: 受注の明細も結び付け直す(失敗しても商品の登録は取り消さない)
+  await relinkOrderItemProductsQuietly();
 
   revalidatePath("/admin/products");
   return json({ ok: true, step: "applied", redirectTo: `/admin/products?imported=${result.added},${result.updated}${relinked}` });

@@ -1,4 +1,5 @@
-import { requireAccess } from "@/utils/auth";
+import Link from "next/link";
+import { canAccess, requireAccess } from "@/utils/auth";
 import { SHOP_LABELS } from "@/utils/crossmall/types";
 import { formatDate, formatDateTime, formatQuantity, formatYen } from "@/utils/format";
 import { getOrderWithItems } from "@/utils/orders";
@@ -16,7 +17,9 @@ const postal = (code: string | null) => (code && /^\d{7}$/.test(code) ? `〒${co
 export default async function OrderDetailPage({ params }: PageProps<"/admin/orders/[id]">) {
   const { id } = await params;
   // 手順1
-  await requireAccess("orders", `/admin/orders/${id}`);
+  const me = await requireAccess("orders", `/admin/orders/${id}`);
+  // 0.6 追記: 「この商品を登録」は商品マスタの権限がある人にだけ出す
+  const canRegisterProduct = canAccess(me.roles, "products");
 
   // 手順2
   const order = await getOrderWithItems(id);
@@ -110,6 +113,15 @@ export default async function OrderDetailPage({ params }: PageProps<"/admin/orde
                     <span className="ml-1">
                       <Badge tone="warning">⚠未登録</Badge>
                     </span>
+                  )}
+                  {/* 0.6 追記: 商品コードと商品名を入れた状態で、商品の新規登録(CMN-02 G05)を開く */}
+                  {!i.productId && canRegisterProduct && (
+                    <Link
+                      href={`/admin/products/new?${new URLSearchParams({ code: i.productCode, name: i.productName })}`}
+                      className="mt-1 block text-xs font-bold text-primary underline"
+                    >
+                      この商品を登録
+                    </Link>
                   )}
                 </td>
                 <td className="px-3 py-2">
