@@ -26,6 +26,10 @@ import { Pagination } from "@/components/Pagination";
 import { TextInput } from "@/components/TextInput";
 import { PAGE_SIZE, listInquiries, type InquiryFilter } from "./inquiryData";
 import { STATUS_TONES } from "./statusTone";
+import { RakurakuSyncPanel } from "./RakurakuSyncPanel";
+
+// 0.3 追記: 「今すぐ取り込む」(EV-17)で楽楽自動応対の API を呼ぶ時間(30秒)と、応答の後の AI の見分けに足りる長さ
+export const maxDuration = 120;
 
 const str = (v: string | string[] | undefined): string => (typeof v === "string" ? v.trim() : "");
 
@@ -77,6 +81,8 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
         </LinkButton>
       </div>
       <AiUsageNotice usage={usage} />
+      {/* 0.3 追記: 楽楽自動応対の API の枠(02 G01) */}
+      <RakurakuSyncPanel rrSync={str(params.rr_sync)} />
 
       <form method="get" className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4">
         <Field id="status" label="状態">

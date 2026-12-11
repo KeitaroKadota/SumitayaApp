@@ -10,6 +10,7 @@ import { todayJST } from "@/utils/jst";
 import { LEAD_FOLLOW_JOB, runLeadFollowJob } from "@/utils/leads";
 import { ORDER_EXCEPTIONS_CHECK_JOB, runOrderExceptionsCheck } from "@/utils/orderNoteAi";
 import { PRODUCTION_DRAFTS_JOB, runProductionDraftsJob } from "@/utils/productionOrders";
+import { RAKURAKU_SYNC_JOB, isRakurakuApiConfigured, runRakurakuMailSyncJob } from "@/utils/rakurakuSync";
 import { SHIPMENT_ALLOCATION_JOB, runShipmentAllocationJob } from "@/utils/shipments";
 import { STOCKTAKE_SELECTION_JOB, isStocktakeDay, runStocktakeSelectionJob } from "@/utils/stocktake";
 import { runTaskDigest, taskDigestRunsOn } from "@/utils/taskDigest";
@@ -67,6 +68,15 @@ const JOBS_BEFORE_DIGEST: DailyJob[] = [
   { name: PRODUCTION_DRAFTS_JOB, feature: "A-04", run: runProductionDraftsJob },
   // 6番目: D-05 見込み顧客の更新(特注の案件からの登録・見込み度の計算し直し)とフォローのタスク(D-05 03 EV-02。2026-12-01 追加)
   { name: LEAD_FOLLOW_JOB, feature: "D-05", run: runLeadFollowJob },
+  // 6番目の続き: D-01 楽楽自動応対の API での問い合わせの取り込みと AI での見分け(D-01 03 EV-16。2026-12-11 追加)。
+  // API の設定が無い間(未接続)は動かさず skipped
+  {
+    name: RAKURAKU_SYNC_JOB,
+    feature: "D-01",
+    runOn: isRakurakuApiConfigured,
+    skipReason: "not_configured",
+    run: runRakurakuMailSyncJob,
+  },
 ];
 
 // 最後は必ず毎朝のまとめ通知(その日のチェックで出たタスクもまとめに入れるため)
