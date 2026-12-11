@@ -60,7 +60,7 @@ const str = (v: unknown): string => (v === null || v === undefined ? "" : String
 // 読む項目(01 11.2)
 const COLUMNS = ["日付", "メールID", "From", "To", "件名", "本文", "フォルダ", "ゴミ箱", "迷惑メール"];
 
-// メール情報取得を1回呼ぶ。dateFrom は日本時間 "YYYY-MM-DD HH:MM:SS"。古い順に offset から limit 通。
+// メール情報取得を1回呼ぶ。dateFrom は日本時間 "YYYY-MM-DD HH:MM:SS"。古い順に offset 通目(1から数える)から limit 通。
 // 失敗(通信・HTTP・status=error)は RakurakuApiError
 export const fetchRakurakuMails = async (
   config: RakurakuApiConfig,

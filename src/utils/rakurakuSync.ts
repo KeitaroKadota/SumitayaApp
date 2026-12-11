@@ -30,6 +30,8 @@ export const RAKURAKU_SYNC_RULES = {
   // 【仮】AI で見分ける件数(D-01-仮-23)
   manualClassifyMax: 5,
   cronClassifyMax: 10,
+  // 1時間おきの取り込み(00_共通設計 7.1.1)
+  hourlyClassifyMax: 5,
   // 【仮】取り込まないメール(CH-15。D-01-仮-19)
   ownDomains: ["sumitaya.co.jp"],
   excludedFolders: ["/【ネット】CROSSMALL配信メール/"],
@@ -126,7 +128,8 @@ export const runRakurakuMailSync = async (budgetMs: number): Promise<RakurakuSyn
     // 手順2
     const dateFrom = await startFrom();
     // 手順3: 古い順に100通ずつ
-    for (let offset = 0; ; offset += RAKURAKU_PAGE_SIZE) {
+    // offset は1から数える(1＝1通目。0 は「下限値（1）」のエラーになる。2026-12-11 に確かめた)
+    for (let offset = 1; ; offset += RAKURAKU_PAGE_SIZE) {
       if (Date.now() >= deadline) {
         result.more = true;
         break;
@@ -179,12 +182,15 @@ export const classifyNewInquiries = async (ids: string[], max: number): Promise<
   return done;
 };
 
-// 毎朝の定期処理(00_共通設計 7.1 の 6-2)。未接続の日は cron.ts の runOn で skipped。失敗は例外にして cron_runs に残す
-export const runRakurakuMailSyncJob = async (): Promise<Record<string, unknown>> => {
+// 毎朝の定期処理(00_共通設計 7.1 の 6-2)と1時間おきの取り込み(7.1.1)。未接続の日は runOn で skipped。失敗は例外にして cron_runs に残す。
+// classifyMax: AI で見分ける件数(毎朝10件・1時間おき5件)
+export const runRakurakuMailSyncJob = async (
+  classifyMax: number = RAKURAKU_SYNC_RULES.cronClassifyMax
+): Promise<Record<string, unknown>> => {
   const r = await runRakurakuMailSync(RAKURAKU_SYNC_RULES.cronBudgetMs);
   if (r.status === "not_configured") return { reason: "not_configured" };
   if (r.status === "failed") throw new Error(`楽楽自動応対から取り込めませんでした: ${r.error ?? ""}（取り込んだ ${r.added}件）`);
-  const classified = await classifyNewInquiries(r.newIds, RAKURAKU_SYNC_RULES.cronClassifyMax);
+  const classified = await classifyNewInquiries(r.newIds, classifyMax);
   return { read: r.read, added: r.added, excluded: r.excluded, skipped: r.skipped, more: r.more, classified };
 };
 

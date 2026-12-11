@@ -75,7 +75,7 @@ const JOBS_BEFORE_DIGEST: DailyJob[] = [
     feature: "D-01",
     runOn: isRakurakuApiConfigured,
     skipReason: "not_configured",
-    run: runRakurakuMailSyncJob,
+    run: () => runRakurakuMailSyncJob(),
   },
 ];
 
