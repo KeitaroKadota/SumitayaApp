@@ -33,7 +33,11 @@ export const recordInventoryKpi = async (date: string, { force = false }: { forc
   return transaction(
     async (tx): Promise<RecordKpiResult> => {
       // CH-01(1) 在庫数がある
-      const [inv] = await tx<{ n: number; as_of: Date | null }[]>`select count(*)::int as n, max(synced_at) as as_of from inventory_levels`;
+      // 在庫数は全置き場所(店舗 store＋ネット main)の合計。在庫の時点は置き場所ごとの最新のうち古いほう(【仮】A-05-仮-08)
+      const [inv] = await tx<{ n: number; as_of: Date | null }[]>`
+        select count(*)::int as n,
+               (select min(t) from (select max(synced_at) as t from inventory_levels group by location_code) x) as as_of
+        from inventory_levels`;
       if (!inv || inv.n === 0) return { ok: false, reason: "在庫数がありません" };
       // CH-01(4) 5分以内の記録はそのまま使う
       if (!force) {

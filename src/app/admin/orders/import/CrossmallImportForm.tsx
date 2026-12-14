@@ -1,6 +1,6 @@
 "use client";
 
-// G03 受注CSV・G04 在庫CSVの取り込みの画面の部品(B-01 EV-03〜EV-06。A-01 の共通の取り込みの流れ: 読み込む → 登録)。
+// G03 受注CSV・G04 在庫CSV・G06 店舗の在庫CSVの取り込みの画面の部品(B-01 EV-03〜EV-06。A-01 の共通の取り込みの流れ: 読み込む → 登録)。
 // 確認は同じ画面に出し、選んだファイルはそのまま残す。「登録する」でファイルをもう一度送り、
 // サーバーが読み直して確かめる(確認の結果はDBに保存しない)。エラーが1件でもあれば登録できない(02 G03)。
 import { useRef, useState } from "react";
@@ -165,7 +165,8 @@ export function CrossmallImportForm({
                 <tbody>
                   {rows.map((r) => (
                     <tr key={`${r.line}-${r.kind}-${r.key}`} className="border-b border-line last:border-b-0 align-top">
-                      <td className="px-3 py-2 text-right tabular-nums">{r.line}</td>
+                      {/* 店舗の在庫の「0にする」(CSV に無い行)は行番号が 0 なので「—」(G06) */}
+                      <td className="px-3 py-2 text-right tabular-nums">{r.line > 0 ? r.line : "—"}</td>
                       <td className="px-3 py-2 tabular-nums">{r.key || "（空）"}</td>
                       <td className="px-3 py-2 tabular-nums">{r.sub}</td>
                       <td className={`px-3 py-2 ${r.isError ? "font-bold text-danger" : ""}`}>{r.kindLabel}</td>

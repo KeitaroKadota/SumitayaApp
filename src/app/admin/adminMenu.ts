@@ -77,6 +77,8 @@ const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
   // B-02 在庫の引当・出荷指示・送り状データ(02 の G03。版0.6 最小限の版)
   { group: "受注・在庫", href: "/admin/orders/shipping", label: "出荷指示", feature: "orders" },
   { group: "受注・在庫", href: "/admin/inventory", label: "在庫", feature: ["orders", "inventory"] },
+  // B-01 店舗(POS)の在庫CSVの取り込み(02 の G06。01 13章。2026-12-14)
+  { group: "受注・在庫", href: "/admin/inventory/store-import", label: "店舗の在庫の取り込み", feature: "inventory" },
   // B-03 在庫の増減(02 の G02。最小限の版)
   { group: "受注・在庫", href: "/admin/inventory/movements", label: "在庫の増減", feature: "inventory" },
   // B-04 循環棚卸(02 の G01。最小限の版。01 10章)

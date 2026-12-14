@@ -165,7 +165,7 @@
     </li>
     <li><a href="#g-b">B 受注・在庫</a>
       <ol>
-        <li><a href="#s-orders">受注</a>／<a href="#s-exceptions">例外注文<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-shipping">出荷指示</a>／<a href="#s-inventory">在庫</a>／<a href="#s-movements">在庫の増減</a>／<a href="#s-stocktake">循環棚卸</a></li>
+        <li><a href="#s-orders">受注</a>／<a href="#s-exceptions">例外注文<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-shipping">出荷指示</a>／<a href="#s-inventory">在庫</a>／<a href="#s-store-stock">店舗の在庫の取り込み</a>／<a href="#s-movements">在庫の増減</a>／<a href="#s-stocktake">循環棚卸</a></li>
       </ol>
     </li>
     <li><a href="#g-c">C 仕入・検収</a>
@@ -214,7 +214,7 @@
 <div class="table-wrap"><table>
   <tr><th>分野</th><th>内容（お店の言葉で）</th></tr>
   <tr><td>A 売上・発注</td><td>レジやネットの売上を集め、よく売れる商品を分析し、祭りの時期を考えて売れ行きを予測します。仕入先への発注書や、工場への製造指示もここで作ります。</td></tr>
-  <tr><td>B 受注・在庫</td><td>CROSS MALL（ネットショップの注文と在庫をまとめて管理しているサービス）から注文と在庫を取り込みます。名入れや住所の不備など、確認が必要な注文（例外注文）を見つけ、出荷の指示、在庫の増減、棚卸を記録します。</td></tr>
+  <tr><td>B 受注・在庫</td><td>CROSS MALL（ネットショップの注文と在庫をまとめて管理しているサービス）から注文とネットの在庫を取り込み、店舗（POS）の在庫はCSVで取り込みます。名入れや住所の不備など、確認が必要な注文（例外注文）を見つけ、出荷の指示、在庫の増減、棚卸を記録します。</td></tr>
   <tr><td>C 仕入・検収</td><td>仕入先の納品書を撮影するとAIが読み取り、発注の内容と照らし合わせて、届いた品物を確かめる作業（検収）を手伝います。</td></tr>
   <tr><td>D 問い合わせ</td><td>お客様の問い合わせを取り込み、AIが種類（在庫の確認・返品・よくある質問・特注の相談など）を見分けて返信文の案を作ります。特注の概算見積や、見込み顧客（来年も注文してくださりそうな団体）の管理もできます。</td></tr>
   <tr><td>E バックオフィス</td><td>受け取った請求書の読み取りと支払予定、請求書の発行、入金の照らし合わせ（入金消込）、打刻と勤怠のチェック、社労士さんへ渡す給与CSV、経費の記録を行います。</td></tr>
@@ -275,7 +275,7 @@
   <tr><td>売上・売上の取り込み・ABC分析・予測と発注の提案・発注・祭礼カレンダー・在庫の指標</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">−</td></tr>
   <tr><td>製造指示</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">−</td></tr>
   <tr><td>受注・例外注文・出荷指示</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
-  <tr><td>在庫・在庫の増減・循環棚卸</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">−</td></tr>
+  <tr><td>在庫・店舗の在庫の取り込み・在庫の増減・循環棚卸</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">−</td></tr>
   <tr><td>納品書・品番の対応表・検収</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">○</td></tr>
   <tr><td>問い合わせ・特注・見込み顧客・返品</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
   <tr><td>返信のひな形・よくある質問・単価表</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
@@ -441,7 +441,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <div class="col">
     <h4>記録されるもの</h4>
     <div class="fb"><b>受注</b>（注文の一覧）</div>
-    <div class="fb"><b>在庫</b>（＋在庫の増減）</div>
+    <div class="fb"><b>在庫</b>（店舗＋ネット、在庫の増減）</div>
     <div class="fb"><b>売上</b>（ネット＋店舗）</div>
     <div class="fb"><b>問い合わせ</b></div>
     <div class="fb"><b>納品書 → 検収</b></div>
@@ -467,7 +467,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <tr><td>受注</td><td>注文を取り込む（自動／<span class="btn">今すぐ取り込む</span>／CSV）</td><td>例外注文</td><td>名入れ・住所の不備などの注文が載ります</td></tr>
   <tr><td>受注</td><td>注文を取り込む</td><td>出荷指示</td><td>在庫の引当がやり直され、出荷待ち・在庫不足が更新されます</td></tr>
   <tr><td>受注</td><td>注文を取り込む</td><td>売上</td><td>切り替えの日より後の注文（キャンセルを除く）が、ネットの売上として日ごとに積み上がります</td></tr>
-  <tr><td>在庫</td><td>在庫を取り込む</td><td>在庫の指標・出荷指示・予測と発注の提案</td><td>その日の指標が記録され、引当と予測に今の在庫が使われます</td></tr>
+  <tr><td>在庫</td><td>ネットの在庫を取り込む</td><td>在庫の指標・出荷指示・予測と発注の提案</td><td>その日の指標が記録され、引当と予測に今の在庫が使われます</td></tr>
+  <tr><td>店舗の在庫の取り込み</td><td>店舗の在庫CSVを登録</td><td>在庫・在庫の指標・予測と発注の提案</td><td>在庫の「店舗」の数が置き換わり、指標と予測に店舗とネットの合計が使われます（引当には使われません）</td></tr>
   <tr><td>売上の取り込み</td><td>POSの売上・過去の受注を登録</td><td>売上・ABC分析・予測と発注の提案・在庫の指標</td><td>分析と予測の元のデータになります</td></tr>
   <tr><td>ABC分析</td><td><span class="btn">計算する</span></td><td>商品・予測と発注の提案・循環棚卸</td><td>商品のランクが書き換わり、安全在庫・発注の間隔・棚卸の選び方に使われます</td></tr>
   <tr><td>予測と発注の提案</td><td><span class="btn">選んだ商品で発注の下書きを作る</span></td><td>発注</td><td>仕入先ごとの発注の下書きができます</td></tr>
@@ -522,6 +523,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <div class="card">
   <strong>帰るとき・週ごと・月ごと</strong>
   <ul>
+    <li>店舗は閉店の後に、POS で書き出した在庫CSVを <span class="path">受注・在庫 ＞ 店舗の在庫の取り込み</span> で取り込みます（<a href="#s-store-stock">店舗の在庫の取り込み</a>）。</li>
     <li>帰るときは「打刻」で <span class="btn">退勤</span> を押します。休憩のときは <span class="btn">休憩開始</span>・<span class="btn">休憩終了</span> を押します。</li>
     <li>月曜日：循環棚卸の対象が選ばれ、タスクが届きます。スマホの <span class="btn">棚卸</span> で数えます。</li>
     <li>月末・月初：請求書の発行、入金消込、受け取った請求書の確認、給与CSVの締めと出力を行います。</li>
@@ -1271,45 +1273,102 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h2>在庫</h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
-  CROSS MALL から取り込んだ在庫の数を、商品ごとに見る画面です。今の在庫や売れる数を確かめたいときに使います。
+  店舗とネットの在庫の数を、商品ごとに見る画面です。今の在庫や売れる数を確かめたいときに使います。ネットの在庫は CROSS MALL から、店舗の在庫は POS の在庫CSVから取り込んだ数です。
   <ul>
-    <li>商品ごとに、在庫数・引当済み・販売可能・前回との差を一覧で見られます。</li>
-    <li>商品コード・商品名・JANで探せます。分類や「在庫0のみ」でも絞り込めます。</li>
-    <li>最後に在庫を取り込んだ時点が出ます。24時間より古いときは注意が出ます。</li>
-    <li>在庫数には、取り込んだ後に登録した在庫の増減（仕入れの入荷・完成品の受け入れ・返品など）を足し引きしています。</li>
+    <li>商品ごとに、店舗・ネット・合計の在庫数を並べて見られます。在庫を取り込んでいない置き場所は「—」と出ます。</li>
+    <li>引当済み・販売可能・前回との差は、ネットの在庫の数です。</li>
+    <li>商品コード・商品名・JANで探せます。分類や「在庫0のみ（合計）」でも絞り込めます。</li>
+    <li>ネット・店舗それぞれの、最後に在庫を取り込んだ時点が出ます。ネットの在庫が24時間より古いときは注意が出ます。</li>
+    <li>ネットの在庫数には、取り込んだ後に登録した在庫の増減（仕入れの入荷・完成品の受け入れ・返品など）を足し引きしています。</li>
+    <li><span class="btn">店舗の在庫CSVを取り込む</span> で、<a href="#s-store-stock">店舗の在庫の取り込み</a> の画面が開きます（社長・店舗・工場の方）。</li>
     <li><span class="btn">在庫CSVを取り込む</span> で、CROSS MALL からダウンロードした在庫CSVを、確認してから登録できます（社長・店舗の方だけ）。</li>
   </ul>
   <div>使える人：社長・店舗・工場</div>
-  <div>自動で行われること：注文と一緒に、毎朝7時と8〜20時の1時間おきに CROSS MALL から在庫を取り込みます。在庫を取り込むと、<a href="#s-dashboard">在庫の指標</a> にその日の数字が記録され、<a href="#s-shipping">出荷指示</a> の引当がやり直されます。</div>
+  <div>自動で行われること：注文と一緒に、毎朝7時と8〜20時の1時間おきに CROSS MALL からネットの在庫を取り込みます（店舗の在庫は変わりません）。在庫を取り込むと、<a href="#s-dashboard">在庫の指標</a> にその日の数字が記録されます。ネットの在庫を取り込んだときは、<a href="#s-shipping">出荷指示</a> の引当もやり直されます。</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">在庫（おおよその配置）</div><div class="body">
-  <span class="title">在庫</span>　<span class="btn">在庫CSVを取り込む</span>
-  <div class="box"><span class="mark">1</span>在庫の時点（「○日前の在庫です。」など）</div>
-  <div class="box"><span class="mark">2</span>検索（商品コード・商品名・JAN）・分類・在庫0のみ　<span class="btn">検索</span></div>
-  <div class="box"><span class="mark">3</span>一覧（商品コード・商品名・在庫数・引当済み・販売可能・前回との差）</div>
+  <span class="title">在庫</span>　<span class="btn">店舗の在庫CSVを取り込む</span> <span class="btn">在庫CSVを取り込む</span>
+  <div class="box"><span class="mark">1</span>在庫の時点（ネット（CROSS MALL）・店舗（POS））</div>
+  <div class="box"><span class="mark">2</span>検索（商品コード・商品名・JAN）・分類・在庫0のみ（合計）　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">3</span>一覧（商品コード・商品名・店舗・ネット・合計・引当済み・販売可能・前回との差）</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>最後に在庫を取り込んだ時点です。古いと注意が出ます。</td></tr>
-  <tr><td class="n">2</td><td>絞り込みの条件です。</td></tr>
-  <tr><td class="n">3</td><td>在庫の一覧です。在庫数には、取り込んだ後に登録した在庫の増減を足し引きしています。</td></tr>
+  <tr><td class="n">1</td><td>ネット・店舗それぞれの、最後に在庫を取り込んだ時点です。ネットの在庫が古いと注意が出ます。店舗の在庫は時点だけが出ます（定休日は取り込まないため、注意は出ません）。</td></tr>
+  <tr><td class="n">2</td><td>絞り込みの条件です。「在庫0のみ（合計）」は、店舗とネットの合計が0の商品だけを出します。</td></tr>
+  <tr><td class="n">3</td><td>在庫の一覧です。「合計」は店舗とネットを足した数です（0以下は赤）。「引当済み」「販売可能」「前回との差」はネットの数です。</td></tr>
 </table></div>
 <h3>使い方</h3>
-<div class="card"><strong>在庫を取り込む</strong>
+<div class="card"><strong>ネットの在庫を取り込む</strong>
   <ol class="steps">
-    <li>在庫は注文と一緒に自動で取り込まれます（受注の画面の <span class="btn">今すぐ取り込む</span> でも取り込めます）。</li>
+    <li>ネットの在庫は注文と一緒に自動で取り込まれます（受注の画面の <span class="btn">今すぐ取り込む</span> でも取り込めます）。</li>
     <li>CSVで取り込むときは <span class="btn">在庫CSVを取り込む</span> を押し、CROSS MALL でダウンロードした在庫CSVを選んで <span class="btn">読み込む</span> を押します。</li>
     <li>内容を確かめ、<span class="btn">登録する</span> を押します。</li>
   </ol>
 </div>
-<div class="note"><strong>注意</strong><br>・在庫の数のもとは CROSS MALL です。取り込んだ後に登録した在庫の増減（入荷・完成品・返品など）を足し引きしていますが、次の取り込みで CROSS MALL の数に置き換わります。<br>・商品マスタに無い商品コードの在庫は登録されません（確認の画面に「未登録」と出ます）。商品マスタに足してから取り込み直してください。</div>
+<div class="card"><strong>店舗の在庫を取り込む</strong>
+  <ol class="steps">
+    <li>閉店の後に <span class="btn">店舗の在庫CSVを取り込む</span> を押します。使い方は <a href="#s-store-stock">店舗の在庫の取り込み</a> をご覧ください。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・ネットの在庫の数のもとは CROSS MALL です。取り込んだ後に登録した在庫の増減（入荷・完成品・返品など）を足し引きしていますが、次の取り込みで CROSS MALL の数に置き換わります。<br>・店舗の在庫の数のもとは POS です。在庫の増減の登録では変わりません。<br>・商品マスタに無い商品コードの在庫は登録されません（確認の画面に「未登録」と出ます）。商品マスタに足してから取り込み直してください。</div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>
   <ul>
-    <li>在庫を取り込むと → <a href="#s-dashboard">在庫の指標</a> にその日の数字が記録され、<a href="#s-shipping">出荷指示</a> の引当がやり直されます。</li>
-    <li>在庫は → 予測と発注の提案の「在庫」、問い合わせの在庫照会の返信、循環棚卸の「帳簿」に使われます。</li>
-    <li>在庫の増減・検収・製造指示の完成・返品の入荷で登録すると → この画面の在庫数に足し引きされます。</li>
+    <li>在庫を取り込むと → <a href="#s-dashboard">在庫の指標</a> にその日の数字が記録されます。ネットの在庫を取り込んだときは、<a href="#s-shipping">出荷指示</a> の引当もやり直されます。</li>
+    <li>合計（店舗＋ネット）は → <a href="#s-forecast">予測と発注の提案</a> の「在庫」と、<a href="#s-dashboard">在庫の指標</a> に使われます。</li>
+    <li>ネットの在庫だけが → <a href="#s-shipping">出荷指示</a> の引当、問い合わせの在庫照会の返信、<a href="#s-stocktake">循環棚卸</a> の「帳簿」に使われます。</li>
+    <li>在庫の増減・検収・製造指示の完成・返品の入荷で登録すると → この画面のネットの在庫数に足し引きされます。</li>
     <li>マスタ ＞ 商品で商品を登録すると → 次の取り込みからその商品の在庫が保存されます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-store-stock">
+<p class="crumb">B 受注・在庫 ＞ 店舗の在庫の取り込み</p>
+<h2>店舗の在庫の取り込み</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  店舗（POS）の在庫の数を、POS で書き出した在庫CSVから取り込む画面です。閉店の後に1日1回使います。取り込んだ数は、<a href="#s-inventory">在庫</a> の「店舗」の列に出ます。
+  <ul>
+    <li>POS で書き出した在庫CSVを選び、<span class="btn">読み込む</span> で内容を確かめてから、<span class="btn">登録する</span> で登録できます。</li>
+    <li>確認の画面で、商品マスタと一致した品数、前回から数が変わった商品、未登録の商品コード、エラーを確かめられます。</li>
+    <li>ファイルは店舗の在庫の全部として扱います。ファイルに無い商品の店舗の在庫は0になります（確認の画面の「0にする」で確かめられます）。</li>
+    <li>ネット（CROSS MALL）の在庫は変わりません。</li>
+    <li>確かめてやめるときは <span class="btn">やめる</span> を押します。何も登録されません。</li>
+  </ul>
+  <div>使える人：社長・店舗・工場</div>
+  <div>自動で行われること：登録すると、<a href="#s-dashboard">在庫の指標</a> にその日の数字が記録し直されます。次の朝の予測の計算に、店舗の在庫が使われます。</div>
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">店舗の在庫の取り込み（おおよその配置）</div><div class="body">
+  <span class="title">店舗の在庫CSVの取り込み</span>
+  <div class="box"><span class="mark">1</span>説明（閉店の後に1日1回・ファイルに無い商品は0になる）</div>
+  <div class="box"><span class="mark">2</span>CSVファイル（ファイルを選ぶ）　<span class="btn">読み込む</span></div>
+  <div class="box"><span class="mark">3</span>確認（件数・注意・区分ごとの行）　<span class="btn">やめる</span> <span class="btn">登録する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>取り込みのきまりの説明です。</td></tr>
+  <tr><td class="n">2</td><td>POS で書き出した在庫CSV（4MBまで）を選びます。『商品コード』と『在庫数』の列が要ります。</td></tr>
+  <tr><td class="n">3</td><td>まだ登録していない確認の内容です。区分は「更新」「新規」「0にする」「未登録」「エラー」です。エラーが1件でもあると登録できません。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>店舗の在庫を取り込む（閉店の後）</strong>
+  <ol class="steps">
+    <li>POS で在庫CSVを書き出します。</li>
+    <li><span class="path">受注・在庫 ＞ 店舗の在庫の取り込み</span> を開き（<a href="#s-inventory">在庫</a> の <span class="btn">店舗の在庫CSVを取り込む</span> からも開けます）、書き出したCSVを選んで <span class="btn">読み込む</span> を押します。</li>
+    <li>確認の内容を見ます。「未登録」の商品コードは登録されません。「0にする」の商品は、店舗の在庫が0になります。</li>
+    <li>よければ <span class="btn">登録する</span> を押します。<a href="#s-inventory">在庫</a> の画面に戻り、「店舗の在庫を○品更新しました。」と出ます。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・ファイルは店舗の在庫の全部として扱います。一部の商品だけのCSVを取り込むと、ファイルに無い商品の店舗の在庫が0になります。必ず全部の商品の在庫を書き出してください。<br>・商品マスタと一致した商品が1つも無いファイルは登録できません。<br>・同じ商品が2回出てくる行はエラーになります。<br>・未登録の商品コードは、マスタ ＞ 商品で商品を足すか、商品の「読み替えのコード（レジ）」に足してから取り込み直してください。<br>・間違えて登録したときは、正しいCSVをもう一度取り込むと置き換わります（登録した後の取消はできません）。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>登録すると → <a href="#s-inventory">在庫</a> の「店舗」「合計」の数が変わり、<a href="#s-dashboard">在庫の指標</a> にその日の数字が記録し直されます。</li>
+    <li>店舗とネットの合計は → <a href="#s-forecast">予測と発注の提案</a> の「在庫」に使われます。</li>
+    <li>店舗の在庫は → <a href="#s-shipping">出荷指示</a> の引当や問い合わせの在庫照会には使われません（ネットの在庫だけを使います）。</li>
+    <li>マスタ ＞ 商品の「読み替えのコード（レジ）」は → POS の売上の取り込みと同じく、この取り込みでも使われます。</li>
   </ul>
 </div>
 </section>
@@ -1688,7 +1747,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <div class="card link"><strong>ほかの画面とのつながり</strong>
   <ul>
     <li><a href="#s-templates">返信のひな形</a>・<a href="#s-faq">よくある質問</a> が → 案の元になります。</li>
-    <li>在庫照会の案には → <a href="#s-inventory">在庫</a> の数が使われます。返品の受付では → <a href="#s-orders">受注</a> の注文を探します。</li>
+    <li>在庫照会の案には → <a href="#s-inventory">在庫</a> のネットの数が使われます。返品の受付では → <a href="#s-orders">受注</a> の注文を探します。</li>
     <li>「この問い合わせから特注の案件を作る」を押すと → <a href="#s-custom">特注</a> に案件ができ、毎朝 <a href="#s-leads">見込み顧客</a> に載ります。</li>
     <li>「受付を登録」を押すと → <a href="#s-returns">返品</a> に記録され、品物が届いたらスマホの在庫の増減で入荷を登録します。</li>
   </ul>

@@ -3,7 +3,7 @@
 import { query, type TransactionSql } from "@/utils/db";
 import type { CsvEncoding } from "./decode";
 
-// 取り込みの種類(import_batches.kind の CHECK 制約と同じ8つ。A-01 01 6.2)
+// 取り込みの種類(import_batches.kind の CHECK 制約と同じ9つ。A-01 01 6.2。store_stock は B-01 01 13章・SQL 0055)
 export const IMPORT_KINDS = [
   "sales_pos",
   "sales_crossmall",
@@ -13,6 +13,7 @@ export const IMPORT_KINDS = [
   "bank_transactions",
   "inquiries",
   "faq_entries",
+  "store_stock",
 ] as const;
 export type ImportKind = (typeof IMPORT_KINDS)[number];
 

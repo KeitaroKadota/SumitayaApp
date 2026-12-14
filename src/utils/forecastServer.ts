@@ -54,7 +54,8 @@ export const checkForecastPrereq = async (today: string, tx?: TransactionSql): P
       select (select min(sales_date)::text from sales_daily) as sales_first,
              (select max(sales_date)::text from sales_daily) as sales_last,
              (select count(*)::int from inventory_levels) as inventory_count,
-             (select max(synced_at) from inventory_levels) as inventory_as_of,
+             -- 2026-12-14: 置き場所(店舗 store・ネット main)ごとの最新の取り込み時刻のうち古いほう(【仮】A-03-仮-18)
+             (select min(t) from (select max(synced_at) as t from inventory_levels group by location_code) x) as inventory_as_of,
              (select count(*)::int from products where abc_ranked_at is not null) as ranked_count,
              (select count(*)::int from festival_events
                where start_date - influence_days_before <= ${end}::date and end_date + influence_days_after >= ${start}::date) as festival_count`
@@ -114,6 +115,7 @@ const loadAndCalc = async (tx: TransactionSql, today: string, by: string | null)
   // 手順3 CH-02 対象の商品: 在籍中で、直近2年に売上がある・在庫が1以上・発注残がある
   const openIds = [...openQty.keys()];
   const products = await tx<TargetProduct[]>`
+    -- 在庫数は全置き場所(店舗 store＋ネット main)の合計(A-03-仮-10・A-03-仮-18。B-01 01 13.2)
     with inv as (select product_id, sum(quantity)::int as qty from inventory_levels group by product_id)
     select p.id, p.category_code, p.abc_rank, p.main_supplier_id, s.lead_time_days as supplier_lead_time, p.is_in_house,
            p.order_lot, p.min_order_qty, p.lead_time_days, coalesce(inv.qty, 0) as on_hand

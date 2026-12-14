@@ -2,12 +2,15 @@
 // 04 CH-08・CH-11・CH-12)。権限チェックはしない(呼ぶ側の画面・操作で済ませている前提)。
 // 在庫数(quantity)は CROSS MALL の在庫CSVの値を正として、取り込むたびに上書きする。取り込みの間は B-03 の在庫の増減
 // (src/utils/inventoryMovements.ts)が増減の数を足し引きする(理論在庫。B-03 01 7章)。
+// 2026-12-14 追記: 置き場所は main＝ネット(CROSS MALL)と store＝店舗(POS。src/utils/storeStock.ts が書く)の2つ(B-01 01 13章)。
+// CROSS MALL の取り込み(planParsedStocks・stocksToApply)と getStock は main だけを読み書きし、store の行には触らない。
 import { query, type Sql, type TransactionSql } from "@/utils/db";
 import type { ImportCounts } from "@/utils/csvImport/batches";
 import type { CsvRow } from "@/utils/csvImport/engine";
 import { resolveProductCodes } from "@/utils/masters";
 import { escapeLike } from "@/utils/textNormalize";
 import { DEFAULT_LOCATION_CODE } from "@/utils/crossmall/csvMapping";
+import { STORE_LOCATION_CODE } from "@/utils/csvImport/kinds/storeStockColumns";
 import { parseStockCsv, type ParsedStockCsv, type ParsedStockEntry } from "@/utils/crossmall/csvSource";
 import type { NormalizedStock } from "@/utils/crossmall/types";
 import { getReservedQuantity } from "@/utils/shipments";
@@ -211,51 +214,57 @@ export const stocksToApply = (entries: StockPlanEntry[]): (NormalizedStock & { p
 
 // ---- 一覧(EV-07) ----
 
+// 2026-12-14 追記: 店舗(store)・ネット(main)・合計を並べる(B-01 02 G05 の 0.7 追記、【仮】B-01-仮-42)。
+// 店舗・ネットのどちらかに在庫の行がある商品を出す。引当済み・販売可能・前回との差はネットの値
 export type InventoryListItem = {
   productId: string;
   productCode: string;
   name: string;
-  quantity: number;
+  // 店舗の在庫(行が無ければ null)
+  storeQuantity: number | null;
+  // ネット(CROSS MALL)の在庫(行が無ければ null)
+  quantity: number | null;
+  // 合計(無いほうは0として足す)
+  totalQuantity: number;
   allocatedQuantity: number | null;
   availableQuantity: number | null;
   previousQuantity: number | null;
-  syncedAt: Date;
 };
 
 export type InventoryFilter = { q: string; category: string; zeroOnly: boolean };
 
-// EV-07 手順2: inventory_levels と products を結んで読む。商品コード順に100件
+// EV-07 手順2: products に inventory_levels の main・store をそれぞれ結んで読む。商品コード順に100件。
+// 「在庫0のみ」は合計が0の商品
 export const listInventory = async (
   filter: InventoryFilter,
   page: number
 ): Promise<{ total: number; items: InventoryListItem[] }> => {
   const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
-  const where = (sql: Sql) => sql`
-    where l.location_code = ${DEFAULT_LOCATION_CODE}
+  const from = (sql: Sql) => sql`
+    from products p
+    left join inventory_levels m on m.product_id = p.id and m.location_code = ${DEFAULT_LOCATION_CODE}
+    left join inventory_levels s on s.product_id = p.id and s.location_code = ${STORE_LOCATION_CODE}
+    where (m.id is not null or s.id is not null)
       ${filter.category ? sql`and p.category_code = ${filter.category}` : sql``}
-      ${filter.zeroOnly ? sql`and l.quantity = 0` : sql``}
+      ${filter.zeroOnly ? sql`and coalesce(m.quantity, 0) + coalesce(s.quantity, 0) = 0` : sql``}
       ${like ? sql`and (p.product_code ilike ${like} or p.name ilike ${like} or p.jan_code ilike ${like})` : sql``}`;
-  const countRows = await query(
-    (sql) => sql<{ n: number }[]>`
-      select count(*)::int as n from inventory_levels l join products p on p.id = l.product_id ${where(sql)}`
-  );
+  const countRows = await query((sql) => sql<{ n: number }[]>`select count(*)::int as n ${from(sql)}`);
   const rows = await query(
     (sql) => sql<
       {
         product_id: string;
         product_code: string;
         name: string;
-        quantity: number;
+        store_quantity: number | null;
+        quantity: number | null;
         allocated_quantity: number | null;
         available_quantity: number | null;
         previous_quantity: number | null;
-        synced_at: Date;
       }[]
     >`
-      select l.product_id, p.product_code, p.name, l.quantity, l.allocated_quantity, l.available_quantity,
-             l.previous_quantity, l.synced_at
-      from inventory_levels l join products p on p.id = l.product_id
-      ${where(sql)}
+      select p.id as product_id, p.product_code, p.name, s.quantity as store_quantity, m.quantity,
+             m.allocated_quantity, m.available_quantity, m.previous_quantity
+      ${from(sql)}
       order by p.product_code limit ${INVENTORY_PAGE_SIZE} offset ${(page - 1) * INVENTORY_PAGE_SIZE}`
   );
   return {
@@ -264,18 +273,22 @@ export const listInventory = async (
       productId: r.product_id,
       productCode: r.product_code,
       name: r.name,
+      storeQuantity: r.store_quantity,
       quantity: r.quantity,
+      totalQuantity: (r.store_quantity ?? 0) + (r.quantity ?? 0),
       allocatedQuantity: r.allocated_quantity,
       availableQuantity: r.available_quantity,
       previousQuantity: r.previous_quantity,
-      syncedAt: r.synced_at,
     })),
   };
 };
 
-// EV-07 手順3: 在庫の時点(synced_at の最も新しい時刻)。まだ取り込んでいなければ null
-export const getLatestStockSyncedAt = async (): Promise<Date | null> => {
-  const rows = await query((sql) => sql<{ at: Date | null }[]>`select max(synced_at) as at from inventory_levels`);
+// EV-07 手順3: 在庫の時点(その置き場所の synced_at の最も新しい時刻)。まだ取り込んでいなければ null。
+// 置き場所を分けたので、既定はネット(main)だけを見る(店舗の取り込みで CROSS MALL の時点が新しく見えないように。B-01 01 13章)
+export const getLatestStockSyncedAt = async (locationCode: string = DEFAULT_LOCATION_CODE): Promise<Date | null> => {
+  const rows = await query(
+    (sql) => sql<{ at: Date | null }[]>`select max(synced_at) as at from inventory_levels where location_code = ${locationCode}`
+  );
   return rows[0]?.at ?? null;
 };
 

@@ -12,7 +12,8 @@ export const FORECAST_AUTO_JOB = "forecast_auto";
 
 const SOURCE_FEATURE = "A-03";
 // 新しいデータとみなす取り込みの種類(売上と、在庫数)
-const TRIGGER_IMPORT_KINDS = ["sales_pos", "sales_crossmall", "crossmall_stock"];
+// 2026-12-14: 店舗の在庫(store_stock)も足した(予測の在庫数は店舗＋ネットの合計。A-03-仮-18)
+const TRIGGER_IMPORT_KINDS = ["sales_pos", "sales_crossmall", "crossmall_stock", "store_stock"];
 // タスクの内容に書く商品の数
 const TASK_TOP_ITEMS = 5;
 
