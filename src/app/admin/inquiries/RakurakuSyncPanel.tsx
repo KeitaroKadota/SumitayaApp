@@ -47,7 +47,7 @@ export async function RakurakuSyncPanel({ rrSync }: { rrSync: string }) {
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
           <div>
-            <p className="font-bold">楽楽自動応対（毎朝7時に自動で取り込みます）</p>
+            <p className="font-bold">楽楽自動応対（毎朝7時と、8〜20時の毎時に自動で取り込みます）</p>
             <p className="mt-1">
               最後に取り込んだ問い合わせ:{" "}
               {latest

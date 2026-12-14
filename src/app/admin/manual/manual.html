@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>祭すみたや 業務支援システム 操作マニュアル</title>
+<style>
+  :root {
+    --ink: #1F2328; --muted: #5A6270; --canvas: #F6F5F2; --surface: #FFFFFF; --line: #D9D6CF;
+    --primary: #1E3A6E; --primary-soft: #E8EEF7; --accent: #C8442A;
+    --warning: #8A5A00; --warning-soft: #FFF4DB; --warning-line: #E0A100;
+    --ai: #5B3FA0; --ai-soft: #F1ECFA;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--canvas); color: var(--ink); line-height: 1.8; font-size: 16px; -webkit-text-size-adjust: 100%;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+  }
+  header { background: var(--surface); border-bottom: 3px solid var(--accent); }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: bold; color: var(--primary); font-size: 18px; }
+  a { color: var(--primary); }
+  .back { font-size: 14px; font-weight: bold; }
+  .cover { text-align: center; padding: 48px 16px 32px; }
+  .cover h1 { color: var(--primary); font-size: 30px; line-height: 1.4; margin: 0 0 16px; display: inline-block; padding-bottom: 12px; border-bottom: 4px solid var(--accent); }
+  .cover p { margin: 4px 0; color: var(--muted); }
+  .part { font-size: 26px; color: var(--primary); margin: 48px 0 8px; padding: 8px 0; border-bottom: 2px solid var(--primary); }
+  .part .mk { display: inline-block; background: var(--primary); color: #fff; border-radius: 6px; padding: 0 10px; margin-right: 8px; font-size: 20px; }
+  section.sec { margin-top: 40px; }
+  .crumb { font-size: 13px; color: var(--muted); margin: 16px 0 4px; }
+  h2 { font-size: 24px; margin: 0 0 12px; padding-left: 12px; border-left: 6px solid var(--accent); color: var(--primary); line-height: 1.4; }
+  h3 { font-size: 18px; margin: 24px 0 8px; color: var(--primary); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+  .card > strong:first-child, .card > .ttl { display: block; color: var(--primary); margin-bottom: 4px; }
+  .lead { font-size: 16px; }
+  .btn {
+    display: inline-block; padding: 0 8px; border: 1px solid var(--primary); border-radius: 4px;
+    background: var(--primary-soft); color: var(--primary); font-weight: bold; font-size: 14px; line-height: 1.7; white-space: nowrap;
+  }
+  .btn.warn { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+  .path { font-weight: bold; }
+  ol.steps { padding-left: 0; list-style: none; counter-reset: s; margin: 8px 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 8px 0 8px 44px; border-bottom: 1px dashed var(--line); break-inside: avoid; }
+  ol.steps > li:last-child { border-bottom: none; }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 8px; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); color: #fff; font-weight: bold; text-align: center; line-height: 30px;
+  }
+  ul { padding-left: 1.4em; margin: 6px 0; }
+  .note { background: var(--warning-soft); border-left: 5px solid var(--warning-line); border-radius: 6px; padding: 12px 16px; margin: 12px 0; break-inside: avoid; }
+  .note strong:first-child { color: var(--warning); }
+  .ai { background: var(--ai-soft); border: 1px solid #D9CCF2; border-left: 5px solid var(--ai); border-radius: 8px; padding: 14px 18px; margin: 12px 0; break-inside: avoid; }
+  .ai .ttl { color: var(--ai); font-weight: bold; display: block; margin-bottom: 4px; }
+  .ai dt { font-weight: bold; color: var(--ai); margin-top: 6px; }
+  .ai dd { margin: 0 0 0 1em; }
+  .logic { border-left: 5px solid var(--primary); }
+  .link { border-left: 5px solid var(--accent); }
+  .link li { margin: 3px 0; }
+  .ex { background: var(--canvas); border-radius: 6px; padding: 8px 12px; margin: 8px 0; font-size: 15px; }
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+  td.c { text-align: center; white-space: nowrap; }
+  td.n { width: 3.5em; text-align: center; }
+  .screen { border: 2px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; font-size: 13px; margin: 12px 0; }
+  .screen .bar { background: var(--canvas); border-bottom: 1px solid var(--line); padding: 6px 10px; color: var(--muted); }
+  .screen .body { padding: 10px 14px; }
+  .screen .body.with-side { display: grid; grid-template-columns: 140px 1fr; padding: 0; min-height: 200px; }
+  .screen .side { border-right: 1px solid var(--line); padding: 8px; color: var(--muted); }
+  .screen .side .on { color: var(--primary); font-weight: bold; border-left: 3px solid var(--accent); padding-left: 6px; background: var(--primary-soft); }
+  .screen .main { padding: 10px 14px; }
+  .screen .title { font-weight: bold; font-size: 15px; }
+  .screen.phone { max-width: 340px; }
+  .mark { display: inline-block; background: var(--accent); color: #fff; border-radius: 50%; width: 20px; height: 20px; text-align: center; line-height: 20px; font-size: 12px; font-weight: bold; margin-right: 4px; flex: none; }
+  .box { border: 1px dashed #8A857C; border-radius: 4px; padding: 6px 8px; margin: 6px 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toc { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; }
+  .toc h2 { border: 0; padding: 0; }
+  .toc ol { margin: 0; padding-left: 1.4em; }
+  .toc ol ol { padding-left: 1.2em; font-size: 14px; }
+  .toc li { margin: 2px 0; }
+  .toc a { text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  /* 全体図 */
+  .flow { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; align-items: stretch; gap: 0; margin: 12px 0; }
+  .flow .col { display: flex; flex-direction: column; gap: 6px; }
+  .flow .col h4 { margin: 0 0 2px; font-size: 13px; color: var(--muted); text-align: center; }
+  .flow .arrow { display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 22px; font-weight: bold; }
+  .fb { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 6px 8px; font-size: 13px; line-height: 1.5; }
+  .fb b { color: var(--primary); }
+  .fb.src { background: var(--canvas); }
+  .fb.out { background: var(--primary-soft); border-color: #B9C7DE; }
+  .flow-bottom { margin-top: 8px; border: 2px solid var(--accent); border-radius: 8px; padding: 8px 12px; text-align: center; font-size: 14px; background: var(--surface); }
+  .muted { color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) {
+    body { font-size: 15px; }
+    .screen .body.with-side { grid-template-columns: 1fr; }
+    .screen .side { display: none; }
+    .cols { grid-template-columns: 1fr; }
+    h2 { font-size: 21px; }
+    .part { font-size: 22px; }
+    .cover h1 { font-size: 23px; }
+    .card { padding: 12px 14px; }
+    .btn { white-space: normal; }
+    .flow { grid-template-columns: 1fr; }
+    .flow .arrow { transform: rotate(90deg); height: 28px; }
+  }
+  @media print {
+    body { background: #fff; font-size: 11pt; }
+    header .back { display: none; }
+    .card, .note, .ai, .screen, table, ol.steps > li, .fb { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    .cover { page-break-after: always; padding-top: 30vh; }
+    .toc { page-break-after: always; border: 0; }
+    .part { page-break-before: always; }
+    a { color: var(--ink); text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <span class="brand">祭すみたや 業務支援システム 操作マニュアル</span>
+    <a class="back" href="/admin">← 管理画面へ戻る</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="cover">
+  <h1>祭すみたや 業務支援システム<br>操作マニュアル</h1>
+  <p>版 1.0</p>
+  <p>2026年12月14日</p>
+</div>
+
+<!-- ================= 目次 ================= -->
+<nav class="toc" aria-label="目次">
+  <h2>目次</h2>
+  <ol>
+    <li><a href="#intro">はじめに</a>
+      <ol>
+        <li><a href="#intro-what">このシステムでできること</a></li>
+        <li><a href="#intro-pc-sp">管理画面とスマホのホーム</a></li>
+        <li><a href="#intro-login">ログイン・パスワード</a></li>
+        <li><a href="#intro-roles">権限（だれが何を使えるか）</a></li>
+        <li><a href="#s-home">管理画面のホーム（画面の見かた）</a></li>
+        <li><a href="#intro-auto">自動の取り込み・タスク・AI</a></li>
+      </ol>
+    </li>
+    <li><a href="#flow">機能のつながり（全体図）</a></li>
+    <li><a href="#daily">毎日の使い方の流れ</a></li>
+    <li><a href="#g-task">タスク</a>（<a href="#s-tasks">全員のタスク</a>）</li>
+    <li><a href="#g-a">A 売上・発注</a>
+      <ol>
+        <li><a href="#s-sales">売上</a>／<a href="#s-sales-import">売上の取り込み</a>／<a href="#s-abc">ABC分析</a>／<a href="#s-forecast">予測と発注の提案</a>／<a href="#s-po">発注</a>／<a href="#s-festivals">祭礼カレンダー</a>／<a href="#s-dashboard">在庫の指標</a>／<a href="#s-production">製造指示</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-b">B 受注・在庫</a>
+      <ol>
+        <li><a href="#s-orders">受注</a>／<a href="#s-exceptions">例外注文</a>／<a href="#s-shipping">出荷指示</a>／<a href="#s-inventory">在庫</a>／<a href="#s-movements">在庫の増減</a>／<a href="#s-stocktake">循環棚卸</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-c">C 仕入・検収</a>
+      <ol>
+        <li><a href="#s-slips">納品書</a>／<a href="#s-itemcodes">品番の対応表</a>／<a href="#s-receiving">検収</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-d">D 問い合わせ</a>
+      <ol>
+        <li><a href="#s-inquiries">問い合わせ</a>／<a href="#s-templates">返信のひな形</a>／<a href="#s-faq">よくある質問</a>／<a href="#s-custom">特注</a>／<a href="#s-price">単価表</a>／<a href="#s-leads">見込み顧客</a>／<a href="#s-returns">返品</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-e1">E 請求・支払</a>
+      <ol>
+        <li><a href="#s-payables">受け取った請求書</a>／<a href="#s-schedule">支払予定</a>／<a href="#s-invoices">請求書の発行</a>／<a href="#s-deposits">入金消込</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-e2">E 勤怠・給与</a>
+      <ol>
+        <li><a href="#s-attendance">勤怠の一覧</a>／<a href="#s-shifts">シフト</a>／<a href="#s-alerts">勤怠の異常</a>／<a href="#s-payroll">給与CSV</a></li>
+      </ol>
+    </li>
+    <li><a href="#g-e3">E 経費</a>（<a href="#s-expenses">一覧</a>）</li>
+    <li><a href="#g-m">マスタ</a>
+      <ol>
+        <li><a href="#s-employees">従業員</a>／<a href="#s-products">商品</a>／<a href="#s-suppliers">仕入先</a>／<a href="#s-customers">取引先</a>／<a href="#s-holidays">祝日・休業日</a></li>
+      </ol>
+    </li>
+    <li><a href="#sp">スマホでの使い方</a>
+      <ol>
+        <li><a href="#sp-home">ホーム</a>／<a href="#sp-timecard">打刻</a>／<a href="#sp-tasks">タスク</a>／<a href="#sp-expenses">経費の登録</a>／<a href="#sp-slips">納品書を撮る</a>／<a href="#sp-stocktake">棚卸</a>／<a href="#sp-movements">在庫の増減</a>／<a href="#sp-production">製造指示</a>／<a href="#sp-line">LINE通知の設定</a></li>
+      </ol>
+    </li>
+    <li><a href="#faq">困ったとき</a></li>
+  </ol>
+</nav>
+
+<!-- ================= はじめに ================= -->
+<h2 class="part" id="intro"><span class="mk">1</span>はじめに</h2>
+
+<section class="sec" id="intro-what">
+<h2>このシステムでできること</h2>
+<div class="card lead">
+  店舗・ネットショップ・縫製工場の日々の仕事を、1つのシステムでまとめて扱います。大きく次の5つの分野があります。
+</div>
+<div class="table-wrap"><table>
+  <tr><th>分野</th><th>内容（お店の言葉で）</th></tr>
+  <tr><td>A 売上・発注</td><td>レジやネットの売上を集め、よく売れる商品を分析し、祭りの時期を考えて売れ行きを予測します。仕入先への発注書や、工場への製造指示もここで作ります。</td></tr>
+  <tr><td>B 受注・在庫</td><td>CROSS MALL（ネットショップの注文と在庫をまとめて管理しているサービス）から注文と在庫を取り込みます。名入れや住所の不備など、確認が必要な注文（例外注文）を見つけ、出荷の指示、在庫の増減、棚卸を記録します。</td></tr>
+  <tr><td>C 仕入・検収</td><td>仕入先の納品書を撮影するとAIが読み取り、発注の内容と照らし合わせて、届いた品物を確かめる作業（検収）を手伝います。</td></tr>
+  <tr><td>D 問い合わせ</td><td>お客様の問い合わせを取り込み、AIが種類（在庫の確認・返品・よくある質問・特注の相談など）を見分けて返信文の案を作ります。特注の概算見積や、見込み顧客（来年も注文してくださりそうな団体）の管理もできます。</td></tr>
+  <tr><td>E バックオフィス</td><td>受け取った請求書の読み取りと支払予定、請求書の発行、入金の照らし合わせ（入金消込）、打刻と勤怠のチェック、社労士さんへ渡す給与CSV、経費の記録を行います。</td></tr>
+</table></div>
+</section>
+
+<section class="sec" id="intro-pc-sp">
+<h2>管理画面とスマホのホーム</h2>
+<div class="card lead">
+  このシステムには、使う場面に合わせて2つの入口があります。ログインすると、まず <strong>スマホのホーム</strong> が開きます。
+</div>
+<div class="table-wrap"><table>
+  <tr><th>入口</th><th>主に使う機器</th><th>主な内容</th></tr>
+  <tr><td>スマホのホーム</td><td>スマホ</td><td>打刻、自分のタスク、経費の登録、納品書の撮影、棚卸、在庫の増減、製造指示の「できた」の記録、LINE通知の設定、パスワード変更（<a href="#sp">スマホでの使い方</a>）</td></tr>
+  <tr><td>管理画面</td><td>パソコン</td><td>問い合わせ・受注・在庫・売上・請求などの一覧を見て、確かめる仕事。スマホのホームの <span class="btn">管理画面へ</span> から開きます（管理画面の仕事の権限がある方だけに出ます）。管理画面の左メニューの <span class="btn">ホームへ</span> でスマホのホームに戻れます。</td></tr>
+</table></div>
+</section>
+
+<section class="sec" id="intro-login">
+<h2>ログイン・パスワード</h2>
+<div class="card">
+  <strong>ログインする</strong>
+  <ol class="steps">
+    <li>ログインの画面で「ログインID」と「パスワード」を入れます。</li>
+    <li><span class="btn">ログインする</span> を押します。</li>
+  </ol>
+  <p class="muted">ログインはIDとパスワードだけで行います。LINEではログインできません。</p>
+</div>
+<div class="card">
+  <strong>初めてログインしたとき</strong>
+  <ol class="steps">
+    <li>社長から受け取った初期パスワードでログインすると、「初回ログインのため、パスワードを変更してください。」と出ます。</li>
+    <li>「今のパスワード」と「新しいパスワード（8文字以上）」を2回入れ、<span class="btn">変更する</span> を押します。</li>
+  </ol>
+  <p class="muted">あとからパスワードを変えるときは、スマホのホームの <span class="btn">パスワード変更</span> から同じ手順で行います。</p>
+</div>
+<div class="card">
+  <strong>パスワードを忘れたとき</strong>
+  <ol class="steps">
+    <li>社長にお伝えください。</li>
+    <li>社長が <span class="path">マスタ ＞ 従業員</span> で <span class="btn">再設定リンクを送る</span> を押すと、登録してあるメールアドレスに再設定のリンクが届きます。リンクは <strong>2時間</strong> 使えます。</li>
+    <li>リンクを開き、新しいパスワード（8文字以上）を2回入れて <span class="btn">設定してログイン</span> を押します。</li>
+  </ol>
+  <p class="muted">メールアドレスが登録されていない方には、社長が <span class="btn">初期パスワードを発行</span> で新しいパスワードを出します。</p>
+</div>
+<div class="note"><strong>注意</strong><br>パスワードを5回続けて間違えると、そのアカウントは約15分間ログインできなくなります。時間をおいてからもう一度お試しください。</div>
+</section>
+
+<section class="sec" id="intro-roles">
+<h2>権限（だれが何を使えるか）</h2>
+<div class="card lead">
+  従業員には「社長・店舗・工場・経理」の区分があり、区分によって使える画面が変わります。使えない画面はメニューに出ません。<strong>給与・経費の一覧・売上の画面は社長だけ</strong>が使えます。社長はすべての画面を使えます。
+</div>
+<div class="table-wrap"><table>
+  <tr><th>画面</th><th>社長</th><th>店舗</th><th>工場</th><th>経理</th></tr>
+  <tr><td>打刻・自分のタスク・経費の登録（スマホ）</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">○</td></tr>
+  <tr><td>全員のタスク</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>売上・売上の取り込み・ABC分析・予測と発注の提案・発注・祭礼カレンダー・在庫の指標</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>製造指示</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">−</td></tr>
+  <tr><td>受注・例外注文・出荷指示</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>在庫・在庫の増減・循環棚卸</td><td class="c">○</td><td class="c">○</td><td class="c">○</td><td class="c">−</td></tr>
+  <tr><td>納品書・品番の対応表・検収</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">○</td></tr>
+  <tr><td>問い合わせ・特注・見込み顧客・返品</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>返信のひな形・よくある質問・単価表</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>受け取った請求書・支払予定・請求書の発行・入金消込</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">○</td></tr>
+  <tr><td>勤怠の一覧・シフト・勤怠の異常</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">○</td></tr>
+  <tr><td>給与CSV・経費の一覧・従業員</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>商品・祝日・休業日</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
+  <tr><td>仕入先</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">○</td></tr>
+  <tr><td>取引先</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">○</td></tr>
+</table></div>
+<p class="muted">打刻は、従業員の登録で「勤怠（打刻）の対象」になっている方だけが使えます。</p>
+</section>
+
+<section class="sec" id="s-home">
+<p class="crumb">管理画面 ＞ ホーム</p>
+<h2>管理画面のホーム（画面の見かた）</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  確かめる必要があることの件数、自分のタスク、データの取り込み状況、AIの使用回数を、ひと目で見られます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen" aria-label="管理画面のホームのおおよその配置">
+  <div class="bar">管理画面のホーム（おおよその配置）</div>
+  <div class="body with-side">
+    <div class="side"><span class="mark">1</span><br><div class="on">ホーム</div>マニュアルはこちら<br>全員のタスク<br><b>A 売上・発注</b><br>…<br><b>B 受注・在庫</b><br>受注<br>例外注文 ③<br>…</div>
+    <div class="main">
+      <span class="title">ホーム</span>
+      <div class="box"><span class="mark">2</span>確認が必要なこと：対応中の問い合わせ／例外注文／確認が必要な納品書／確認待ちの受け取った請求書／照合できていない入金／勤怠の異常（それぞれ件数）</div>
+      <div class="box"><span class="mark">3</span>自分のタスク　<span class="btn">すべて見る</span></div>
+      <div class="box"><span class="mark">4</span>データの取り込み状況（CROSS MALL の受注・在庫、銀行の明細）　<span class="btn">取り込む</span></div>
+      <div class="box"><span class="mark">5</span>AIの使用回数（今日 ○回 ／ 1日 ○回まで）</div>
+    </div>
+  </div>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>左メニューです。使える画面だけが分野ごとに並びます。項目の横の数字（バッジ）は、その画面で確かめる必要があるものの件数です。スマホで開いたときは <span class="btn">≡ メニュー</span> で開きます。「マニュアルはこちら」で、このマニュアルが別のタブで開きます。</td></tr>
+  <tr><td class="n">2</td><td>確かめる必要があることの件数です。カードを押すと、その画面が開きます（左メニューのバッジと同じ数です）。</td></tr>
+  <tr><td class="n">3</td><td>自分あての、まだ終わっていないタスクです。期限切れ・今日・明日が分かります。</td></tr>
+  <tr><td class="n">4</td><td>CROSS MALL の受注・在庫と銀行の明細を、最後にいつ取り込んだかです。失敗したときは「失敗」と出ます。<span class="btn">取り込む</span> で取り込みの画面が開きます。</td></tr>
+  <tr><td class="n">5</td><td>今日AIを使った回数と、1日に使える回数です。止まっているときは「停止中」と理由が出ます。</td></tr>
+</table></div>
+<p class="muted">一覧の日付の横の「休」「祝」の印は、定休日・臨時休業・祝日を表します（<a href="#s-holidays">祝日・休業日</a>）。</p>
+</section>
+
+<section class="sec" id="intro-auto">
+<h2>自動の取り込み・タスク・AI</h2>
+<div class="card">
+  <strong>自動の取り込み</strong>
+  CROSS MALL の注文・在庫と、楽楽自動応対（問い合わせメールを受けているサービス）のメールは、<strong>毎朝7時</strong>と、<strong>8時から20時までの1時間おき</strong>に自動で取り込みます。すぐに取り込みたいときは、受注・問い合わせの画面の <span class="btn">今すぐ取り込む</span> を押します。
+</div>
+<div class="card">
+  <strong>毎朝7時の自動の処理（上から順に動きます）</strong>
+  <ol class="steps">
+    <li>勤怠のチェック（前の日までの打刻漏れ・休憩不足など）</li>
+    <li>循環棚卸の対象選び（月曜日だけ）</li>
+    <li>CROSS MALL の注文・在庫の取り込み</li>
+    <li>例外注文の調べ直しと、AIによる注文の備考の確認、出荷指示の作成（在庫の引当）</li>
+    <li>売れ行きの予測（新しい売上・在庫が取り込まれた日だけ）と、製造指示の下書きの作成</li>
+    <li>見込み顧客の更新と、フォローのタスク</li>
+    <li>楽楽自動応対のメールの取り込み</li>
+    <li>タスクのまとめのお知らせ（LINE）</li>
+  </ol>
+</div>
+<div class="card">
+  <strong>タスクとLINEのお知らせ</strong>
+  確かめる必要があることが出ると、担当の方に「タスク」が届きます。主なタスクは次のとおりです。LINEを結び付けている方には、毎朝のまとめでお知らせし、急ぎのタスクはすぐにお知らせします。
+  <div class="table-wrap"><table>
+    <tr><th>タスク</th><th>出るとき</th><th>だれに</th><th>終わるとき</th></tr>
+    <tr><td>例外注文の確認</td><td>未対応の例外注文があるとき</td><td>受注を使える方</td><td>未対応が0件になると自動で完了</td></tr>
+    <tr><td>出荷指示の確認</td><td>出荷待ち・在庫不足の注文があるとき</td><td>受注を使える方</td><td>0件になると自動で完了</td></tr>
+    <tr><td>今週の棚卸</td><td>月曜日に対象を選んだとき</td><td>在庫の増減・棚卸を使える方</td><td>全部数えると自動で完了</td></tr>
+    <tr><td>発注の提案の確認／工場で作る候補の確認</td><td>予測で発注が要りそうな商品があるとき</td><td>社長</td><td>次の計算で0品になると自動で完了（手でも完了できます）</td></tr>
+    <tr><td>製造指示の下書きの確認</td><td>製造指示の下書きができたとき</td><td>社長</td><td>下書きが0件になると自動で完了</td></tr>
+    <tr><td>製造指示</td><td>工場へ指示を出したとき</td><td>工場の方</td><td>完成・取消で自動で完了</td></tr>
+    <tr><td>検収の確認</td><td>納品書と発注が合わず「要確認」になったとき</td><td>納品書・検収を使える方</td><td>検収すると自動で完了</td></tr>
+    <tr><td>受け取った請求書の確認</td><td>請求書を登録して確認待ちになったとき</td><td>受け取った請求書を使える方</td><td>支払予定にする・取り消すと自動で完了</td></tr>
+    <tr><td>勤怠の確認</td><td>毎朝のチェックで異常が見つかったとき</td><td>本人と、勤怠を管理する方（種類による）</td><td>直す・確認済みにすると自動で完了</td></tr>
+    <tr><td>見込み顧客のフォロー</td><td>次のフォロー日の朝</td><td>その見込み顧客の担当（いなければ問い合わせを使える方）</td><td>フォローの記録を足すと自動で完了</td></tr>
+  </table></div>
+</div>
+<div class="ai">
+  <span class="ttl">AIについて</span>
+  このシステムでは、Google の AI（Gemini）を使って、問い合わせの種類の見分け、返信文の案、納品書・請求書・領収書の読み取り、注文の備考の確認を行います。
+  <ul>
+    <li><strong>AIが作るのは「案」だけです。</strong>返信文をお客様に自動で送ることはありません。読み取った内容が、確かめずに確定・登録されることもありません。必ず担当の方が確かめてから使ってください。</li>
+    <li>AIに送る前に、文の中のメールアドレスと電話番号は「[メール]」「[電話]」に置き換えています。</li>
+    <li>金額・在庫数・日付は、システムが計算した値をAIに渡して文に書かせています。AIが自分で計算することはしないよう指示しています。</li>
+    <li>AIは1日に使える回数に上限があり、画面に残りの回数が出ます。使い切った日も、ひな形や手入力でいつもどおり作業できます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= 全体図 ================= -->
+<h2 class="part" id="flow"><span class="mk">2</span>機能のつながり（全体図）</h2>
+<div class="card lead">
+  このシステムでは、1つの画面で登録したことが、ほかの画面の数字や一覧に自動で反映されます。主な流れは次の図のとおりです（左から右へ流れます）。
+</div>
+<div class="flow" aria-label="データの流れの図">
+  <div class="col">
+    <h4>入ってくるもの</h4>
+    <div class="fb src"><b>CROSS MALL</b><br>ネットの注文・在庫（自動／CSV）</div>
+    <div class="fb src"><b>楽楽自動応対・モール</b><br>問い合わせメール（自動／貼り付け）</div>
+    <div class="fb src"><b>店舗のPOS</b><br>レジの売上（CSV）</div>
+    <div class="fb src"><b>スマホの打刻</b><br>出勤・休憩・退勤</div>
+    <div class="fb src"><b>撮影</b><br>納品書・請求書・領収書</div>
+    <div class="fb src"><b>銀行の明細</b><br>入出金のCSV</div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="col">
+    <h4>記録されるもの</h4>
+    <div class="fb"><b>受注</b>（注文の一覧）</div>
+    <div class="fb"><b>在庫</b>（＋在庫の増減）</div>
+    <div class="fb"><b>売上</b>（ネット＋店舗）</div>
+    <div class="fb"><b>問い合わせ</b></div>
+    <div class="fb"><b>納品書 → 検収</b></div>
+    <div class="fb"><b>勤怠</b>（打刻・シフト）</div>
+    <div class="fb"><b>受け取った請求書・経費</b></div>
+  </div>
+  <div class="arrow">→</div>
+  <div class="col">
+    <h4>できあがるもの</h4>
+    <div class="fb out"><b>例外注文・出荷指示</b><br>ピッキングリスト・送り状CSV</div>
+    <div class="fb out"><b>ABC分析・予測と発注の提案</b><br>→ 発注書・製造指示</div>
+    <div class="fb out"><b>在庫の指標</b><br>回転率・滞留在庫・欠品率</div>
+    <div class="fb out"><b>返信文の案・特注・見込み顧客・返品</b></div>
+    <div class="fb out"><b>支払予定／請求書の発行 → 入金消込</b></div>
+    <div class="fb out"><b>勤怠の異常 → 給与CSV</b></div>
+  </div>
+</div>
+<div class="flow-bottom">確かめる必要があることは <b>タスク</b> になり、担当の方に <b>LINE</b> でお知らせします（<a href="#intro-auto">一覧</a>）</div>
+
+<h3>どこで何をすると、どこに反映されるか</h3>
+<div class="table-wrap"><table>
+  <tr><th>操作する画面</th><th>操作</th><th>反映される画面</th><th>反映される内容</th></tr>
+  <tr><td>受注</td><td>注文を取り込む（自動／<span class="btn">今すぐ取り込む</span>／CSV）</td><td>例外注文</td><td>名入れ・住所の不備などの注文が載ります</td></tr>
+  <tr><td>受注</td><td>注文を取り込む</td><td>出荷指示</td><td>在庫の引当がやり直され、出荷待ち・在庫不足が更新されます</td></tr>
+  <tr><td>受注</td><td>注文を取り込む</td><td>売上</td><td>切り替えの日より後の注文（キャンセルを除く）が、ネットの売上として日ごとに積み上がります</td></tr>
+  <tr><td>在庫</td><td>在庫を取り込む</td><td>在庫の指標・出荷指示・予測と発注の提案</td><td>その日の指標が記録され、引当と予測に今の在庫が使われます</td></tr>
+  <tr><td>売上の取り込み</td><td>POSの売上・過去の受注を登録</td><td>売上・ABC分析・予測と発注の提案・在庫の指標</td><td>分析と予測の元のデータになります</td></tr>
+  <tr><td>ABC分析</td><td><span class="btn">計算する</span></td><td>商品・予測と発注の提案・循環棚卸</td><td>商品のランクが書き換わり、安全在庫・発注の間隔・棚卸の選び方に使われます</td></tr>
+  <tr><td>予測と発注の提案</td><td><span class="btn">選んだ商品で発注の下書きを作る</span></td><td>発注</td><td>仕入先ごとの発注の下書きができます</td></tr>
+  <tr><td>予測と発注の提案・特注</td><td>工場で作る候補が出る／特注を <span class="btn">受注にする</span></td><td>製造指示</td><td>製造指示の下書きが作られます（毎朝、または <span class="btn">候補と受注した特注から下書きを作る</span>）</td></tr>
+  <tr><td>製造指示（スマホ）</td><td><span class="btn">できた</span>（在庫に入れる数）</td><td>在庫・在庫の増減</td><td>「完成品の受け入れ」として在庫に足されます</td></tr>
+  <tr><td>発注</td><td><span class="btn">記録する</span>（発注した）</td><td>検収・予測と発注の提案</td><td>照らし合わせる発注になり、発注残として予測の「使える在庫」に入ります</td></tr>
+  <tr><td>納品書</td><td><span class="btn">確定する</span></td><td>検収</td><td>発注と照らし合わせ、一致すれば自動で検収、違えば「要確認」になります</td></tr>
+  <tr><td>検収</td><td>検収する</td><td>在庫の増減・発注・受け取った請求書</td><td>「仕入れの入荷」として在庫に足され、発注の入荷済みの数が増え、請求書の突合の相手になります</td></tr>
+  <tr><td>問い合わせ</td><td>特注の案件を作る／返品の受付を登録</td><td>特注・返品</td><td>案件・返品の記録ができます</td></tr>
+  <tr><td>特注</td><td>案件を作る・状態を変える</td><td>見込み顧客</td><td>団体ごとに見込み顧客に載り、見込み度が計算されます（毎朝）</td></tr>
+  <tr><td>在庫の増減（スマホ）</td><td>返品の入荷を登録</td><td>返品・在庫</td><td>返品が「入荷済み」になり、売り物に戻せる分は在庫に足されます</td></tr>
+  <tr><td>請求書の発行</td><td><span class="btn">発行する</span></td><td>入金消込</td><td>入金の照らし合わせの候補になります</td></tr>
+  <tr><td>取引先</td><td>振込名義（カナ）を登録</td><td>入金消込</td><td>名義が合う請求書が候補の上位に出ます</td></tr>
+  <tr><td>打刻（スマホ）</td><td>出勤・休憩・退勤</td><td>勤怠の一覧・勤怠の異常・給与CSV</td><td>実績になり、毎朝チェックされ、締めた月の集計になります</td></tr>
+  <tr><td>シフト</td><td>予定を登録</td><td>勤怠の一覧・勤怠の異常</td><td>予定と実績のずれ・予定のない日の勤務を見つけます</td></tr>
+  <tr><td>給与CSV</td><td><span class="btn">締める</span></td><td>勤怠の一覧・シフト</td><td>その期間の打刻・シフトが直せなくなります</td></tr>
+  <tr><td>商品</td><td>商品を登録・読み替えのコードを追加</td><td>売上・受注・在庫</td><td>マスタに無かった売上が商品に結び付き、在庫の取り込みでその商品の在庫が保存されるようになります</td></tr>
+  <tr><td>仕入先</td><td>届くまでの日数・締め/支払・別名を登録</td><td>予測と発注の提案・受け取った請求書・納品書</td><td>発注の数の計算、支払予定日の計算、読み取ったときの仕入先の見分けに使われます</td></tr>
+  <tr><td>祝日・休業日</td><td>休業日を登録</td><td>勤怠・シフト・各一覧</td><td>休業日の勤務（休出）の判定、シフトのまとめて入力、「休」「祝」の印に使われます</td></tr>
+  <tr><td>従業員</td><td>権限・打刻の対象を登録</td><td>メニュー・勤怠・給与CSV</td><td>使える画面が変わり、打刻・勤怠・給与の集計の対象になります</td></tr>
+</table></div>
+
+<!-- ================= 毎日の流れ ================= -->
+<h2 class="part" id="daily"><span class="mk">3</span>毎日の使い方の流れ</h2>
+<div class="card lead">担当や権限によって使う画面は変わります。ご自分に関係するところだけお読みください。</div>
+<div class="card">
+  <strong>出勤したら（スマホ）</strong>
+  <ol class="steps">
+    <li>スマホのホームの「打刻」で <span class="btn">出勤</span> を押します。</li>
+    <li>朝のLINEのお知らせや、ホームの <span class="btn">タスク</span> で、今日のタスクを確かめます。</li>
+  </ol>
+</div>
+<div class="card">
+  <strong>朝の確認（パソコン）</strong>
+  <ol class="steps">
+    <li>管理画面のホームの「確認が必要なこと」で、件数のあるカードを確かめます。</li>
+    <li><span class="path">問い合わせ ＞ 問い合わせ</span>：新しい問い合わせを開き、AIの見分けと返信文の案を確かめて返信します（<a href="#s-inquiries">問い合わせ</a>）。</li>
+    <li><span class="path">受注・在庫 ＞ 例外注文</span>：名入れ・住所の不備などを確かめ、対応したら対応済みにします（<a href="#s-exceptions">例外注文</a>）。</li>
+    <li><span class="path">受注・在庫 ＞ 出荷指示</span>：ピッキングリストの印刷と送り状のCSVの出力をします（<a href="#s-shipping">出荷指示</a>）。</li>
+    <li><span class="path">勤怠・給与 ＞ 勤怠の異常</span>：打刻漏れなどを確かめ、直します（<a href="#s-alerts">勤怠の異常</a>）。</li>
+  </ol>
+</div>
+<div class="card">
+  <strong>日中</strong>
+  <ul>
+    <li>問い合わせは1時間おきに自動で取り込まれます。ときどき問い合わせの一覧を確かめてください。</li>
+    <li>納品書が届いたら、スマホの <span class="btn">納品書を撮る</span> で撮影し、管理画面で読み取りを確かめて確定します（<a href="#g-c">仕入・検収</a>）。</li>
+    <li>工場で品物ができたら、スマホの <span class="btn">製造指示</span> で <span class="btn">できた</span> を押します。</li>
+    <li>経費を使ったら、スマホの <span class="btn">経費</span> で領収書を撮影します。</li>
+  </ul>
+</div>
+<div class="card">
+  <strong>帰るとき・週ごと・月ごと</strong>
+  <ul>
+    <li>帰るときは「打刻」で <span class="btn">退勤</span> を押します。休憩のときは <span class="btn">休憩開始</span>・<span class="btn">休憩終了</span> を押します。</li>
+    <li>月曜日：循環棚卸の対象が選ばれ、タスクが届きます。スマホの <span class="btn">棚卸</span> で数えます。</li>
+    <li>月末・月初：請求書の発行、入金消込、受け取った請求書の確認、給与CSVの締めと出力を行います。</li>
+  </ul>
+</div>
+
+<!-- ================= タスク ================= -->
+<h2 class="part" id="g-task"><span class="mk">4</span>タスク</h2>
+
+<section class="sec" id="s-tasks">
+<p class="crumb">タスク ＞ 全員のタスク</p>
+<h2>全員のタスク</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  全員あてのタスクを一覧で見て、担当や期限を変えたり、完了・取り消しにしたりします（社長だけ）。自分あてのタスクは、スマホの <a href="#sp-tasks">タスク</a> で見ます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">全員のタスク（おおよその配置）</div><div class="body">
+  <span class="title">タスク</span>
+  <div class="box"><span class="mark">1</span>状態・担当・種類・期限切れだけ　<span class="btn">絞り込む</span></div>
+  <div class="box"><span class="mark">2</span>一覧（急ぎ・件名・種類・担当・期限・状態・通知）</div>
+  <div class="box"><span class="mark">3</span>タスクの詳細：<span class="btn">元の画面を開く</span>　担当・期限　<span class="btn">変更を保存する</span>　<span class="btn">完了にする</span>　<span class="btn">取り消す</span>　通知の記録</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>タスクを絞り込む条件です。</td></tr>
+  <tr><td class="n">2</td><td>タスクの一覧です。退職した人が担当のタスクには「担当を変えてください」と出ます。</td></tr>
+  <tr><td class="n">3</td><td>件名を押すと開く詳細です。LINEでお知らせした記録も見られます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>担当・期限を変える</strong>
+  <ol class="steps">
+    <li>件名を押して詳細を開きます。</li>
+    <li>「担当・期限」で、人・区分・期限・急ぎを選びます。</li>
+    <li><span class="btn">変更を保存する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>完了・取り消しにする</strong>
+  <ol class="steps">
+    <li>終わったタスクは <span class="btn">完了にする</span>、不要なタスクは <span class="btn">取り消す</span> を押します。</li>
+    <li>完了にしたタスクを戻すときは <span class="btn">未完了に戻す</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>各画面で問題が見つかると → この画面にタスクとして出ます（<a href="#intro-auto">タスクの一覧</a>）。</li>
+    <li>「この種類は、元の画面で対応すると自動で完了になります」と出るタスクは、元の画面で直すと → 自動で完了になります。</li>
+    <li>マスタ ＞ 従業員で退職を登録すると → その人のタスクに「担当を変えてください」と出ます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= A ================= -->
+<h2 class="part" id="g-a"><span class="mk">A</span>売上・発注</h2>
+<p class="muted">この分野の画面は社長だけが使えます（製造指示を除く）。</p>
+
+<section class="sec" id="s-sales">
+<p class="crumb">A 売上・発注 ＞ 売上</p>
+<h2>売上</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  ネットと店舗の売上を、期間・販路・商品で絞って、合計・商品別（上位100）・販路の内訳で見ます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">売上（おおよその配置）</div><div class="body">
+  <span class="title">売上</span>　<span class="btn">売上を取り込む</span>　<span class="btn">取り込みの記録</span>
+  <div class="box"><span class="mark">1</span>期間・まとめ方（日・月など）・販路・商品　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">2</span>合計（売上・点数・件数）と、期間ごとの売上</div>
+  <div class="box"><span class="mark">3</span>商品別（売上の多い順・上位100）／販路の内訳</div>
+  <div class="box"><span class="mark">4</span>マスタに無い商品コードの案内　<span class="btn">商品の結び付けをやり直す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示の条件です。期間は3年以内、日ごとは92日以内で表示できます。</td></tr>
+  <tr><td class="n">2</td><td>条件に合う売上の合計です（売上は税込）。</td></tr>
+  <tr><td class="n">3</td><td>商品ごと・販路ごとの売上です。「（マスタに無い）」は商品マスタに無いコードの売上です。</td></tr>
+  <tr><td class="n">4</td><td>商品を登録した後に押すと、マスタに無かった売上を商品に結び付けます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>売上を見る</strong>
+  <ol class="steps">
+    <li>期間・まとめ方・販路・商品を選びます。</li>
+    <li><span class="btn">表示</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（数字の出どころ）</strong>
+  <ul>
+    <li><strong>ネットの売上</strong>：CROSS MALL から取り込んだ注文（キャンセルを除く）を、注文日・販路・商品ごとに自動で集計します。切り替えの日より前の分は、「売上の取り込み」で CROSS MALL の受注（過去分）のCSVを入れます。</li>
+    <li><strong>店舗の売上</strong>：POSの売上のCSVを「売上の取り込み」で入れたものです（自動では入りません）。</li>
+    <li>注文の金額は税込として扱い、税抜の金額は税率で計算します（1円未満は切り捨て）。同じ日・販路・商品コードにCSVで入れた売上があるときは、注文からの積み上げはしません（二重に数えないため）。</li>
+  </ul>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>受注で注文を取り込むと → この画面のネットの売上に積み上がります。</li>
+    <li>売上の取り込みで登録すると → この画面に出ます。</li>
+    <li>この画面の売上は → ABC分析・予測と発注の提案・在庫の指標の元のデータになります。</li>
+    <li>マスタ ＞ 商品で商品・読み替えのコードを登録すると → 「（マスタに無い）」の売上が商品に結び付きます（一括の登録・読み替えの追加のときは自動、それ以外は <span class="btn">商品の結び付けをやり直す</span>）。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-sales-import">
+<p class="crumb">A 売上・発注 ＞ 売上の取り込み</p>
+<h2>売上の取り込み</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  POSの売上や、CROSS MALL の過去の受注をCSVファイルで取り込みます。「確認」と「登録」の2段階で行います。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">売上の取り込み（おおよその配置）</div><div class="body">
+  <span class="title">売上の取り込み</span>　<span class="btn">取り込みの記録</span>
+  <div class="box"><span class="mark">1</span>取り込むもの（POSの売上／CROSS MALL の受注（過去分））・ファイル　<span class="btn">内容を確認</span></div>
+  <div class="box"><span class="mark">2</span>確認の結果（まだ保存していません）：追加・変更・削除・エラーの件数と行　<span class="btn">この内容で登録</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>取り込む種類とファイルを選びます。CSV（Shift_JIS または UTF-8、4MBまで）です。</td></tr>
+  <tr><td class="n">2</td><td>登録する前の確認です。エラー・変更・削除を先に、最大200行まで表示します（件数はすべて数えています）。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>売上を取り込む</strong>
+  <ol class="steps">
+    <li>「取り込むもの」を選び、CSVファイルを選びます。</li>
+    <li><span class="btn">内容を確認</span> を押します。</li>
+    <li>結果を確かめ、よければ <span class="btn">この内容で登録</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>取り込みを取り消す</strong>
+  <ol class="steps">
+    <li><span class="btn">取り込みの記録</span> を押します。</li>
+    <li>取り消す取り込みの <span class="btn">取消</span> を押します（取り込んだ本人と社長だけ）。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（取り込みのしかた）</strong>
+  <ul>
+    <li>同じ期間・販路の売上は、ファイルの内容で<strong>置き換え</strong>ます。そのため、確認の結果に「変更」「削除」が出ることがあります。</li>
+    <li>金額は、税込・税抜の両方があればそのまま、片方だけなら税率でもう片方を計算します。金額が無く単価だけなら「単価×数量」にします。</li>
+    <li>「件数」の列が無い日別のデータは、売れた日を1回と数えます（ABC分析の「売れた回数」に使います）。</li>
+  </ul>
+</div>
+<div class="note"><strong>注意</strong><br>・数年分を取り込むときは、1か月ずつに分けてください。<br>・エラーの行は取り込みません（ほかの行は取り込めます）。<br>・取り消すと、その取り込みで入れた売上を消します。上書き・削除した前の値は戻りません。前の状態に戻すときは、前のファイルを取り込み直してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここで登録すると → <a href="#s-sales">売上</a> に出て、ABC分析・予測と発注の提案・在庫の指標の元のデータになります。</li>
+    <li>CSVの商品コードがマスタに無いときは → 売上の画面で「（マスタに無い）」になります。マスタ ＞ 商品の「読み替えのコード」で、レジのコードと商品を結び付けられます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-abc">
+<p class="crumb">A 売上・発注 ＞ ABC分析</p>
+<h2>ABC分析</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  売上の金額と売れた回数から、商品を A（よく売れる大事な商品）・B・C（あまり売れない商品）に分けます。結果は商品マスタのランクになり、発注の提案や棚卸の選び方に使われます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">ABC分析（おおよその配置）</div><div class="body">
+  <span class="title">ABC分析</span>
+  <div class="box"><span class="mark">1</span>ランクごとの商品数・販売金額の割合・出荷頻度の割合（○月○日反映）</div>
+  <div class="box"><span class="mark">2</span>期間（始め）・期間（終わり）　<span class="btn">計算する</span></div>
+  <div class="box"><span class="mark">3</span>計算の記録（日時・期間・状態・計算した人）　<span class="btn">見る</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>今の商品マスタのランクのまとめです。</td></tr>
+  <tr><td class="n">2</td><td>計算する期間です。既定は直近12か月です。</td></tr>
+  <tr><td class="n">3</td><td>過去の計算です。<span class="btn">見る</span> で商品ごとの順位・金額・累積（％）・回数・金額のランク（金）・回数のランク（頻）・総合・前回からの変化が見られます。「変わった商品だけ」で絞れます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>ランクを計算する</strong>
+  <ol class="steps">
+    <li>期間を確かめます（ふだんは既定のままで大丈夫です）。</li>
+    <li><span class="btn">計算する</span> を押します。</li>
+    <li>計算の記録の <span class="btn">見る</span> で、ランクが変わった商品を確かめます。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（計算のしかた）</strong>
+  <ol class="steps">
+    <li><strong>期間</strong>：既定は直近12か月（終わりは先月末）です。季節の差が大きいので、12か月以上がおすすめです。</li>
+    <li><strong>2つの順位</strong>：期間の売上を商品ごとに合計し、「販売金額（税抜）」の多い順と、「売れた回数（頻度）」の多い順の2通りに並べます。</li>
+    <li><strong>累積の割合でA・B・C</strong>：上から順に、その商品より手前までの合計が全体の何％かを見ます。<strong>70％未満なら A、90％未満なら B、それ以外は C</strong> です（金額・回数のそれぞれで付けます）。</li>
+    <li><strong>総合のランク</strong>：A＝3点・B＝2点・C＝1点として、金額と回数の点を足します。<strong>5点以上なら A、4点なら B、3点以下なら C</strong> です。</li>
+    <li><strong>新商品</strong>：登録から90日たっていない商品は、まだ売れ方が分からないので、前のランクのまま（無ければ B）にします。ただし、本番を始めた日（2026年12月14日）までに登録した商品は、新商品として扱いません。</li>
+    <li>期間に売上が無い商品も C として数えます。</li>
+  </ol>
+  <div class="ex">例：法被Lの金額のランクが A（3点）、回数のランクが B（2点）なら、合計5点で総合は <strong>A</strong>。手ぬぐいが金額 C（1点）・回数 A（3点）なら、合計4点で <strong>B</strong> です。</div>
+  <p class="muted">商品マスタに無いコードの売上も計算には入りますが、ランクを反映する商品が無いため「反映できません」と出ます。</p>
+</div>
+<div class="note"><strong>注意</strong><br>計算すると、商品マスタのランクがすぐに書き換わります。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>売上・売上の取り込みの売上が → この計算の元になります。</li>
+    <li>計算すると → マスタ ＞ 商品のランクが書き換わります。</li>
+    <li>ランクは → 予測と発注の提案の安全在庫・発注の間隔、循環棚卸の選び方（大事さの点）、在庫の指標の一覧の「ランク」に使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-forecast">
+<p class="crumb">A 売上・発注 ＞ 予測と発注の提案</p>
+<h2>予測と発注の提案</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  去年の売上・祭りの時期・最近の伸びから、これから12週の売れ行きを予測し、発注が必要な商品と数を提案します。提案から発注の下書きを作れます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">予測と発注の提案（おおよその配置）</div><div class="body">
+  <span class="title">予測と発注の提案</span>　<span class="btn">祭礼カレンダー</span>　<span class="btn">発注</span>
+  <div class="box"><span class="mark">1</span>前の計算の日時・売上と在庫の取り込みの時点　<span class="btn">予測を計算する</span></div>
+  <div class="box"><span class="mark">2</span>表示する提案：仕入先ごと／工場で作る候補／仕入先が未登録／すべての商品</div>
+  <div class="box"><span class="mark">3</span>一覧（選ぶ・コード・商品名・ランク・在庫・発注残・発注点・提案数・理由）</div>
+  <div class="box"><span class="mark">4</span><span class="btn">選んだ商品で発注の下書きを作る</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>予測は毎朝、新しい売上・在庫があれば自動で計算されます。すぐ計算するときに押します（終わるまで閉じないでください）。</td></tr>
+  <tr><td class="n">2</td><td>提案の分け方です。自社縫製の商品は「工場で作る候補」に出ます。</td></tr>
+  <tr><td class="n">3</td><td>提案の一覧です。商品名を押すと、予測の詳細（週ごとの去年の実績・基準・祭り・伸び率・補正・予測と、提案数の計算式）が開きます。「多すぎるかもしれません」の印にも気を付けてください。</td></tr>
+  <tr><td class="n">4</td><td>チェックした商品から、仕入先ごとに1つずつ発注の下書きを作ります。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>提案から発注の下書きを作る</strong>
+  <ol class="steps">
+    <li>「仕入先ごと」で提案を確かめます。気になる商品は商品名を押して理由を見ます。</li>
+    <li>発注する商品にチェックを入れます。</li>
+    <li><span class="btn">選んだ商品で発注の下書きを作る</span> を押します。<a href="#s-po">発注</a> の画面で数を直して発注します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（予測のしかた）</strong>
+  <p>週（月曜はじまり）ごとに、次の式で予測します。</p>
+  <div class="ex"><strong>予測 ＝ 基準 × 伸び率 × 祭りの倍率 × 補正</strong></div>
+  <ul>
+    <li><strong>基準</strong>：去年の同じ時期（364日前＝同じ曜日）の売れた数を、<strong>（前の週 ＋ 2×その週 ＋ 次の週）÷ 4</strong> でならした数です。</li>
+    <li><strong>祭りに合わせたずらし</strong>：その週が祭礼カレンダーの祭りの影響の期間（売れ始め〜最終日の何日後まで）に入るときは、去年の同じ祭り（同じ「つなぐ名前」）の日に合わせて、比べる去年の週をずらします。祭りの日が年によって動いても、祭りの前の売れ方と比べられます。</li>
+    <li><strong>祭りの倍率</strong>：祭礼カレンダーの「補正の倍率」です（記念大会なら1.2など）。中止の年は0になります。対象の分類を選んだ祭りは、その分類の商品だけに効きます。</li>
+    <li><strong>伸び率</strong>：直近12週の売れた数 ÷ 去年の同じ12週。売れた数が少ない商品（10未満）は同じ分類の合計で、それも少なければ（30未満）店全体で計算します。0.5〜2.0倍の間に収めます。</li>
+    <li><strong>補正</strong>：直近8週の実績 ÷ そのときの予測。予測と実績のずれを次の計算で直します（0.7〜1.3倍の間）。</li>
+    <li>去年の記録が無い商品は、直近8週の1週あたりの平均を、そのまま毎週の予測にします。</li>
+  </ul>
+  <p><strong>発注の数の決め方</strong></p>
+  <ul>
+    <li><strong>リードタイム</strong>（発注してから届くまでの日数）：商品の「届くまでの日数」→ 無ければ仕入先の値 → 無ければ14日。</li>
+    <li><strong>安全在庫</strong>（売れ方のぶれに備える余分）＝ 1週あたりの予測 × 安全の週数（A 2週・B 1週・C 0.5週。ランクが無ければ B）。</li>
+    <li><strong>発注点</strong> ＝ リードタイムの間の予測 ＋ 安全在庫。</li>
+    <li><strong>使える在庫</strong> ＝ 在庫（マイナスは0）＋ 発注残（発注済みでまだ届いていない数）。</li>
+    <li>使える在庫が発注点より多ければ、発注しません。</li>
+    <li>そうでなければ、<strong>提案数 ＝（リードタイム ＋ 発注の間隔）の間の予測 ＋ 安全在庫 − 使える在庫</strong>。発注の間隔は A・B が2週、C が1週です。</li>
+    <li>提案数は「発注の単位」の倍数に切り上げ、「最低の発注数」より少なければ最低の発注数にします。C ランクで次の期間の予測が0なら発注しません。</li>
+  </ul>
+  <div class="ex">例：リードタイム14日・ランクB（安全1週・間隔2週）、1週あたりの予測が10枚、在庫15枚・発注残0枚のとき。<br>発注点＝14日分の予測20＋安全在庫10＝30。使える在庫15は30以下なので発注。<br>提案数＝（14日＋2週＝28日分の予測40）＋10−15＝35。発注の単位が10枚なら <strong>40枚</strong>。</div>
+</div>
+<div class="note"><strong>注意</strong><br>・予測には、売上の取り込みと在庫の取り込みが新しいことが必要です。在庫が古いと正しい提案になりません。<br>・発注が要りそうな商品があると、社長に「発注の提案の確認」「工場で作る候補の確認」のタスクが届きます。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>売上・在庫・祭礼カレンダー・ABC分析のランク・商品と仕入先の「届くまでの日数」「発注の単位」「最低の発注数」が → この計算に使われます。</li>
+    <li>発注で「発注したことを記録」した発注の残りは → 「発注残」として使える在庫に入ります。</li>
+    <li><span class="btn">選んだ商品で発注の下書きを作る</span> を押すと → <a href="#s-po">発注</a> に下書きができます。</li>
+    <li>「工場で作る候補」は → 毎朝、<a href="#s-production">製造指示</a> の下書きになります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-po">
+<p class="crumb">A 売上・発注 ＞ 発注</p>
+<h2>発注</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  仕入先への発注を作り、発注書を印刷し、発注したことを記録します。届いた数は検収のときに自動で入ります。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">発注（おおよその配置）</div><div class="body">
+  <span class="title">発注</span>　<span class="btn">手で発注を作る</span>
+  <div class="box"><span class="mark">1</span>状態・仕入先・期間　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">2</span>一覧（発注番号・仕入先・状態・明細・金額・発注日・入荷予定・作成者）</div>
+  <div class="box"><span class="mark">3</span>発注の詳細：明細（発注数・単価・税率）<span class="btn">行を足す</span> <span class="btn">保存</span>　<span class="btn">発注書を印刷</span>　<span class="btn">記録する</span>　<span class="btn">残りを打ち切る</span>　<span class="btn">取消</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>発注を絞り込む条件です。初めは未完了（下書き〜一部入荷）だけが出ます。</td></tr>
+  <tr><td class="n">2</td><td>発注の一覧です。番号を押すと詳細が開きます。</td></tr>
+  <tr><td class="n">3</td><td>発注の中身と操作です。単価・金額は円・税抜です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>発注を作って送る</strong>
+  <ol class="steps">
+    <li>提案から作った下書きを開くか、<span class="btn">手で発注を作る</span> で仕入先を選んで <span class="btn">下書きを作る</span> を押します。</li>
+    <li>発注数・単価を直し、必要なら <span class="btn">行を足す</span> で商品を足して <span class="btn">保存</span> を押します。</li>
+    <li><span class="btn">発注書を印刷</span> を押し、ブラウザの印刷で「A4・縦」を選んで印刷します（「PDFに保存」も選べます）。仕入先へ送ります。</li>
+    <li>発注日・入荷予定日・方法を入れて <span class="btn">記録する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>残りを打ち切る・取り消す</strong>
+  <ol class="steps">
+    <li>もう届かない残りがあるときは <span class="btn">残りを打ち切る</span> を押します。</li>
+    <li>発注そのものをやめるときは <span class="btn">取消</span> を押します。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>単価が0の行は「⚠ 単価が0です」と出ます。確かめてから発注してください。発注書には、自社の情報（会社名など）が必要です。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>予測と発注の提案で下書きを作ると → この画面に出ます。</li>
+    <li>「記録する」を押すと → 検収で照らし合わせる発注になり、予測の「発注残」に入ります。</li>
+    <li>検収すると → この発注の「入荷済」の数が増え、全部届くと完了になります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-festivals">
+<p class="crumb">A 売上・発注 ＞ 祭礼カレンダー</p>
+<h2>祭礼カレンダー</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  浜松まつりなどの祭りの日程と、売れ始める時期・増え方（倍率）を登録します。売れ行きの予測に使われます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">祭礼カレンダー（おおよその配置）</div><div class="body">
+  <span class="title">祭礼カレンダー</span>
+  <div class="box"><span class="mark">1</span>年の切り替え　<span class="btn">追加</span></div>
+  <div class="box"><span class="mark">2</span>一覧（祭り（つなぐ名前）・名前・日程・売れ始め・対象の分類・倍率・開催）<span class="btn">編集</span> <span class="btn">削除</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示する年を選び、祭りを足します。</td></tr>
+  <tr><td class="n">2</td><td>その年の祭りの一覧です。中止の年は「中止」と出ます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>祭りを登録する</strong>
+  <ol class="steps">
+    <li>年を選び、<span class="btn">追加</span> を押します。</li>
+    <li>「つなぐ名前」（年をまたいで同じ名前。例: 浜松まつり）、名前（例: 浜松まつり 2027）、初日・最終日、地域、売れ始め（初日の何日前から）、最終日の何日後まで、補正の倍率、対象の分類を入れます。</li>
+    <li><span class="btn">保存</span> を押します。中止の年は「開催する（中止なら外す）」のチェックを外します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（予測への効き方）</strong>
+  <ul>
+    <li>「売れ始め」から「最終日の何日後まで」が、その祭りの影響の期間です。この期間の週は、去年の同じ「つなぐ名前」の祭りの日に合わせて比べます（<a href="#s-forecast">予測のしかた</a>）。</li>
+    <li>「補正の倍率」は予測にそのまま掛けます。中止の年は0（その祭りの分は売れない）になります。</li>
+    <li>対象の分類を選ばなければ、すべての商品に効きます。</li>
+  </ul>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここで保存・削除すると → 次に予測を計算したときから、予測と発注の提案に使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-dashboard">
+<p class="crumb">A 売上・発注 ＞ 在庫の指標</p>
+<h2>在庫の指標</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  在庫回転率・滞留在庫金額・欠品率と、その推移を見ます。滞留在庫の一覧と、欠品中の商品の一覧も見られます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">在庫の指標（おおよその配置）</div><div class="body">
+  <span class="title">在庫の指標</span>　○月○日 時点　<span class="btn">今日の数字を記録し直す</span>
+  <div class="cols">
+    <div class="box"><span class="mark">1</span>在庫回転率（基準 2.15 → 目標 2.50）</div>
+    <div class="box"><span class="mark">2</span>滞留在庫金額</div>
+    <div class="box"><span class="mark">3</span>欠品率</div>
+    <div class="box"><span class="mark">4</span>推移（期間の切り替え）</div>
+  </div>
+  <div class="box"><span class="mark">5</span>一覧の切り替え：滞留在庫の一覧／欠品中の商品</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1〜3</td><td>その日の指標です。</td></tr>
+  <tr><td class="n">4</td><td>在庫金額・欠品率などの推移のグラフです。</td></tr>
+  <tr><td class="n">5</td><td>滞留在庫（コード・商品名・ランク・在庫・原価・金額・最後に売れた日）と、欠品中の商品（直近90日の販売数つき）の一覧です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>指標を見る</strong>
+  <ol class="steps">
+    <li>在庫を取り込むと、その日の数字が自動で記録されます。画面を開いて確かめます。</li>
+    <li>推移の期間を切り替え、「一覧の切り替え」で滞留在庫・欠品中の商品を見ます。</li>
+    <li>在庫を直した後などに数字を出し直したいときは、<span class="btn">今日の数字を記録し直す</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（指標の計算のしかた）</strong>
+  <div class="table-wrap"><table>
+    <tr><th>指標</th><th>計算のしかた</th></tr>
+    <tr><td>在庫金額</td><td>商品ごとの「在庫数 × 原価（税抜）」の合計。在庫数がマイナスの商品は0、原価が空・0の商品は金額に入れません。</td></tr>
+    <tr><td>在庫回転率</td><td>直近365日に売れた数を原価で金額にしたもの ÷ 直近365日の平均在庫金額（記録のある日の平均）。1年に在庫が何回入れ替わったかの目安です。基準 2.15、目標 2.50。</td></tr>
+    <tr><td>滞留在庫金額</td><td>在庫が1つ以上あり、最後に売れた日から<strong>180日以上</strong>たっている商品（一度も売れていなければ、登録から180日以上）の在庫金額の合計。</td></tr>
+    <tr><td>欠品率</td><td>直近<strong>90日</strong>に1回以上売れた商品（使用中・自社縫製でない・在庫の記録がある商品）のうち、在庫が0以下の商品の割合。</td></tr>
+  </table></div>
+  <div class="ex">例：直近365日に原価で200万円分売れ、平均在庫金額が100万円なら、回転率は 2.00 回転です。</div>
+</div>
+<div class="note"><strong>注意</strong><br>在庫の金額はすべて原価（税抜）です。在庫数が2日以上前のものだと「在庫数が ○ 日前のものです。」と出ます。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>在庫を取り込むと → その日の指標が自動で記録されます。</li>
+    <li>売上（売れた数・最後に売れた日）と、商品の原価が → 計算に使われます。原価が空の商品は金額に入らないので、マスタ ＞ 商品で原価を入れてください。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-production">
+<p class="crumb">A 売上・発注 ＞ 製造指示</p>
+<h2>製造指示</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  工場で作る商品や、受注した特注品の製造指示を作り、工場に出します。工場の方にはタスクで届きます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">製造指示（おおよその配置）</div><div class="body">
+  <span class="title">製造指示</span>　<span class="btn">候補と受注した特注から下書きを作る</span>
+  <div class="box"><span class="mark">1</span>状態（未完了（下書き・指示済み）／すべて）　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">2</span>一覧（指示番号・元・品番・品名・仕様・数量・納期・状態）</div>
+  <div class="box"><span class="mark">3</span>指示の詳細：品名・仕様／数量／納期／工場への指示　<span class="btn">保存</span>　<span class="btn">工場へ指示を出す</span>　<span class="btn">完成にする</span>　<span class="btn">取消</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示する状態です。</td></tr>
+  <tr><td class="n">2</td><td>製造指示の一覧です。「元」は予測の候補か特注かです。</td></tr>
+  <tr><td class="n">3</td><td>指示の中身と操作です。作成・指示・完成・取消の日時と人が記録されます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>下書きから指示を出す</strong>
+  <ol class="steps">
+    <li>下書きは毎朝自動で作られます。すぐに作るときは <span class="btn">候補と受注した特注から下書きを作る</span> を押します。</li>
+    <li>下書きを開き、品名・仕様、数量（個）、納期、工場への指示を直して <span class="btn">保存</span> を押します。</li>
+    <li><span class="btn">工場へ指示を出す</span> を押します。工場の方にタスクが届きます。</li>
+  </ol>
+</div>
+<div class="card"><strong>完成にする・取り消す</strong>
+  <ol class="steps">
+    <li>できたら「在庫に入れる数」を入れて <span class="btn">完成にする</span> を押します（工場の方はスマホの <a href="#sp-production">製造指示</a> で <span class="btn">できた</span> を押します）。</li>
+    <li>やめるときは <span class="btn">取消</span> を押します（同じ元から作り直しはしません）。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>直したときは、先に <span class="btn">保存</span> を押してから <span class="btn">工場へ指示を出す</span> を押してください。納期を過ぎた下書きは、納期を直して保存しないと指示を出せません。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>予測と発注の提案の「工場で作る候補」と、特注で「受注にする」にした案件から → 下書きが作られます（作られると社長に「製造指示の下書きの確認」のタスク）。</li>
+    <li>「工場へ指示を出す」を押すと → 工場の方に「製造指示」のタスクが届き、スマホの製造指示に出ます。</li>
+    <li>「完成にする」「できた」で在庫に入れる数を入れると → 在庫の増減に「完成品の受け入れ」として記録され、このシステムの在庫に足されます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= B ================= -->
+<h2 class="part" id="g-b"><span class="mk">B</span>受注・在庫</h2>
+
+<section class="sec" id="s-orders">
+<p class="crumb">B 受注・在庫 ＞ 受注</p>
+<h2>受注</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  ネットショップ（楽天・Yahoo!・Amazon・自社サイト）の注文を、まとめて一覧で見られます。<br>
+  注文は CROSS MALL（ネットショップの注文と在庫をまとめて管理しているサービス）から、自動で取り込まれます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen" aria-label="受注の画面のおおよその配置">
+  <div class="bar">受注の画面（おおよその配置）</div>
+  <div class="body with-side">
+    <div class="side">ホーム<br>マニュアルはこちら<br>…<br><b>B 受注・在庫</b><br><div class="on">受注</div>例外注文<br>出荷指示<br>在庫</div>
+    <div class="main">
+      <span class="title">受注</span>　<span class="btn">受注CSVを取り込む</span>
+      <div class="box"><span class="mark">1</span>CROSS MALL の取り込みの結果　最後に取り込んだ日時　<span class="btn">今すぐ取り込む</span></div>
+      <div class="box"><span class="mark">2</span>検索・販路・期間・状態・例外のある注文だけ・キャンセルを含める　<span class="btn">検索</span></div>
+      <div class="box"><span class="mark">3</span>注文の一覧（注文日・販路・注文番号・注文者・金額・状態・例外）</div>
+    </div>
+  </div>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>CROSS MALL から最後に取り込んだ日時と結果です。すぐに最新の注文を見たいときは <span class="btn">今すぐ取り込む</span> を押します。</td></tr>
+  <tr><td class="n">2</td><td>注文を絞り込む条件です。注文番号・お名前・電話番号・メールアドレスで探せます。</td></tr>
+  <tr><td class="n">3</td><td>注文の一覧です。注文番号を押すと、注文の中身（商品・届け先・支払い）が開きます。例外の列に「未対応の例外あり」と出る注文は、例外注文の画面で確かめます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>最新の注文を取り込む</strong>
+  <ol class="steps">
+    <li>左のメニューから <span class="path">受注・在庫 ＞ 受注</span> を開きます。</li>
+    <li><span class="btn">今すぐ取り込む</span> を押します。終わるまで、そのままお待ちください。</li>
+    <li>「CROSS MALL から取り込みました。」と出れば完了です。「（続きは次の取り込みで取ります）」「（続きが残っています）」と出たときは、もう一度 <span class="btn">今すぐ取り込む</span> を押してください。</li>
+  </ol>
+</div>
+<div class="card"><strong>CSVで取り込む</strong>
+  <ol class="steps">
+    <li><span class="btn">受注CSVを取り込む</span> を押し、CROSS MALL の「受注データ出力」でダウンロードしたCSV（4MBまで）を選びます。</li>
+    <li><span class="btn">読み込む</span> を押し、確認（まだ登録していません）の内容を確かめます。</li>
+    <li><span class="btn">登録する（○件）</span> を押します。やめるときは <span class="btn">やめる</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>注文を探す・中身を見る</strong>
+  <ol class="steps">
+    <li>期間・販路・状態を選ぶか、「検索」の欄に注文番号やお名前を入れて <span class="btn">検索</span> を押します。キャンセルした注文も見たいときは「キャンセルを含める」にチェックを入れます。</li>
+    <li>注文番号を押すと「受注の詳細」が開きます。商品・数量・単価・届け先・希望日・支払い・備考を確かめます。</li>
+    <li>商品に <span class="btn warn">⚠未登録</span> と出ているときは、その商品がまだ商品マスタにありません。<span class="btn">この商品を登録</span> を押すと、登録の画面が開きます。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・この画面では注文を直せません。CROSS MALL で直してから、受注CSVを取り込み直してください。<br>・「⚠未登録」の商品は、在庫の引当や分析に正しく入りません。見つけたら、早めに登録してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>注文を取り込むと → <a href="#s-exceptions">例外注文</a> で決まりに当たる注文に印が付きます（取り込みのあとに調べます）。</li>
+    <li>注文を取り込むと → <a href="#s-shipping">出荷指示</a> の在庫の引当がやり直されます。</li>
+    <li>注文を取り込むと → 切り替えの日より後の注文が、<a href="#s-sales">売上</a> のネットの売上として積み上がり、ABC分析・予測の元のデータになります。</li>
+    <li>マスタ ＞ 商品で商品を登録してから、その注文を取り込み直すと → 「⚠未登録」が商品に結び付きます。</li>
+    <li>問い合わせの返品の受付では → ここの注文を探して選びます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-exceptions">
+<p class="crumb">B 受注・在庫 ＞ 例外注文</p>
+<h2>例外注文</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  そのままでは出荷できず、人の確認が必要な注文（例外注文）を自動で見つけて並べます。確かめて対応したら「対応済み」にします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">例外注文（おおよその配置）</div><div class="body">
+  <span class="title">例外注文</span>　<span class="btn">例外を調べ直す</span>
+  <div class="box"><span class="mark">1</span>状態（未対応・対応済み・すべて）・理由　<span class="btn">絞り込む</span></div>
+  <div class="box"><span class="mark">2</span>一覧（注文日・販路・番号・注文者・理由・希望日）</div>
+  <div class="box"><span class="mark">3</span>注文の画面の「例外」の枠：理由／対応のメモ　<span class="btn">対応済みにする</span>／履歴</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示する状態と理由です。初めは未対応だけが出ます。</td></tr>
+  <tr><td class="n">2</td><td>例外注文の一覧です。「※取り込み直しで直った可能性があります」と出るものは、取り込み直しで決まりに当たらなくなった注文です。</td></tr>
+  <tr><td class="n">3</td><td>注文を開くと出る枠です。理由ごとに何が当たったか（例: 備考の「刺繍」）が出ます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>例外注文に対応する</strong>
+  <ol class="steps">
+    <li>未対応の注文を開き、理由を確かめます。</li>
+    <li>お客様への確認、工場への依頼など、必要な対応をします。</li>
+    <li>「対応のメモ」に何をしたかを書き（例: お客様に電話で確認。文字は「新津」で確定。工場に依頼済み）、<span class="btn">対応済みにする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（見つける決まり）</strong>
+  <div class="table-wrap"><table>
+    <tr><th>理由</th><th>当たるとき</th></tr>
+    <tr><td>スクロール360だけで出荷できる</td><td>注文の商品がすべてスクロール360の商品（CROSS MALL の商品備考が「s_」で始まる商品）のとき</td></tr>
+    <tr><td>名入れ・刺繍</td><td>名入れ・加工の印がある、または選択項目・備考に「名入れ」「刺繍」「名前入れ」「文字入れ」「染め抜き」がある（すぐ後に「なし」「無し」「不要」が続く場合は除く）</td></tr>
+    <tr><td>住所の不備</td><td>届け先の項目（郵便番号・住所・電話など）に足りないところがある。住所に番地の数字が無い場合など（届け先がすべて空の注文は調べません）</td></tr>
+    <tr><td>決済が済んでいない</td><td>未払いで、支払方法が「代金引換」「代引」「後払い」「請求書」でないとき</td></tr>
+    <tr><td>同梱の依頼</td><td>備考に「同梱」「一緒に」「まとめて」「別注文」がある、または同じ注文者の未出荷の別の注文があるとき</td></tr>
+    <tr><td>AIが備考から見つけた確認事項</td><td>AIが備考を読み、出荷の前に確かめることがあると判断したとき（下の「AIがしていること」）</td></tr>
+    <tr><td>特注品・受注生産品・メーカー取り寄せを含む</td><td>商品にその印が付いているとき（印の付け方は今後決めます。今は当たりません）</td></tr>
+  </table></div>
+  <p class="muted">言葉は、全角・半角、カタカナ・ひらがな、大文字・小文字の違いをそろえてから比べます。直近7日の注文は毎朝調べ直します。</p>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（注文の備考の確認）</span>
+  <dl>
+    <dt>AIに送るもの</dt><dd>キャンセルでなく、まだ出荷していない直近7日の注文の「お客様の備考」の文だけです（通し番号を付けて送ります）。注文番号・名前・住所は送りません。</dd>
+    <dt>AIが返すもの</dt><dd>備考ごとに「確かめることがあるか」と、種類（名入れ・加工／同梱／配送・日時／変更・キャンセル／そのほか）、確かめること（60文字以内。例: 背中に「祭」の名入れを希望。文字と位置を確認）。</dd>
+    <dt>そのあと</dt><dd>確かめることがある注文に、理由「AIが備考から見つけた確認事項」が付きます。注文を直したり、出荷を止めたりはしません。必ず備考の原文を見て判断してください。</dd>
+    <dt>動くとき</dt><dd>受注CSVを登録した後と、毎朝の処理のときです。AIが使えない日は、決まった言葉の決まりだけで調べます。</dd>
+  </dl>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>受注で注文を取り込むと → この画面に例外注文が載ります（毎朝も調べ直します）。</li>
+    <li>未対応の例外注文があると → 受注を使える方に「例外注文の確認」のタスクが届き、0件になると自動で完了します。</li>
+    <li>例外のある注文は → 出荷指示の引当に入りません。対応済みにすると → 次の引当で出荷指示に入ります（スクロール360から出す注文を除く）。</li>
+    <li>マスタ ＞ 商品の「CROSS MALL の商品備考」（商品マスタCSVで入ります）が → スクロール360の見分けに使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-shipping">
+<p class="crumb">B 受注・在庫 ＞ 出荷指示</p>
+<h2>出荷指示</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  出荷できる注文に在庫を割り当て（引当）、出荷指示を作ります。ピッキングリスト（棚から商品を集めるための一覧）の印刷と、送り状のCSVの出力ができます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">出荷指示（おおよその配置）</div><div class="body">
+  <span class="title">出荷指示</span>　<span class="btn">ピッキングリストを印刷</span>　<span class="btn">引き当て直す</span>
+  <div class="box"><span class="mark">1</span>状態：出荷待ち（○）／在庫不足（○）／出荷済み（○）／引当を解いた（○）</div>
+  <div class="box"><span class="mark">2</span>一覧（選ぶ・希望日・販路・番号・届け先・商品・送り状）</div>
+  <div class="box"><span class="mark">3</span><span class="btn">送り状のCSVを出力する</span>　<span class="btn">出荷済みにする</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>状態の切り替えです。括弧の中は件数です。出荷済みは直近7日分です。</td></tr>
+  <tr><td class="n">2</td><td>注文ごとの出荷指示です。在庫不足のものは、商品ごとの在庫・売れる在庫が出ます。</td></tr>
+  <tr><td class="n">3</td><td>選んだ注文の送り状のCSVを出力し、出荷したら出荷済みにします。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>ピッキングと送り状</strong>
+  <ol class="steps">
+    <li><span class="btn">ピッキングリストを印刷</span> を押します。商品ごとの合計と、注文ごと（お届け希望日の近い順）の一覧を、ブラウザの印刷で「A4・縦」で印刷します。</li>
+    <li>出荷する注文にチェックを入れ、<span class="btn">送り状のCSVを出力する</span> を押します。ロジデンEX（送り状を作るソフト）に取り込む形（Shift_JIS）で出力されます。</li>
+    <li>出荷したら、注文にチェックを入れて <span class="btn">出荷済みにする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（引当のしかた）</strong>
+  <ul>
+    <li>対象は、例外の無い注文（例外を対応済みにした注文を含む）です。スクロール360から出す注文は除きます。</li>
+    <li>お届け希望日の近い順に、在庫を確保していきます。足りない注文は「在庫不足」になります。</li>
+    <li>引当は、受注・在庫を取り込んだときと毎朝、自動で行います。</li>
+    <li>確保は「このシステムの中の印」で、CROSS MALL の在庫は変えません。出荷済みにした分は、次に在庫を取り込むまで「確保済み」に数えます。</li>
+  </ul>
+</div>
+<div class="note"><strong>注意</strong><br>・CROSS MALL での出荷の処理は、いままでどおり CROSS MALL で行ってください。<br>・届け先（名前・郵便番号・住所・電話）がそろっていない注文は、送り状のCSVを出力できません。<br>・送り状のCSVの列の並びは仮の形です（ロジデンEX の取り込みの見本で直します）。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>受注・在庫を取り込むと → 引当がやり直され、この画面が更新されます。</li>
+    <li>例外注文を対応済みにすると → 次の引当でこの画面に入ります。</li>
+    <li>出荷待ち・在庫不足があると → 受注を使える方に「出荷指示の確認」のタスクが届き、0件になると自動で完了します。</li>
+    <li>引当の数は → <a href="#s-inventory">在庫</a> の「引当済み」「販売可能」に出ます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-inventory">
+<p class="crumb">B 受注・在庫 ＞ 在庫</p>
+<h2>在庫</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  CROSS MALL から取り込んだ在庫数と、引当済み・販売可能な数・前回との差を見ます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">在庫（おおよその配置）</div><div class="body">
+  <span class="title">在庫</span>　<span class="btn">在庫CSVを取り込む</span>
+  <div class="box"><span class="mark">1</span>在庫の時点（「○日前の在庫です。」など）</div>
+  <div class="box"><span class="mark">2</span>検索（商品コード・商品名・JAN）・分類・在庫0のみ　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">3</span>一覧（商品コード・商品名・在庫数・引当済み・販売可能・前回との差）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>最後に在庫を取り込んだ時点です。古いと注意が出ます。</td></tr>
+  <tr><td class="n">2</td><td>絞り込みの条件です。</td></tr>
+  <tr><td class="n">3</td><td>在庫の一覧です。在庫数には、取り込んだ後に登録した在庫の増減を足し引きしています。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>在庫を取り込む</strong>
+  <ol class="steps">
+    <li>在庫は注文と一緒に自動で取り込まれます（受注の画面の <span class="btn">今すぐ取り込む</span> でも取り込めます）。</li>
+    <li>CSVで取り込むときは <span class="btn">在庫CSVを取り込む</span> を押し、CROSS MALL でダウンロードした在庫CSVを選んで <span class="btn">読み込む</span> を押します。</li>
+    <li>内容を確かめ、<span class="btn">登録する</span> を押します。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・在庫の数のもとは CROSS MALL です。取り込んだ後に登録した在庫の増減（入荷・完成品・返品など）を足し引きしていますが、次の取り込みで CROSS MALL の数に置き換わります。<br>・商品マスタに無い商品コードの在庫は登録されません（確認の画面に「未登録」と出ます）。商品マスタに足してから取り込み直してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>在庫を取り込むと → <a href="#s-dashboard">在庫の指標</a> にその日の数字が記録され、<a href="#s-shipping">出荷指示</a> の引当がやり直されます。</li>
+    <li>在庫は → 予測と発注の提案の「在庫」、問い合わせの在庫照会の返信、循環棚卸の「帳簿」に使われます。</li>
+    <li>在庫の増減・検収・製造指示の完成・返品の入荷で登録すると → この画面の在庫数に足し引きされます。</li>
+    <li>マスタ ＞ 商品で商品を登録すると → 次の取り込みからその商品の在庫が保存されます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-movements">
+<p class="crumb">B 受注・在庫 ＞ 在庫の増減</p>
+<h2>在庫の増減</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  仕入れの入荷（検収）・完成品の受け入れ・返品の入荷・手での調整の記録を見ます。間違えた記録は取り消せます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">在庫の増減（おおよその配置）</div><div class="body">
+  <span class="title">在庫の増減</span>　<span class="btn">増減を登録する</span>
+  <div class="box"><span class="mark">1</span>期間（から・まで）・種類・商品　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">2</span>一覧（日付・商品・種類・数・元・理由・登録者・日時）<span class="btn">取消</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みの条件です。</td></tr>
+  <tr><td class="n">2</td><td>記録の一覧です。「（自動の検収）」は自動で検収された入荷です。在庫が未取り込みの商品の記録は、在庫の数には足していません。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>増減を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">増減を登録する</span> を押します（スマホの <a href="#sp-movements">在庫の増減</a> と同じ画面です）。</li>
+  </ol>
+</div>
+<div class="card"><strong>間違えた記録を取り消す</strong>
+  <ol class="steps">
+    <li>記録の行で「取消の理由」を入れ、<span class="btn">取消</span> を押します。在庫の数が元に戻ります。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>この画面の登録は、このシステムの在庫の数だけに足し引きします。CROSS MALL の在庫は、今までどおり CROSS MALL の画面で入力してください。取り消したときも、CROSS MALL に入力していた場合は元に戻してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>検収・製造指示の完成・返品の入荷・手での調整をすると → この画面に記録され、<a href="#s-inventory">在庫</a> の在庫数に足し引きされます。</li>
+    <li>次に在庫を取り込むと → 在庫数は CROSS MALL の数に置き換わります（記録は残ります）。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-stocktake">
+<p class="crumb">B 受注・在庫 ＞ 循環棚卸</p>
+<h2>循環棚卸</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  全部を一度に数えるのではなく、毎週10品ずつ選んで数える棚卸（循環棚卸）の対象と、数えた結果（帳簿・実数・差）を見ます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">循環棚卸（おおよその配置）</div><div class="body">
+  <span class="title">循環棚卸</span>　<span class="btn">今週の対象を選ぶ</span>
+  <div class="box"><span class="mark">1</span>一覧（商品コード・商品名・点・選ばれた理由・帳簿・実数・差・状態・数えた人・日時・メモ）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>今週の対象と結果です。「点」は選ばれた点数、「選ばれた理由」はその内訳です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>棚卸を進める</strong>
+  <ol class="steps">
+    <li>対象は毎週月曜日の朝に自動で選ばれ、担当の方にタスクが届きます（期限はその週の金曜日）。すぐに選ぶときは <span class="btn">今週の対象を選ぶ</span> を押します。</li>
+    <li>担当の方がスマホの <a href="#sp-stocktake">棚卸</a> で数えて登録します。</li>
+    <li>この画面で差を確かめ、差ありの商品は CROSS MALL の画面で在庫を直します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（数える商品の選び方）</strong>
+  <p>候補の商品に点を付け、合計の高い順に10品を選びます（同点なら商品コード順）。</p>
+  <ul>
+    <li>外す商品：直近28日以内に数えた商品、在庫0で直近90日に出荷が無い商品。</li>
+    <li><strong>ずれやすさ（最大40点）</strong>：過去5回の棚卸の「差の割合」（｜数えた数−帳簿｜÷帳簿）の平均。20％以上で満点。</li>
+    <li><strong>動きの多さ（最大25点）</strong>：直近30日の出荷の回数（候補の中での順位で点を付けます）。</li>
+    <li><strong>大事さ</strong>：ABC分析のランク（A 20点・B 10点・C 0点・ランク無し 5点）。</li>
+    <li><strong>久しぶり（最大15点）</strong>：最後に数えてからの日数（365日で満点。一度も数えていなければ満点）。</li>
+  </ul>
+  <div class="ex">例：前回までに差がよく出ていて（差の割合の平均10％→20点）、よく売れ（順位が真ん中→約12点）、Aランク（20点）、半年数えていない（約7点）商品は、約59点です。</div>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>在庫（帳簿の数）・受注（出荷の回数）・ABC分析のランク・過去の棚卸が → 選び方に使われます。</li>
+    <li>対象を選ぶと → 在庫の増減・棚卸を使える方に「今週の棚卸」のタスクが届き、全部数えると自動で完了します。</li>
+    <li>数えた結果は → このシステムの在庫の数を変えません。差は CROSS MALL で直してください。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= C ================= -->
+<h2 class="part" id="g-c"><span class="mk">C</span>仕入・検収</h2>
+
+<section class="sec" id="s-slips">
+<p class="crumb">C 仕入・検収 ＞ 納品書</p>
+<h2>納品書</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  撮影した納品書をAIが読み取った結果を、画像と見比べて直し、確定します。確定すると、発注との照らし合わせ（検収）に進みます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">納品書の確認（おおよその配置）</div><div class="body">
+  <span class="title">納品書の確認</span>
+  <div class="cols">
+    <div class="box"><span class="mark">1</span>画像（ページ・拡大・縮小・回転・別のタブで開く）<br><span class="btn">もう一度AIで読み取る</span></div>
+    <div class="box"><span class="mark">2</span>仕入先・伝票番号・納品日・発注番号<br>明細（品番・品名・規格・数量・単位・単価・金額・自社の商品）<br>小計・税・合計・メモ</div>
+  </div>
+  <div class="box"><span class="mark">3</span><span class="btn">保存</span>　<span class="btn">確定する</span>　<span class="btn">確定を取り消す</span>　<span class="btn">取消</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>撮影した納品書の画像です。</td></tr>
+  <tr><td class="n">2</td><td>AIが読んだ値（違えば直してください）。「要確認」の印は、読み取りの確かさが低い項目・明細です。</td></tr>
+  <tr><td class="n">3</td><td>保存と確定です。確定できないときは「確定するには、次を直してください」と出ます。</td></tr>
+</table></div>
+<p class="muted">一覧（<span class="path">仕入・検収 ＞ 納品書</span>）では、状態（確かめ中／確定→照合待ち／確認待ち（検収）／検収済み／取消）・仕入先・納品日で絞り込めます。<span class="btn">納品書を上げる</span> で撮影の画面が開きます。</p>
+<h3>使い方</h3>
+<div class="card"><strong>読み取りを確かめて確定する</strong>
+  <ol class="steps">
+    <li><span class="btn">納品書を上げる</span>（またはスマホの <span class="btn">納品書を撮る</span>）で、納品書の写真かPDFを上げます（<a href="#sp-slips">納品書を撮る</a>）。</li>
+    <li>一覧から納品書を開きます。読み取り中のときは10〜30秒お待ちください。</li>
+    <li>仕入先・伝票番号・納品日・明細を、画像と見比べて直します。</li>
+    <li>明細ごとに「自社の商品」を選びます。送料・加工賃などは「在庫にしない（送料・加工賃など）」にします。</li>
+    <li><span class="btn">保存</span> を押し、よければ <span class="btn">確定する</span> を押します。計算が合わない項目があっても、伝票のとおりなら <span class="btn">このまま確定</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>直す・取り消す</strong>
+  <ol class="steps">
+    <li>確定した後に直すときは <span class="btn">確定を取り消す</span> を押し、直してからもう一度確定します（検収済みのときは、先に検収を取り消します）。</li>
+    <li>納品書そのものをやめるときは <span class="btn">取消</span> を押します（画像は残ります）。</li>
+  </ol>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（納品書の読み取り）</span>
+  <dl>
+    <dt>AIに送るもの</dt><dd>納品書の画像またはPDF（複数ページなら順番どおり）。</dd>
+    <dt>AIが返すもの</dt><dd>仕入先の名前と電話番号、伝票番号、納品日、発注番号、明細（品番・品名・サイズや色・数量・単位・単価・金額）、小計・税・合計、明細が税込かどうか、読み取りの自信（0〜1）、確かめる人への注意（手書きの訂正がある など）。書いてある文字をそのまま写すだけで、計算はさせていません。</dd>
+    <dt>システムが行うこと</dt><dd>数字や和暦の日付を整え、数量×単価・合計を検算します。仕入先は仕入先マスタ（名前・別名・電話）から、自社の商品は品番の対応表から決めます。自信の低い項目に「要確認」を付けます。</dd>
+    <dt>確かめかた</dt><dd>画像と見比べ、特に「要確認」と数量・単価・合計を確かめてから確定してください。<strong>確定するまで、検収や在庫には何も反映しません。</strong>AIを使えないとき（今日の回数の上限など）は、画像を見ながら手で入力できます。</dd>
+  </dl>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>スマホの「納品書を撮る」で上げると → この一覧に出ます。</li>
+    <li>マスタ ＞ 仕入先の「別名」「読み取りの注意」と、<a href="#s-itemcodes">品番の対応表</a> が → 仕入先・商品の見分けに使われます。</li>
+    <li>確定すると → <a href="#s-receiving">検収</a> で発注と照らし合わされ、選んだ商品は品番の対応表に自動で足されます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-itemcodes">
+<p class="crumb">C 仕入・検収 ＞ 品番の対応表</p>
+<h2>品番の対応表</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  仕入先の品番と、自社の商品コードの対応を登録します。登録しておくと、納品書を読み取ったときに自社の商品が自動で選ばれます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">仕入先の品番の対応表（おおよその配置）</div><div class="body">
+  <span class="title">仕入先の品番の対応表</span>
+  <div class="box"><span class="mark">1</span>仕入先・検索（品番・品名）　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">2</span>一覧（仕入先の品番・仕入先の品名・自社の商品・入数・使用）<span class="btn">保存</span>　<span class="btn">＋対応を足す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>仕入先を選ぶと、その仕入先の対応が出ます。</td></tr>
+  <tr><td class="n">2</td><td>対応の一覧です。「入数」は、伝票の1単位が自社の何個にあたるかです（1箱＝10枚なら10）。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>対応を足す</strong>
+  <ol class="steps">
+    <li>仕入先を選んで <span class="btn">表示</span> を押します。</li>
+    <li><span class="btn">＋対応を足す</span> を押し、仕入先の品番・品名・自社の商品コード・入数を入れて <span class="btn">足す</span> を押します。</li>
+    <li>直すときは行を直して <span class="btn">保存</span> を押します。使わなくなった対応は「使用」のチェックを外します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>納品書の確定のときに選んだ商品は → ここに自動で足されます。</li>
+    <li>ここの対応と入数は → 納品書の「自社の商品」の自動の選択と、検収の数の計算（数量×入数）に使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-receiving">
+<p class="crumb">C 仕入・検収 ＞ 検収</p>
+<h2>検収</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  確定した納品書と発注を照らし合わせ、数と単価が合っているかを確かめて「検収」（届いた品物を受け入れること）をします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">検収（おおよその配置）</div><div class="body">
+  <span class="title">検収</span>
+  <div class="box"><span class="mark">1</span>表示（要確認・検収済み・すべて）・仕入先・納品日　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">2</span>一覧（納品日・仕入先・伝票番号・合計・理由・状態）</div>
+  <div class="box"><span class="mark">3</span>照合の結果・検収：発注を選ぶ <span class="btn">照合し直す</span>／明細（届いた・発注残・単価・発注単価・受け入れる・結果）／判断の理由　<span class="btn">この内容で検収する</span>　<span class="btn">発注なしで検収する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示の切り替えです。初めは要確認だけが出ます。</td></tr>
+  <tr><td class="n">2</td><td>納品書の一覧と、要確認の理由です。</td></tr>
+  <tr><td class="n">3</td><td>納品書を開くと出る、照合の結果と検収の操作です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>要確認の納品書を検収する</strong>
+  <ol class="steps">
+    <li>「要確認」の納品書を開き、理由を確かめます。</li>
+    <li>照らし合わせる発注を選び、<span class="btn">照合し直す</span> を押します。</li>
+    <li>明細ごとに「受け入れる」数を確かめます。合っていない明細や、届いた数より少なく受け入れる明細があるときは、「判断の理由」を書きます（必須）。</li>
+    <li><span class="btn">この内容で検収する</span> を押します。発注が無い仕入れは <span class="btn">発注なしで検収する</span> を押します（理由が必須です）。</li>
+  </ol>
+</div>
+<div class="card"><strong>検収を取り消す</strong>
+  <ol class="steps">
+    <li>取消の理由を入れて <span class="btn">検収を取り消す</span> を押します。発注の入荷済みの数が元に戻ります。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（照らし合わせの決まり）</strong>
+  <ul>
+    <li><strong>発注の選び方</strong>：①納品書の発注番号が合う発注 → ②在庫の明細の商品をすべて含む、同じ仕入先の発注が1つ → ③候補が複数なら、入荷予定日が納品日に近い順に出して人が選ぶ → ④見つからなければ「発注が見つかりません」。</li>
+    <li><strong>数</strong>：伝票の数量 × 入数（品番の対応表）で自社の単位にして、発注の残りと比べます。同じ商品が2行あれば合計で比べます。結果は「一致」「分納」（少ない）「多い」「マイナス」「発注に無い」です。</li>
+    <li><strong>単価</strong>：金額 ÷ 自社の単位の数で単価を出し（税込の伝票は商品の税率で割って税抜にします）、発注の単価と <strong>1円</strong> より大きく違えば「単価差」です。</li>
+    <li><strong>自動の検収</strong>：発注が①か②で決まり、在庫の明細がすべて「一致」で、読み取りの要確認も無いときは、自動で検収します。それ以外は「要確認」になります。</li>
+    <li>検収から <strong>60日</strong> を過ぎると取り消せません（在庫の調整で直してください）。受け取った請求書と結び付いた検収も取り消せません。</li>
+  </ul>
+</div>
+<div class="note"><strong>注意</strong><br>検収したら、CROSS MALL の在庫に入荷を入力してください。検収を取り消したときは、CROSS MALL に入力した入荷も元に戻してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>納品書で確定すると → ここで照らし合わされます。要確認になると、納品書・検収を使える方に「検収の確認」のタスクが届きます（翌営業日まで）。</li>
+    <li>発注で「記録する」を押した発注が → 照らし合わせの相手になります。</li>
+    <li>検収すると → 在庫の増減に「仕入れの入荷」として記録されて在庫が増え、発注の「入荷済」の数が増えます。</li>
+    <li>検収した納品書は → <a href="#s-payables">受け取った請求書</a> の「明細と突合」の相手になります。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= D ================= -->
+<h2 class="part" id="g-d"><span class="mk">D</span>問い合わせ</h2>
+
+<section class="sec" id="s-inquiries">
+<p class="crumb">D 問い合わせ ＞ 問い合わせ</p>
+<h2>問い合わせ</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  お客様の問い合わせ（メール・楽天・Yahoo!・Amazon・自社ショップ）を一覧で見て、種類を確かめ、返信文を作って記録します。返信はこのシステムからは送らず、楽楽自動応対やモールの画面から送ります。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">問い合わせ（一覧と詳細のおおよその配置）</div><div class="body">
+  <span class="title">問い合わせ</span>　<span class="btn">貼り付けて取り込む</span>
+  <div class="box"><span class="mark">1</span>楽楽自動応対：最後の受信・取り込みの日時　<span class="btn">今すぐ取り込む</span>　／ AIの残り: 本日あと○回</div>
+  <div class="box"><span class="mark">2</span>状態・種類・経路・担当・検索　<span class="btn">絞り込む</span></div>
+  <div class="box"><span class="mark">3</span>一覧（受信・経過・種類・経路・お客様・要約・状態・担当）　● 1時間超　未送信の案あり</div>
+  <div class="box"><span class="mark">4</span>詳細：届いた内容／種類（AIの見分け）<span class="btn">保存する</span> <span class="btn">AIで見分け直す</span>／抜き出した情報 <span class="btn">直す</span></div>
+  <div class="box"><span class="mark">5</span>種類ごとのパネル（在庫照会・よくある質問・返品・特注）：<span class="btn">AIで返信文の案を作る</span> <span class="btn">ひな形で案を作る</span></div>
+  <div class="box"><span class="mark">6</span>返信文：<span class="btn">保存する</span> <span class="btn">コピーする</span> <span class="btn">送信済みにする…</span> <span class="btn">使わない</span>　<span class="btn">＋ 手で返信文を書く</span></div>
+  <div class="box"><span class="mark">7</span>状態・担当・社内メモ　<span class="btn">完了にする</span>　<span class="btn">対応不要にする</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>楽楽自動応対からの取り込みの状況と、今日のAIの残りの回数です。</td></tr>
+  <tr><td class="n">2</td><td>絞り込みの条件です。初めは「未対応・対応中・返事待ち」が出ます。</td></tr>
+  <tr><td class="n">3</td><td>問い合わせの一覧です。受信から1時間を超えたものに「● 1時間超」が出ます。</td></tr>
+  <tr><td class="n">4</td><td>問い合わせの本文と、AIが見分けた種類（「⚠ 要確認」は自信が低いもの）、AIが抜き出した情報（お客様の名前・注文番号・商品・希望日など）です。</td></tr>
+  <tr><td class="n">5</td><td>種類に合わせた返信文の案の作り方です。</td></tr>
+  <tr><td class="n">6</td><td>作った返信文の案です。案は複数残せます。</td></tr>
+  <tr><td class="n">7</td><td>状態の変更と社内メモ（お客様には出ません）です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>問い合わせを取り込む</strong>
+  <ol class="steps">
+    <li>楽楽自動応対のメールは自動で取り込まれます（毎朝7時と、8〜20時の1時間おき）。すぐに取り込むときは <span class="btn">今すぐ取り込む</span> を押します。「続きは次の取り込みで取ります」と出たら、もう一度押します。</li>
+    <li>モールのメッセージなど自動で入らないものは、<span class="btn">貼り付けて取り込む</span> を押します。</li>
+    <li>経路・受信日時（例: 2026/11/20 09:12）・お客様の名前・メールアドレス・件名・本文を入れます。前の問い合わせの続きなら「続きのメッセージ」で選びます。</li>
+    <li>「取り込んだらAIで種類を見分ける」を選んで、<span class="btn">取り込む</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>返信文を作って送る</strong>
+  <ol class="steps">
+    <li>一覧から問い合わせを開きます。</li>
+    <li>「種類」を確かめます。違えば選び直して <span class="btn">保存する</span> を押します。抜き出した情報が違えば <span class="btn">直す</span> で直します。</li>
+    <li>種類ごとのパネルで案を作ります。
+      <ul>
+        <li><strong>在庫・納期の確認</strong>：商品を探して <span class="btn">商品を足す</span>、数を入れ、<span class="btn">AIで返信文の案を作る</span> か <span class="btn">ひな形で案を作る</span>。</li>
+        <li><strong>よくある質問</strong>：根拠にするよくある質問を選び（足りなければ <span class="btn">FAQを探す</span> → <span class="btn">足す</span>）、<span class="btn">AIで返信文の案を作る</span> か <span class="btn">ひな形で案を作る</span>。</li>
+        <li><strong>返品・交換の依頼</strong>：<span class="btn">注文を探す</span> で注文を選び、依頼・理由・「担当者の決定」・送料の負担を選んで <span class="btn">受付を登録</span>。そのあと <span class="btn">AIで返信文の案を作る</span> か <span class="btn">ひな形で案を作る</span>。</li>
+        <li><strong>特注の相談</strong>：<span class="btn">この問い合わせから特注の案件を作る</span> を押し、<a href="#s-custom">特注</a> の画面で進めます。</li>
+        <li><strong>その他</strong>：<span class="btn">＋ 手で返信文を書く</span>。</li>
+      </ul>
+    </li>
+    <li>返信文を確かめて直し、<span class="btn">保存する</span> を押します。</li>
+    <li><span class="btn">コピーする</span> を押し、楽楽自動応対（またはモールの画面）に貼り付けて、そちらから送ります。</li>
+    <li>送ったら <span class="btn">送信済みにする…</span> を押し、送った画面と送った後の状態を選んで <span class="btn">送信済みとして記録する</span> を押します。</li>
+    <li>対応が終わったら <span class="btn">完了にする</span> を押します。迷惑メール・営業メール・重複などは <span class="btn">対応不要にする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（在庫照会の答え方）</strong>
+  在庫照会の案では、在庫の有無・出荷できる日・入荷予定日を、システムが在庫の数から計算します。在庫が足りない商品や、日付が確かでない商品には「要確認」「確認が必要」の印を付け、案の中でも確定の言い方をしないようにしています。
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（種類の見分け・返信文の案）</span>
+  <dl>
+    <dt>① 種類の見分け</dt>
+    <dd><strong>送るもの</strong>：経路、受信日時、件名、本文（先頭8,000文字まで）、続きのメッセージなら前の問い合わせの種類と要約。お客様の名前・メールアドレスの欄は送りません（本文の中のメールアドレス・電話番号も伏せます）。<br>
+    <strong>返すもの</strong>：種類（在庫・納期の確認／返品・交換の依頼／よくある質問／特注の相談／その他）、自信の度合い（高・中・低）、一覧に出す1行の要約、本文に書かれている情報（お客様の名前・注文番号・商品の候補・希望日・よくある質問の話題・特注の仕様・返品の理由・ほかの話題）。<br>
+    <strong>動くとき</strong>：取り込んだとき（自動の取り込みでは、AIの残りが少ない日は見分けません）と、<span class="btn">AIで見分け直す</span> を押したとき。</dd>
+    <dt>② 返信文の案</dt>
+    <dd><strong>在庫照会</strong>：システムが計算した在庫の有無・日付と、選んだひな形を渡し、丁寧語の返信文と件名を書かせます。数・日付はAIに決めさせません。<br>
+    <strong>よくある質問</strong>：選んだよくある質問とひな形を渡します。答えてよいのは渡したよくある質問に書かれていることだけで、書かれていない質問は本文で答えず「お問い合わせのすべての質問に答えているか確かめてください」として知らせます。<br>
+    <strong>返品</strong>：担当者が決めた「受け付ける／お断りする／注文番号を伺う」と送料の負担、注文の情報、返品のひな形を渡します。ひな形の【決まり】〜【ここまで】の文は一字も変えないよう指示しています。返金額は書かせません。<br>
+    <strong>特注</strong>：<a href="#s-custom">特注</a> を参照。</dd>
+    <dt>確かめかた</dt>
+    <dd><strong>返信文は案だけで、このシステムからお客様に送ることはありません。</strong>商品・在庫・日付・手順・金額を必ず確かめ、直してから送ってください。AIが止まっているとき（今日の回数の上限など）は、種類を手で選び、<span class="btn">ひな形で案を作る</span> を使ってください。AIで作れなかったときは、自動でひな形の案に切り替わります。</dd>
+  </dl>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li><a href="#s-templates">返信のひな形</a>・<a href="#s-faq">よくある質問</a> が → 案の元になります。</li>
+    <li>在庫照会の案には → <a href="#s-inventory">在庫</a> の数が使われます。返品の受付では → <a href="#s-orders">受注</a> の注文を探します。</li>
+    <li>「この問い合わせから特注の案件を作る」を押すと → <a href="#s-custom">特注</a> に案件ができ、毎朝 <a href="#s-leads">見込み顧客</a> に載ります。</li>
+    <li>「受付を登録」を押すと → <a href="#s-returns">返品</a> に記録され、品物が届いたらスマホの在庫の増減で入荷を登録します。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-templates">
+<p class="crumb">D 問い合わせ ＞ 返信のひな形</p>
+<h2>返信のひな形</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  返信文のもとになる「ひな形」を、種類と用途ごとに作ります。ひな形は、AIの案の見本にも、AIを使わない案（ひな形で案を作る）にも使われます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">返信のひな形（おおよその配置）</div><div class="body">
+  <span class="title">返信のひな形</span>　<span class="btn">＋ 新しく作る</span>
+  <div class="box"><span class="mark">1</span>種類・使わないものも出す</div>
+  <div class="box"><span class="mark">2</span>一覧（種類・用途・名前・使う・更新）</div>
+  <div class="box"><span class="mark">3</span>編集：種類・用途・名前・並び順・件名・本文・差し込み欄・使う　<span class="btn">保存する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>ひな形の一覧です。名前を押すと編集できます。</td></tr>
+  <tr><td class="n">3</td><td>「差し込み欄」を押すと、お客様名・署名などが入る欄（{お客様名} など）が本文に入ります。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>ひな形を作る</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新しく作る</span> を押します。</li>
+    <li>種類（先に選びます）・用途・名前・件名・本文を入れます。</li>
+    <li><span class="btn">保存する</span> を押します。使わなくなったものは「使う」のチェックを外します。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>返品の手順・期限・送料・返送先など、変えてはいけない文は【決まり】〜【ここまで】で囲んでください。AIはこの部分を変えずに使います。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここで作ったひな形は → 問い合わせ・特注の画面の「ひな形」の選択に出て、案の元になります。在庫のひな形が無いと、在庫照会の案は作れません。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-faq">
+<p class="crumb">D 問い合わせ ＞ よくある質問</p>
+<h2>よくある質問</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  よくある質問と回答を登録します。問い合わせの返信文を作るときの根拠になります。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">よくある質問（おおよその配置）</div><div class="body">
+  <span class="title">よくある質問</span>　<span class="btn">＋ 新しく作る</span>　<span class="btn">CSVで取り込む</span>
+  <div class="box"><span class="mark">1</span>話題・検索（質問・回答・ことば）・使わないものも出す　<span class="btn">検索する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（話題・質問・根拠・確かめた日・使う）</div>
+  <div class="box"><span class="mark">3</span>編集：話題・並び順・質問・回答・ことば・根拠・元のURL・確かめた日・使う　<span class="btn">保存する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>よくある質問の一覧です。</td></tr>
+  <tr><td class="n">3</td><td>「ことば」は、問い合わせの文にこの言葉があると候補に出すための言葉です（空白で区切ります。例: 法被 はっぴ 半纏 サイズ 身長）。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>1件ずつ作る</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新しく作る</span> を押します。</li>
+    <li>話題・質問・回答（お客様にそのまま見せてよい書き方で）・ことば・根拠を入れ、<span class="btn">保存する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>CSVでまとめて取り込む</strong>
+  <ol class="steps">
+    <li><span class="btn">CSVで取り込む</span> を押し、CSVファイル（4MBまで）を選びます。ID が空なら新規、入っていれば更新です。</li>
+    <li><span class="btn">内容を確認する</span> を押し、新規・更新・エラーを確かめます。</li>
+    <li><span class="btn">登録する</span> を押します（エラーの行は登録しません）。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここの質問は → 問い合わせの「根拠にするFAQ（合いそうな順）」の候補に出て、返信文の案の根拠になります。AIは、ここに書かれていることしか答えません。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-custom">
+<p class="crumb">D 問い合わせ ＞ 特注</p>
+<h2>特注</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  法被などの特注の相談を「案件」として管理し、足りない仕様の聞き返し、概算見積、工場への見積依頼、受注・失注の記録を行います。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">特注の案件（おおよその配置）</div><div class="body">
+  <span class="title">特注の案件</span>　担当 <span class="btn">保存する</span>　<span class="btn">開く</span>（元の問い合わせ）
+  <div class="box"><span class="mark">1</span>仕様：団体名・ご担当・連絡先／希望の商品・デザイン・サイズと数量・納期／生地・名入れ　<span class="btn">仕様を保存</span></div>
+  <div class="box"><span class="mark">2</span>足りない項目　<span class="btn">AIで聞き返しの案を作る</span>　<span class="btn">ひな形で案を作る</span></div>
+  <div class="box"><span class="mark">3</span>概算（枚・回・小計・消費税・合計）　<span class="btn">概算を計算</span>　<span class="btn">AIで概算の案内の案を作る</span>　<span class="btn">ひな形で概算の案を作る</span></div>
+  <div class="box"><span class="mark">4</span>工場への見積依頼　<span class="btn">依頼の仕様を出す・印刷</span>　<span class="btn">工場に依頼したことを記録</span></div>
+  <div class="box"><span class="mark">5</span>結果　<span class="btn">受注にする</span>　<span class="btn">失注にする</span>　<span class="btn">取消にする</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>案件の仕様です。AIが問い合わせから抜き出した値が入っています。</td></tr>
+  <tr><td class="n">2</td><td>見積に必ず聞く項目（希望の商品・デザイン・数量・サイズ・納期）のうち、足りないものです。</td></tr>
+  <tr><td class="n">3</td><td>単価表から計算した概算です。</td></tr>
+  <tr><td class="n">4</td><td>工場に見積を頼むときの印刷と記録です。</td></tr>
+  <tr><td class="n">5</td><td>案件の結果です。一覧（<span class="path">問い合わせ ＞ 特注</span>）は状態・団体名・番号で絞り込めます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>案件を作って聞き返す</strong>
+  <ol class="steps">
+    <li>種類が「特注の相談」の問い合わせで <span class="btn">この問い合わせから特注の案件を作る</span> を押します。</li>
+    <li>案件の仕様を確かめて直し、<span class="btn">仕様を保存</span> を押します。</li>
+    <li>足りない項目があれば <span class="btn">AIで聞き返しの案を作る</span> か <span class="btn">ひな形で案を作る</span> を押します。案は問い合わせの返信欄に入るので、問い合わせの画面で確かめて送ります。</li>
+    <li>お客様から新しい返事が来て「新しい返事に仕様があります」と出たら、<span class="btn">案件に取り込む</span> で入れる項目を選んで <span class="btn">仕様を保存</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>概算を案内する・結果を記録する</strong>
+  <ol class="steps">
+    <li>生地・名入れも選び、<span class="btn">概算を計算</span> を押します。</li>
+    <li><span class="btn">AIで概算の案内の案を作る</span> か <span class="btn">ひな形で概算の案を作る</span> を押し、問い合わせの画面で確かめて送ります。</li>
+    <li>工場に見積を頼むときは <span class="btn">依頼の仕様を出す・印刷</span> で印刷し、依頼のメモを書いて <span class="btn">工場に依頼したことを記録</span> を押します。</li>
+    <li>結果に合わせて <span class="btn">受注にする</span>・<span class="btn">失注にする</span>・<span class="btn">取消にする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（概算の計算）</strong>
+  <ul>
+    <li>概算の金額は、<a href="#s-price">単価表</a> から計算します（AIは使いません）。</li>
+    <li>縫製：希望の商品（品目）と合計の枚数が入る「枚数の範囲」の行の単価 × 枚数。</li>
+    <li>生地：選んだ生地の、枚数の範囲に入る行の単価。</li>
+    <li>名入れ：選んだ名入れの単価と、名入れに付く版代（「なし」なら0円）。</li>
+    <li>小計（税抜）に消費税10％を足して合計（税込）にします（1円未満は切り捨て）。</li>
+  </ul>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（特注）</span>
+  <dl>
+    <dt>仕様の抜き出し</dt><dd>問い合わせの種類の見分けのときに、本文に書かれた特注の仕様（団体名・品目・数量・納期など）を抜き出します（<a href="#s-inquiries">問い合わせ</a>）。</dd>
+    <dt>聞き返しの案</dt><dd><strong>送るもの</strong>：足りない項目と、分かっている仕様、選んだひな形。<strong>返すもの</strong>：足りない項目だけを箇条書きでお聞きする丁寧語の返信文と件名。金額・納期のお約束は書かせません。</dd>
+    <dt>概算の案内の案</dt><dd><strong>送るもの</strong>：システムが計算した概算の内訳と合計、ひな形。<strong>返すもの</strong>：その金額をそのまま使った案内文（「概算」であり、正式なお見積りは工場で確認してからご案内する旨を必ず入れます）。</dd>
+    <dt>確かめかた</dt><dd>案は問い合わせの返信欄に入るだけで、送られません。金額・項目を確かめてから送ってください。</dd>
+  </dl>
+</div>
+<div class="note"><strong>注意</strong><br>受注にしても、製造の手配は今までどおり行ってください（受注にした案件は、製造指示の下書きの元になります）。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>問い合わせで「この問い合わせから特注の案件を作る」を押すと → この画面に案件ができます。</li>
+    <li>単価表の行が → 概算の計算に使われます。</li>
+    <li>聞き返し・概算の案は → 元の問い合わせの返信欄に入ります。</li>
+    <li>案件は → 毎朝、団体ごとに <a href="#s-leads">見込み顧客</a> に載り、枚数・納期・状態から見込み度が計算されます。</li>
+    <li>「受注にする」と → <a href="#s-production">製造指示</a> の下書きの元になります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-price">
+<p class="crumb">D 問い合わせ ＞ 単価表</p>
+<h2>単価表</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  特注の概算見積に使う単価（縫製・生地・名入れ・版代など）を、枚数の範囲ごとに登録します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">概算の単価表（おおよその配置）</div><div class="body">
+  <span class="title">概算の単価表</span>　<span class="btn">＋ 行を足す</span>
+  <div class="box"><span class="mark">1</span>区分・使わないものも出す　<span class="btn">絞り込む</span></div>
+  <div class="box"><span class="mark">2</span>一覧（区分・品目・名前・単位・枚数・単価（税抜・円）・使う）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>単価の一覧です。同じ区分・品目・名前で、枚数の範囲ごとに行を分けられます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>単価を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 行を足す</span> を押します。</li>
+    <li>区分・品目（縫製では必須）・名前・単位・枚数（から・まで）・単価（税抜）を入れ、<span class="btn">保存する</span> を押します。</li>
+    <li>使わない行は「やめる」を選びます。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>今入っているのは仮の単価です。すみたや様の単価表をいただいたら、入れ替えます。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここの行は → 特注の「希望の商品」「生地」「名入れ」の選択肢と、概算の計算に使われます。縫製の行が無いと、希望の商品を選べません。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-leads">
+<p class="crumb">D 問い合わせ ＞ 見込み顧客</p>
+<h2>見込み顧客</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  特注の案件から団体ごとに自動で載り、見込み度（A・B・C）を付けます。次のフォロー日の朝に、担当の方へタスクが届きます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">見込み顧客（おおよその配置）</div><div class="body">
+  <span class="title">見込み顧客</span>　<span class="btn">特注の案件から取り込み直す</span>
+  <div class="box"><span class="mark">1</span>状態・見込み度　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">2</span>一覧（団体名・地域・見込み度・案件・最新の案件の状態・次のフォロー・状態・担当）</div>
+  <div class="box"><span class="mark">3</span>詳細：基本の情報 <span class="btn">保存</span>／見込み度の内訳／案件／フォローの記録 <span class="btn">記録を足す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>見込み顧客の一覧です。フォローの期限切れ・今日のものが分かります。</td></tr>
+  <tr><td class="n">3</td><td>団体名を押すと開く詳細です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>フォローする</strong>
+  <ol class="steps">
+    <li>フォローのタスクが届いたら、団体名を押して詳細を開きます。</li>
+    <li>連絡したら、連絡した日・内容・次のフォロー日（任意）を入れて <span class="btn">記録を足す</span> を押します。フォローのタスクは自動で完了になります。</li>
+    <li>ご担当・連絡先・地域・状態・次のフォロー日を直したときは <span class="btn">保存</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（見込み度の付け方）</strong>
+  <ul>
+    <li>最新の案件の枚数（数量の規模）、希望納期までの日数、地域（浜松市内か）、案件の状態から点を付け、<strong>5点以上が A、3〜4点が B、2点以下が C</strong> です。点の内訳は詳細の「見込み度の内訳」で見られます。</li>
+    <li>地域に「浜松」が入っていると浜松市内の点が付きます（地域が空のときは、電話が053で始まるかで見ます）。</li>
+    <li>同じ団体かどうかは、全角・半角や空白、末尾の「様」「御中」「殿」の違いをそろえて見分けます。</li>
+    <li>毎朝と、案件・この画面を保存したときに計算し直します（AIは使いません）。</li>
+  </ul>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>特注で案件を作る・状態を変えると → 毎朝（または <span class="btn">特注の案件から取り込み直す</span>）ここに反映されます。</li>
+    <li>次のフォロー日の朝に → 担当（いなければ問い合わせを使える方）に「見込み顧客のフォロー」のタスクが届き、記録を足すと自動で完了します。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-returns">
+<p class="crumb">D 問い合わせ ＞ 返品</p>
+<h2>返品</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  問い合わせから受け付けた返品・交換を一覧で見て、状態（返送待ちなど）を確かめます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">返品・交換（おおよその配置）</div><div class="body">
+  <span class="title">返品・交換</span>
+  <div class="box"><span class="mark">1</span>状態・検索（番号・注文番号・お客様名）　<span class="btn">検索する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（番号・受付・お客様・販路・依頼・商品・状態）</div>
+  <div class="box"><span class="mark">3</span>詳細：元の問い合わせ・注文・お客様・商品（交換先）・理由・送料・到着・メモ　<span class="btn">取消にする</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>返品の一覧です。</td></tr>
+  <tr><td class="n">3</td><td>返品の中身です。元の問い合わせ・注文を開けます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>返品を確かめる・取り消す</strong>
+  <ol class="steps">
+    <li>返品は、種類が「返品・交換の依頼」の問い合わせで <span class="btn">受付を登録</span> すると載ります。</li>
+    <li>番号を押して詳細を確かめます。</li>
+    <li>やめるときは <span class="btn">取消…</span> を押し、取消の理由を入れて <span class="btn">取消にする</span> を押します（元に戻せません）。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・受け付けるか・送料をどちらが負担するかは、担当の方が決めてください（システムでは判定しません）。画面の「返品の決まりの目安」は仮のものです。<br>・返金・交換の処理そのものは、モール・CROSS MALL の画面で行ってください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>問い合わせで「受付を登録」すると → ここに載ります。</li>
+    <li>品物が届いたら、スマホの在庫の増減の「返品依頼から届いた返品」で登録すると → ここが「入荷済み」になり、売り物に戻せる分は在庫に足されます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= E 請求・支払 ================= -->
+<h2 class="part" id="g-e1"><span class="mk">E</span>請求・支払</h2>
+
+<section class="sec" id="s-payables">
+<p class="crumb">E 請求・支払 ＞ 受け取った請求書</p>
+<h2>受け取った請求書</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  仕入先などから届いた請求書をAIで読み取り、検収の記録と照らし合わせて確かめ、支払予定にします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">請求書の確認（おおよその配置）</div><div class="body">
+  <span class="title">受け取った請求書</span>　<span class="btn">請求書を登録する</span>　<span class="btn">支払予定を見る</span>
+  <div class="cols">
+    <div class="box"><span class="mark">1</span>請求書の画像（拡大・回転）<br><span class="btn">読み取り直す</span></div>
+    <div class="box"><span class="mark">2</span>種類・仕入先・請求元・登録番号・請求書番号・請求日・締め日<br>税率ごとの金額・今回ご請求額・支払予定日・支払方法・振込先</div>
+  </div>
+  <div class="box"><span class="mark">3</span>明細と突合（検収との比べ）<span class="btn">差異を認める</span> <span class="btn">行を足す</span></div>
+  <div class="box"><span class="mark">4</span>確認のメモ　<span class="btn">保存する</span>　<span class="btn">確認して支払予定にする</span>　<span class="btn">取り消す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>請求書のファイルです。</td></tr>
+  <tr><td class="n">2</td><td>読み取り結果です。「⚠ 要確認」の項目、「⚠ 登録番号なし（インボイスでない可能性）」に気を付けてください。</td></tr>
+  <tr><td class="n">3</td><td>仕入れの請求書の明細を、検収の記録と比べた結果（一致・金額差異・単価差異・検収なし・差異を認めた）です。</td></tr>
+  <tr><td class="n">4</td><td>確認の操作です。一覧では状態（確認待ち・支払予定・取消）・仕入先・日付・金額で絞り込めます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>請求書を登録して支払予定にする</strong>
+  <ol class="steps">
+    <li><span class="btn">請求書を登録する</span> を押し、種類（仕入れ（発注・検収と照らし合わせる）／その他（家賃・電気・外注など））と、分かれば仕入先を選びます。</li>
+    <li>請求書の写真かPDFを選び、<span class="btn">登録して読み取る</span> を押します（30秒ほどかかることがあります）。AIを使わないときは <span class="btn">AIを使わずに手で入力する</span> を押します。</li>
+    <li>画像と読み取り結果を見比べて直し、<span class="btn">保存する</span> を押します。</li>
+    <li>仕入れの請求書は「明細と突合」を確かめます。差があっても正しいときは、理由（例: 値上げの連絡あり）を入れて <span class="btn">差異を認める</span> を押します。</li>
+    <li><span class="btn">確認して支払予定にする</span> を押します。できないときは「支払予定にするには、次を直して…」と出るので直します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（突合と支払予定日）</strong>
+  <ul>
+    <li>請求のお買上げ額と、その仕入先の検収済みの納品書の合計を比べ、差を出します。明細ごとに、検収の単価・金額と比べます（差が0円なら一致）。</li>
+    <li>税率ごとの消費税額は、1円までの差を許して検算します。</li>
+    <li>支払予定日は、請求書に書いてある期限 → 無ければ仕入先の締め日・支払日から計算 → 手入力、の順で決めます。銀行の休日にあたるときは前倒しします。</li>
+  </ul>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（請求書の読み取り）</span>
+  <dl>
+    <dt>AIに送るもの</dt><dd>請求書の画像またはPDF。</dd>
+    <dt>AIが返すもの</dt><dd>請求元の名前、登録番号（T＋13けた）、請求書番号、請求日、請求の期間、前回ご請求額・ご入金額・繰越額、税率ごとの金額と消費税、お買上げ額、今回ご請求額、支払期限、明細（日付・伝票番号・品名・品番・数量・単価・金額・税率）、読めなかった項目。書いてある文字をそのまま写すだけで、計算はさせていません。</dd>
+    <dt>確かめかた</dt><dd>画像と見比べ、金額・支払予定日・振込先を確かめてください。<strong>「確認して支払予定にする」を押すまで、支払予定にはなりません。</strong>AIで作れなかったときは「手で入力してください」と出ます。</dd>
+  </dl>
+</div>
+<div class="note"><strong>注意</strong><br>複数ページの請求書は、PDFにまとめてから登録してください。二重に登録したときなどは、理由を入れて <span class="btn">取り消す</span> を押します。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>登録して確認待ちになると → 受け取った請求書を使える方に「受け取った請求書の確認」のタスクが届き、支払予定にする・取り消すと自動で完了します。</li>
+    <li><a href="#s-receiving">検収</a> した納品書が → 突合の相手になります（結び付いた検収は取り消せなくなります）。</li>
+    <li>マスタ ＞ 仕入先の締め・支払・振込先が → 支払予定日・振込先に使われます。</li>
+    <li>支払予定にすると → <a href="#s-schedule">支払予定</a> に出ます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-schedule">
+<p class="crumb">E 請求・支払 ＞ 支払予定</p>
+<h2>支払予定</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  支払予定にした請求書を、月ごとに一覧にします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">支払予定（おおよその配置）</div><div class="body">
+  <span class="title">支払予定</span>　<span class="btn">前の月</span>　<span class="btn">次の月</span>
+  <div class="box"><span class="mark">1</span>一覧（支払日・請求元・ご請求額（税込）・支払方法・振込先・状態）と合計</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>その月の支払予定と合計です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>月の支払を確かめる</strong>
+  <ol class="steps">
+    <li><span class="btn">前の月</span>・<span class="btn">次の月</span> で月を切り替えます。</li>
+    <li>支払日・振込先を見て、支払の準備をします。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>受け取った請求書で「確認して支払予定にする」を押すと → ここに出ます。取り消すと外れます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-invoices">
+<p class="crumb">E 請求・支払 ＞ 請求書の発行</p>
+<h2>請求書の発行</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  町内会などの取引先あての請求書を作り、発行して印刷・PDFに保存します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">請求書の発行（おおよその配置）</div><div class="body">
+  <span class="title">請求書の発行</span>　<span class="btn">請求書を作る</span>
+  <div class="box"><span class="mark">1</span>状態（下書き・発行済み・取消）・入金（未入金・入金済み・期限切れ）・取引先・月　<span class="btn">絞り込む</span></div>
+  <div class="box"><span class="mark">2</span>一覧（番号・状態・発行日・取引先・ご請求額・期限・入金）<span class="btn">印刷する</span>　<span class="btn">選んだものを印刷する</span></div>
+  <div class="box"><span class="mark">3</span>作成：宛先・件名・お届け先・発行日・取引期間・お支払期限・明細 <span class="btn">商品から選ぶ</span> <span class="btn">行を足す</span>・備考　<span class="btn">保存する</span> <span class="btn">印刷して確認する</span> <span class="btn">発行する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>請求書の一覧です。入金の状態も出ます。</td></tr>
+  <tr><td class="n">3</td><td>請求書の作成の画面です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>請求書を作って発行する</strong>
+  <ol class="steps">
+    <li><span class="btn">請求書を作る</span> を押します。</li>
+    <li>宛先の取引先を選び、件名・発行日・お支払期限・明細（日付・品名・摘要・数量・単位・単価・税率）を入れます。<span class="btn">商品から選ぶ</span> で商品マスタから選べます。</li>
+    <li><span class="btn">保存する</span> を押します。<span class="btn">印刷して確認する</span> で見た目を確かめられます。</li>
+    <li>よければ <span class="btn">発行する</span> を押します。請求書番号が付きます。</li>
+    <li><span class="btn">印刷する</span> から印刷・PDFに保存して、お送りします。</li>
+  </ol>
+</div>
+<div class="card"><strong>間違いを直す</strong>
+  <ol class="steps">
+    <li>発行した請求書は直せません。<span class="btn">訂正する</span> で訂正の下書きを作るか、理由を入れて <span class="btn">取り消す</span> を押します。</li>
+    <li>入金の消込がある請求書は、先に入金消込の画面で消込を外してください。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>マスタ ＞ 取引先・商品が → 宛先・明細に使われます。</li>
+    <li>発行すると → <a href="#s-deposits">入金消込</a> の照らし合わせの候補（未入金の請求書）になります。</li>
+    <li>入金消込で消し込むと → この一覧の「入金」が入金済みになります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-deposits">
+<p class="crumb">E 請求・支払 ＞ 入金消込</p>
+<h2>入金消込</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  銀行の入出金明細を取り込み、入金と発行した請求書を照らし合わせて「入金済み」にします（これを消込といいます）。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">入金消込（おおよその配置）</div><div class="body">
+  <span class="title">入金消込</span>　<span class="btn">口座の設定</span>　<span class="btn">明細を取り込む</span>
+  <div class="box"><span class="mark">1</span>表示する一覧（未消込・消込済み・対象外・未入金の請求書）・口座・月</div>
+  <div class="box"><span class="mark">2</span>未消込：入金日・振込名義・入金額・候補の請求書　<span class="btn">消込する</span> <span class="btn">ほかを選ぶ</span> <span class="btn">対象外にする</span></div>
+  <div class="box"><span class="mark">3</span><span class="btn">取り込みを取り消す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>一覧の切り替えです。</td></tr>
+  <tr><td class="n">2</td><td>まだ照らし合わせていない入金と、候補の請求書（最大3件）です。</td></tr>
+  <tr><td class="n">3</td><td>最後の取り込みを取り消します（消込済みの明細があるときは取り消せません）。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>はじめに口座を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">口座の設定</span> を押し、<span class="btn">口座を登録する</span> を押します。</li>
+    <li>銀行名・支店名・種類・口座番号（下4けた）・CSVの形・「消込の対象にする」を入れて <span class="btn">保存する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>明細を取り込んで消し込む</strong>
+  <ol class="steps">
+    <li><span class="btn">明細を取り込む</span> を押し、① 口座、② ネットバンキングの「入出金明細」からダウンロードしたCSVを選びます。</li>
+    <li><span class="btn">内容を確認する</span> を押し、よければ <span class="btn">登録する（新規 ○件）</span> を押します。</li>
+    <li>未消込の一覧で、候補の請求書が正しければ <span class="btn">消込する</span> を押します。違うときは <span class="btn">ほかを選ぶ</span>（候補が無いときは <span class="btn">請求書を選ぶ</span>）で選んで <span class="btn">消込する</span>。</li>
+    <li>請求書と関係のない入金は <span class="btn">対象外にする</span> を押し、理由を選びます。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（照らし合わせの決まり）</strong>
+  <ul>
+    <li>候補にするのは、発行済み・未入金で、入金日より前に発行した請求書です。</li>
+    <li><strong>金額</strong>：ご請求額と入金額が同じか、差（ご請求額 − 入金額）が <strong>1〜880円</strong>（振込手数料とみなす）のとき候補になります。差は「手数料」として記録します。</li>
+    <li><strong>点数</strong>：振込名義が取引先の「振込名義（カナ）」と一致する・含む → 2点、お支払期限の前後30日以内 → 1点。点数の高い順（同点なら期限の古い順）に3件まで出します。</li>
+    <li>名義は、半角・全角、ひらがな・カタカナ、空白、「カ）」などの会社の種類の略、小さい文字の違いをそろえて比べます。</li>
+    <li>候補はAIを使わず決まりで出します。<strong>自動では消し込みません</strong>（人が <span class="btn">消込する</span> を押して確定します）。</li>
+  </ul>
+  <div class="ex">例：ご請求額 33,000円の請求書に、32,560円の入金。差は440円で手数料の範囲なので候補になり、名義が「カ）○○チヨウナイカイ」で取引先の振込名義と合えば2点が付きます。</div>
+</div>
+<div class="note"><strong>注意</strong><br>・金額が合わない入金（まとめ払い・一部入金）は、今は消し込めません。<br>・間違えた消込は <span class="btn">外す</span>、対象外を戻すときは <span class="btn">未消込に戻す</span> を押します。<br>・会計ソフト（エプソン 財務会計）への連携はありません。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li><a href="#s-invoices">請求書の発行</a> で発行した請求書が → 候補になります。</li>
+    <li>マスタ ＞ 取引先の「振込名義（カナ）」が → 候補の点数に使われます。</li>
+    <li>消し込むと → 請求書の発行の一覧で「入金済み」になります。外すと未入金に戻ります。</li>
+    <li>ホームの「データの取り込み状況」に → 口座ごとの最後の取り込みが出ます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= E 勤怠・給与 ================= -->
+<h2 class="part" id="g-e2"><span class="mk">E</span>勤怠・給与</h2>
+
+<section class="sec" id="s-attendance">
+<p class="crumb">E 勤怠・給与 ＞ 勤怠の一覧</p>
+<h2>勤怠の一覧</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  打刻の対象の従業員ごとに、1か月分の予定（シフト）と実績（打刻）を並べて見ます。打刻の追加・取り消しもここで行います。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">勤怠の一覧（おおよその配置）</div><div class="body">
+  <span class="title">勤怠の一覧</span>　<span class="btn">シフトへ</span>　<span class="btn">異常へ</span>
+  <div class="box"><span class="mark">1</span>○月（対象期間・締め前／締め済み）　月の切り替え</div>
+  <div class="box"><span class="mark">2</span>表：従業員（所属ごと）× 日付。上段＝予定、下段＝実績。印：漏れ・休・ずれ・範囲外。日数・実働・時間外</div>
+  <div class="box"><span class="mark">3</span>日の詳細：予定 <span class="btn">予定を直す ›</span>／計算／異常 <span class="btn">確認済みにする</span>／打刻 <span class="btn">取り消す</span>／<span class="btn">打刻を追加する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>表示している月と、給与の締めの状態です。</td></tr>
+  <tr><td class="n">2</td><td>漏れ＝打刻漏れ、休＝休憩不足、ずれ＝15分以上のずれ、範囲外＝店舗・工場から離れた打刻 です。</td></tr>
+  <tr><td class="n">3</td><td>マスを押すと開く、その日の詳細です。打刻の時刻・種類・場所・登録した人（本人か修正か）が出ます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>押し忘れ・間違いを直す</strong>
+  <ol class="steps">
+    <li>直したい日のマスを押します。</li>
+    <li>押し忘れは <span class="btn">打刻を追加する</span> で、種類・日付・時刻・理由（例: 本人の依頼（休憩の終わりの押し忘れ））を入れて <span class="btn">追加する</span> を押します。時刻を直すときは「同じ種類の打刻を取り消して置き換える」にチェックを入れます。</li>
+    <li>間違えた打刻は、取り消しの理由を入れて <span class="btn">取り消す</span> を押します（取り消した打刻は記録として残ります）。</li>
+    <li>問題のない異常は、理由（例: 店長の指示で休憩を短くした）を入れて <span class="btn">確認済みにする</span> を押します。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>直した内容のチェックは、次の定期チェック（毎朝）で行います。給与CSVで締めた期間は直せません。直すときは給与CSVの画面で締めを解除してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>スマホの打刻が → 実績として出ます。シフトの予定が → 上段に出ます。</li>
+    <li>祝日・休業日が → 「休」「祝」の印と、休業日の勤務（休出）の判定に使われます。</li>
+    <li>打刻を直すと → 次の朝のチェックで <a href="#s-alerts">勤怠の異常</a> が解決になり、勤怠の確認のタスクが自動で完了します。</li>
+    <li>実績は → <a href="#s-payroll">給与CSV</a> の集計になります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-shifts">
+<p class="crumb">E 勤怠・給与 ＞ シフト</p>
+<h2>シフト</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  従業員ごとの勤務の予定（出勤・有給・半休・特休・欠勤）を登録します。打刻と比べるときに使います。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">シフト（おおよその配置）</div><div class="body">
+  <span class="title">シフト</span>　<span class="btn">勤怠の一覧へ</span>　<span class="btn">まとめて入力する</span>
+  <div class="box"><span class="mark">1</span>表：従業員 × 日付（予定の合計）。セルを押すと入力</div>
+  <div class="box"><span class="mark">2</span>その日のシフト：区分・開始・終了・休憩（分）・場所・メモ　<span class="btn">保存する</span>　<span class="btn">削除する</span></div>
+  <div class="box"><span class="mark">3</span>シフトをまとめて入力：従業員・期間・曜日ごとの内容　<span class="btn">入力する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>月のシフトの表です。締め済みの期間は見るだけです。</td></tr>
+  <tr><td class="n">2</td><td>1日分の入力です。</td></tr>
+  <tr><td class="n">3</td><td>期間と曜日を決めてまとめて入れます。「休業日（定休日・祝日・臨時休業）は入れない」「すでに入っているシフトも上書きする」を選べます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>1日ずつ入れる</strong>
+  <ol class="steps">
+    <li>表のマスを押します。</li>
+    <li>区分・開始・終了・休憩（分）・場所を入れて <span class="btn">保存する</span> を押します。消すときは <span class="btn">削除する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>まとめて入れる</strong>
+  <ol class="steps">
+    <li><span class="btn">まとめて入力する</span> を押します。</li>
+    <li>従業員・期間の始まり・終わり・曜日ごとの内容を入れます。</li>
+    <li><span class="btn">入力する</span> を押します。</li>
+  </ol>
+</div>
+<p class="muted">予定の休憩が足りないとき（6時間を超えるときは45分、8時間を超えるときは60分）は、保存したときにお知らせが出ます。</p>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここの予定は → 勤怠の一覧の上段に出て、勤怠の異常の「シフトとのずれ」「予定のない日の勤務」「打刻なし」の判定に使われます。</li>
+    <li>祝日・休業日が → まとめて入力のときに休業日を飛ばすのに使われます。</li>
+    <li>給与CSVで締めると → その期間のシフトは直せなくなります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-alerts">
+<p class="crumb">E 勤怠・給与 ＞ 勤怠の異常</p>
+<h2>勤怠の異常</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  毎朝のチェックで見つかった勤怠の異常を一覧にします。直すか、問題がなければ確認済みにします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">勤怠の異常（おおよその配置）</div><div class="body">
+  <span class="title">勤怠の異常</span>
+  <div class="box"><span class="mark">1</span>状態（未対応・解決・確認済み・すべて）・重さ（要修正・法令・確認）・従業員・月</div>
+  <div class="box"><span class="mark">2</span>一覧（重さ・日付・従業員・内容・状態）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。初めは未対応だけが出ます。</td></tr>
+  <tr><td class="n">2</td><td>異常の一覧です。押すと勤怠の一覧のその日が開きます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>異常を片付ける</strong>
+  <ol class="steps">
+    <li>未対応の異常を押し、勤怠の一覧のその日を開きます。</li>
+    <li>打刻を追加・取り消して直すか、問題がなければ理由を入れて <span class="btn">確認済みにする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card logic"><strong>しくみ（チェックの決まり）</strong>
+  <div class="table-wrap"><table>
+    <tr><th>異常</th><th>重さ</th><th>当たるとき</th></tr>
+    <tr><td>退勤の打刻漏れ／休憩の終わりの打刻漏れ／出勤の打刻漏れ</td><td>要修正</td><td>出勤・休憩・退勤の打刻の組がそろっていないとき</td></tr>
+    <tr><td>打刻なし（欠勤か打刻忘れ）</td><td>要修正</td><td>出勤の予定（シフト）がある日に、打刻が1つも無いとき</td></tr>
+    <tr><td>休憩不足</td><td>法令</td><td>実働が6時間を超えて休憩が45分未満、または8時間を超えて60分未満のとき（労働基準法の基準）</td></tr>
+    <tr><td>時間外の注意／時間外の上限超過</td><td>法令</td><td>1日8時間・週40時間を超えた時間（時間外）の月の合計が、36時間に達したとき（注意）／45時間を超えたとき（上限超過）</td></tr>
+    <tr><td>シフトとのずれ</td><td>確認</td><td>出勤・退勤が予定と15分以上ずれたとき（タスクは出さず、印だけ）</td></tr>
+    <tr><td>予定のない日の勤務</td><td>確認</td><td>出勤の予定がない日（休みの予定の日を含む）に勤務したとき</td></tr>
+    <tr><td>重複打刻の疑い</td><td>確認</td><td>退勤から10分以内にまた出勤したときなど</td></tr>
+    <tr><td>店舗・工場から離れた打刻</td><td>確認</td><td>打刻した位置が、登録した店舗・工場の位置から決めた範囲の外だったとき</td></tr>
+  </table></div>
+  <p class="muted">休憩・時間外の基準は法律の基準を仮に使っています（社内の決まりはありません）。社労士さんに確かめたうえで直すことがあります。</p>
+</div>
+<div class="note"><strong>注意</strong><br>「要修正」の異常が残っていると、給与CSVで締められません。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>打刻・シフト・祝日・休業日から → 毎朝7時に前の日までをチェックして、ここに載せます。</li>
+    <li>異常が見つかると → 種類によって本人と勤怠を管理する方に「勤怠の確認」のタスクが届きます（打刻漏れ・打刻なしは期限2日、そのほかは3日）。直す・確認済みにすると自動で完了します。</li>
+    <li>要修正が残っていると → <a href="#s-payroll">給与CSV</a> で締められません。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-payroll">
+<p class="crumb">E 勤怠・給与 ＞ 給与CSV</p>
+<h2>給与CSV</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  月の勤怠を集計し、締めてから、社労士さんへ渡すCSVを出力します（社長だけ）。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">給与CSV（おおよその配置）</div><div class="body">
+  <span class="title">給与CSV</span>　月の切り替え　状態（締め前／締め済み）
+  <div class="box"><span class="mark">1</span>締める前の確認：期間が終わっているか・要修正・法令・確認の件数　<span class="btn">一覧を見る ›</span></div>
+  <div class="box"><span class="mark">2</span>集計（社員番号・氏名・所属・出勤・休出・有給・欠勤・総労働・時間外・深夜・遅刻・備考）</div>
+  <div class="box"><span class="mark">3</span><span class="btn">締める</span>　／締めた後：<span class="btn">CSVを出力する</span>　<span class="btn">締めを解除する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>締める前に確かめることです。</td></tr>
+  <tr><td class="n">2</td><td>集計です。休出は「会社の休業日（定休日など）の勤務」です。締めるまで変わることがあります。</td></tr>
+  <tr><td class="n">3</td><td>締めと出力の操作です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>締めてCSVを出す</strong>
+  <ol class="steps">
+    <li>月を選び、集計と「締める前の確認」を確かめます。要修正の異常があれば先に直します。</li>
+    <li><span class="btn">締める</span> を押し、「上の内容を確認しました」にチェックを入れて、もう一度 <span class="btn">締める</span> を押します。</li>
+    <li><span class="btn">CSVを出力する</span> を押し、ファイルを社労士さんへ渡します（全部の列はCSVで確かめてください）。</li>
+  </ol>
+</div>
+<div class="card"><strong>締めを解除する</strong>
+  <ol class="steps">
+    <li><span class="btn">締めを解除する</span> を押し、理由（例: 山田さんの11/20の退勤の修正のため）を入れて <span class="btn">解除する</span> を押します。</li>
+    <li>直したあと、もう一度締めます。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>締めると、その期間の打刻・シフトは直せなくなります。前の月を締めてからでないと次の月は締められず、次の月の締めを解除してからでないと前の月の締めは解除できません。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>勤怠の一覧の実績・シフト・祝日・休業日が → 集計の元になります。</li>
+    <li>勤怠の異常の「要修正」が残っていると → 締められません。</li>
+    <li>締めると → 勤怠の一覧・シフトのその期間が直せなくなります。</li>
+    <li>マスタ ＞ 従業員の「勤怠（打刻）の対象」の方が → 集計の対象です。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= E 経費 ================= -->
+<h2 class="part" id="g-e3"><span class="mk">E</span>経費</h2>
+
+<section class="sec" id="s-expenses">
+<p class="crumb">E 経費 ＞ 一覧</p>
+<h2>経費の一覧</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  登録した経費を月ごとに一覧で見て、CSVに出力します（社長だけ）。経費の登録はスマホで行います（<a href="#sp-expenses">経費の登録</a>）。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">経費（おおよその配置）</div><div class="body">
+  <span class="title">経費</span>　<span class="btn">CSVを出力する</span>
+  <div class="box"><span class="mark">1</span>月（支払日）・登録した人・勘定科目・要確認だけ</div>
+  <div class="box"><span class="mark">2</span>一覧（登録日・登録した人・支払日・支払先・合計・科目・印）</div>
+  <div class="box"><span class="mark">3</span>経費の詳細：領収書の画像・内容・確認が必要な点</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>経費の一覧です。「⚠要確認」の印に気を付けてください。</td></tr>
+  <tr><td class="n">3</td><td>行を押すと開く詳細です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>月の経費を出力する</strong>
+  <ol class="steps">
+    <li>月と条件を選びます。</li>
+    <li>行を押して、領収書と内容を確かめます。</li>
+    <li><span class="btn">CSVを出力する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>スマホの経費で「登録する」を押すと → この一覧に出ます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= マスタ ================= -->
+<h2 class="part" id="g-m"><span class="mk">M</span>マスタ</h2>
+<p class="muted">「マスタ」は、ほかの画面で使うもとの情報（従業員・商品・仕入先など）の登録です。</p>
+
+<section class="sec" id="s-employees">
+<p class="crumb">マスタ ＞ 従業員</p>
+<h2>従業員</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  従業員の登録、ログインのアカウントの発行、LINE通知の状態の確認、退職の登録を行います（社長だけ）。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">従業員（おおよその配置）</div><div class="body">
+  <span class="title">従業員</span>　<span class="btn">＋ 新規登録</span>　在籍中だけ表示
+  <div class="box"><span class="mark">1</span>一覧（社員番号・氏名・所属・雇用形態・権限・打刻・ログイン・LINE通知）</div>
+  <div class="box"><span class="mark">2</span>基本情報・権限・勤怠（打刻）の対象・主な勤務場所　<span class="btn">保存する</span></div>
+  <div class="box"><span class="mark">3</span>アカウント：状態・最終ログイン　<span class="btn">初期パスワードを発行</span>　<span class="btn">再設定リンクを送る</span></div>
+  <div class="box"><span class="mark">4</span>LINE通知：状態　<span class="btn">テスト送信する</span>　<span class="btn">連携を解除する</span></div>
+  <div class="box"><span class="mark">5</span>在籍・退職日　<span class="btn">退職を登録する</span>　<span class="btn">在籍に戻す</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>従業員の一覧です。</td></tr>
+  <tr><td class="n">2</td><td>従業員の情報です。ログインIDが空だとログインできません。</td></tr>
+  <tr><td class="n">3</td><td>アカウントの状態（未発行・初期パスワードのまま・設定済み）と操作です。</td></tr>
+  <tr><td class="n">4</td><td>LINEの結び付けの状態です。結び付けは本人がスマホで行います。</td></tr>
+  <tr><td class="n">5</td><td>退職の登録です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>新しい方を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新規登録</span> を押します。</li>
+    <li>氏名・所属・雇用形態・メール・ログインID・権限（社長・店舗・工場・経理）・勤怠（打刻）の対象などを入れ、<span class="btn">登録する</span> を押します。</li>
+    <li>開いた画面の「アカウント」で <span class="btn">初期パスワードを発行</span> を押します。表示されたログインIDとパスワードを本人に伝えます（この画面を閉じると消えます）。</li>
+  </ol>
+</div>
+<div class="card"><strong>パスワードを忘れた方・退職した方</strong>
+  <ol class="steps">
+    <li>パスワードを忘れた方には <span class="btn">再設定リンクを送る</span> を押します（メールアドレスが必要です。リンクは2時間有効）。</li>
+    <li>退職したら、退職日を入れて <span class="btn">退職を登録する</span> を押します。その人はログインできなくなります。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>権限を変えると → その方のメニュー・スマホのタイルが変わります。</li>
+    <li>「勤怠（打刻）の対象」にすると → スマホの打刻が使えるようになり、勤怠の一覧・シフト・給与CSVの対象になります。</li>
+    <li>本人がスマホでLINEを結び付けると → ここが「連携済み」になり、タスクのお知らせがLINEで届きます。</li>
+    <li>退職を登録すると → その方の未完了のタスクに「担当を変えてください」と出ます（全員のタスクで担当を変えてください）。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-products">
+<p class="crumb">マスタ ＞ 商品</p>
+<h2>商品</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  商品（商品コード・サイズ・色・分類・仕入先・原価・売価・税率・発注の単位など）を登録します。CROSS MALL のCSVでまとめて登録できます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">商品（おおよその配置）</div><div class="body">
+  <span class="title">商品</span>　<span class="btn">ひな形CSVを出力する</span>　<span class="btn">CSVで取り込む</span>　<span class="btn">＋ 新規登録</span>
+  <div class="box"><span class="mark">1</span>検索（商品コード・品番・商品名・JAN）・分類・使用中止も表示　<span class="btn">検索する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（商品コード・商品名・サイズ・色・売価・主な仕入先）</div>
+  <div class="box"><span class="mark">3</span>商品の詳細：基本・原価・売価・税率・発注（発注の単位・最低の発注数・届くまでの日数）／読み替えのコード <span class="btn">追加する</span>／分析の結果（表示だけ）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>商品の一覧です。</td></tr>
+  <tr><td class="n">3</td><td>商品の中身です。「分析の結果」にABC分析のランクが出ます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>CSVでまとめて登録する（この順番で）</strong>
+  <ol class="steps">
+    <li><span class="btn">CSVで取り込む</span> を押し、CROSS MALL の<strong>在庫CSV</strong>を選びます。商品がSKU（サイズ・色ごとの品）ごとに登録されます。</li>
+    <li><span class="btn">内容を確認する</span> を押し、追加・更新・エラーを確かめて <span class="btn">登録する</span> を押します。</li>
+    <li>続けて、CROSS MALL の<strong>商品マスタCSV</strong>を同じ手順で取り込みます。原価・売価・税率・仕入先が入ります。</li>
+  </ol>
+  <p class="muted">見出しでCSVの形を見分けます。空欄の項目は「変更しない」として扱います。エラーの行があるときは「エラーの行を除いて登録する」にチェックを入れると登録できます。自社の形で入れたいときは <span class="btn">ひな形CSVを出力する</span> で見本を出せます。</p>
+</div>
+<div class="card"><strong>1件ずつ登録する・直す</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新規登録</span> で入れて <span class="btn">登録する</span> を押します（商品コードは登録した後は変えられません）。</li>
+    <li>レジやモールでコードが違うときは、商品の画面の「読み替えのコード」で取り込み元と元のコードを入れて <span class="btn">追加する</span> を押します。</li>
+    <li>扱わなくなった商品は <span class="btn">使用中止にする</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>商品を登録すると → 次の在庫の取り込みからその商品の在庫が保存され、受注の「⚠未登録」は注文を取り込み直すと結び付きます。</li>
+    <li>一括の登録・読み替えのコードの追加をすると → 売上の「（マスタに無い）」の売上が自動で商品に結び付きます。</li>
+    <li>原価は → 在庫の指標の金額に、発注の単位・最低の発注数・届くまでの日数は → 予測と発注の提案に使われます。「自社縫製の商品」は → 工場で作る候補になります。</li>
+    <li>ABC分析を計算すると → ここのランクが書き換わります。</li>
+    <li>CROSS MALL の商品備考は → 例外注文のスクロール360の見分けに使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-suppliers">
+<p class="crumb">マスタ ＞ 仕入先</p>
+<h2>仕入先</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  仕入先の連絡先、発注方法、届くまでの日数、締め・支払、振込先、登録番号、読み取りの注意を登録します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">仕入先（おおよその配置）</div><div class="body">
+  <span class="title">仕入先</span>　<span class="btn">＋ 新規登録</span>
+  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな・別名）・取引をやめた仕入先も表示　<span class="btn">検索する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（コード・名前・電話・発注方法・届くまで（日）・締め/支払）</div>
+  <div class="box"><span class="mark">3</span>編集：基本・別名／発注（発注方法・届くまでの日数）／支払（締め・支払方法・振込先・登録番号）／読み取りの注意　<span class="btn">保存する</span>　<span class="btn">取引をやめる</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>仕入先の一覧です。</td></tr>
+  <tr><td class="n">3</td><td>「別名」は伝票・請求書での会社名の書き方の違いを「、」で区切って10件まで。「読み取りの注意」は、例: 品番は右端の列。数量の単位は箱。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>仕入先を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新規登録</span> を押して入れ、<span class="btn">登録する</span> を押します。直すときは開いて <span class="btn">保存する</span> を押します。</li>
+    <li>取引をやめたら <span class="btn">取引をやめる</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>届くまでの日数は → 商品に日数が無いとき、予測と発注の提案のリードタイムに使われます。</li>
+    <li>名前・別名・電話・読み取りの注意は → 納品書・受け取った請求書の仕入先の見分けに使われます。</li>
+    <li>締め・支払・振込先は → 受け取った請求書の支払予定日・振込先に使われます。</li>
+    <li>主な仕入先は → 発注の下書きを仕入先ごとに分けるのに使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-customers">
+<p class="crumb">マスタ ＞ 取引先</p>
+<h2>取引先</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  請求書を出す相手（町内会・団体など）の名前・敬称・連絡先・住所・支払期限・振込名義を登録します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">取引先（おおよその配置）</div><div class="body">
+  <span class="title">取引先</span>　<span class="btn">＋ 新規登録</span>
+  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな）・取引をやめた取引先も表示　<span class="btn">検索する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（コード・名前・種別・担当者・電話・締め/支払期限）</div>
+  <div class="box"><span class="mark">3</span>編集：名前・敬称・連絡先・住所／請求（支払期限・振込名義（カナ））　<span class="btn">保存する</span>　<span class="btn">取引をやめる</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
+  <tr><td class="n">2</td><td>取引先の一覧です。</td></tr>
+  <tr><td class="n">3</td><td>「振込名義（カナ）」は銀行の明細に出る名義です（複数は「、」で区切り、保存のときに全角カタカナにそろえます）。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>取引先を登録する</strong>
+  <ol class="steps">
+    <li><span class="btn">＋ 新規登録</span> を押して入れ、<span class="btn">登録する</span> を押します。</li>
+    <li>取引をやめたら <span class="btn">取引をやめる</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここの取引先は → 請求書の発行の宛先に出ます。</li>
+    <li>振込名義（カナ）は → 入金消込の候補の点数に使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-holidays">
+<p class="crumb">マスタ ＞ 祝日・休業日</p>
+<h2>祝日・休業日</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  祝日・定休日（水・木）・臨時休業・臨時営業を登録します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">祝日・休業日（おおよその配置）</div><div class="body">
+  <span class="title">祝日・休業日</span>　年の切り替え　<span class="btn">この年の休日を作る</span>
+  <div class="box"><span class="mark">1</span>休業日の追加：日付・名前・種類（臨時休業／臨時営業）　<span class="btn">追加する</span></div>
+  <div class="box"><span class="mark">2</span>一覧（日付・名前・種別・店は（休み／営業））　<span class="btn">変更する</span>　<span class="btn">削除する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>臨時の休業・営業を足します。</td></tr>
+  <tr><td class="n">2</td><td>その年の休日の一覧です。月で絞り込めます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>1年分を作る・変える</strong>
+  <ol class="steps">
+    <li>年を選び、<span class="btn">この年の休日を作る</span> を押すと、祝日と定休日（水・木）がまとめて作られます（すでにある日は変えません）。</li>
+    <li>臨時休業・臨時営業は、日付・名前・種類を入れて <span class="btn">追加する</span> を押します。</li>
+    <li>定休日に営業する日は、その日の <span class="btn">変更する</span> で「営業」にして <span class="btn">保存する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ここの休業日は → 各一覧の「休」「祝」の印に使われます。</li>
+    <li>勤怠の一覧・給与CSVの「休出」（休業日の勤務）の判定と、シフトのまとめて入力で休業日を飛ばすのに使われます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= スマホ ================= -->
+<h2 class="part" id="sp"><span class="mk">S</span>スマホでの使い方</h2>
+
+<section class="sec" id="sp-home">
+<p class="crumb">スマホ ＞ ホーム</p>
+<h2>ホーム</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  ログインすると開く画面です。打刻と、権限のある機能のタイルが並びます。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen phone"><div class="bar">スマホのホーム（おおよその配置）</div><div class="body">
+  <div class="box"><span class="mark">1</span>打刻（今日の打刻）<br><span class="btn">出勤</span> <span class="btn">休憩開始</span> <span class="btn">休憩終了</span> <span class="btn">退勤</span></div>
+  <div class="box"><span class="mark">2</span>タイル：タスク／経費／納品書を撮る／棚卸／在庫の増減／製造指示</div>
+  <div class="box"><span class="mark">3</span><span class="btn">管理画面へ</span>　<span class="btn">パスワード変更</span>　<span class="btn">LINE通知の設定</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>打刻の対象の方だけに出ます。</td></tr>
+  <tr><td class="n">2</td><td>権限のある機能だけが出ます。タスク・棚卸・製造指示には件数が出ます。</td></tr>
+  <tr><td class="n">3</td><td>管理画面へは、管理画面の権限がある方だけに出ます。</td></tr>
+</table></div>
+</section>
+
+<section class="sec" id="sp-timecard">
+<p class="crumb">スマホ ＞ 打刻</p>
+<h2>打刻</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  出勤・休憩・退勤を記録し、自分の勤怠を見ます。
+</div>
+<h3>使い方</h3>
+<div class="card"><strong>打刻する</strong>
+  <ol class="steps">
+    <li>ホームの「打刻」で、今の動作のボタン（<span class="btn">出勤</span>・<span class="btn">休憩開始</span>・<span class="btn">休憩終了</span>・<span class="btn">退勤</span>）を押します。</li>
+    <li>「位置を確認中…」「記録中…」のあと、今日の打刻に時刻が出れば完了です。</li>
+    <li><span class="btn">自分の勤怠を見る ›</span> で、月ごとの実績と合計（時間外は目安）を見られます。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>・打刻のときだけ位置情報を使います（勤務中に位置を記録し続けることはありません）。<br>・「打刻できませんでした」と出たら、電波のよい場所でもう一度押してください。<br>・打刻の誤り・押し忘れは、管理者にお伝えください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>打刻は → 勤怠の一覧の実績になり、毎朝のチェックで勤怠の異常を見つけ、給与CSVの集計になります。</li>
+    <li>打刻漏れなどがあると → 本人に「勤怠の確認」のタスクが届きます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-tasks">
+<p class="crumb">スマホ ＞ タスク</p>
+<h2>タスク</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  自分あてのタスクを見て、完了にします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen phone"><div class="bar">自分のタスク（おおよその配置）</div><div class="body">
+  <div class="box"><span class="mark">1</span>期限切れ／今日まで／これから・期限なし</div>
+  <div class="box"><span class="mark">2</span>タスク（急ぎ・件名・期限）<span class="btn">完了</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>期限で分けて並びます。</td></tr>
+  <tr><td class="n">2</td><td>「元の画面で直すと自動で完了します」と出るタスクには、完了のボタンが出ません。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>タスクを完了にする</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">タスク</span> を押します。</li>
+    <li>タスクを開き、<span class="btn">元の画面を開く</span> で対応します。</li>
+    <li>手で完了にできるタスクは <span class="btn">完了</span>（または、ひとことを残して <span class="btn">完了にする</span>）を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>各画面から自動でタスクが届きます（<a href="#intro-auto">タスクの一覧</a>）。LINEを結び付けていれば、LINEでもお知らせします。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-expenses">
+<p class="crumb">スマホ ＞ 経費</p>
+<h2>経費の登録</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  立て替えた経費の領収書を撮影し、AIが読み取った内容を確かめて登録します。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen phone"><div class="bar">経費（おおよその配置）</div><div class="body">
+  <div class="box"><span class="mark">1</span><span class="btn">領収書を撮影する</span>　<span class="btn">領収書なしで入力する</span></div>
+  <div class="box"><span class="mark">2</span>この月の経費（⚠要確認・下書き）</div>
+  <div class="box"><span class="mark">3</span>経費の登録：領収書の写真 <span class="btn">撮り直す</span>／確認が必要な点／支払った日・支払先・合計・内訳・登録番号・品目・用途・支払い方・勘定科目　<span class="btn">登録する</span>　<span class="btn">下書きを保存する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>経費の登録の始め方です。</td></tr>
+  <tr><td class="n">2</td><td>自分が登録した経費です。</td></tr>
+  <tr><td class="n">3</td><td>AIが読み取った内容と、確認が必要な点です。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>領収書から登録する</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">経費</span> を押し、<span class="btn">領収書を撮影する</span> を押して撮ります。</li>
+    <li>AIが読み取ります（30秒ほどかかることがあります）。</li>
+    <li>内容を確かめて直し、用途・支払い方・勘定科目などを選びます。「⚠ 要確認」の項目は特によく確かめてください。</li>
+    <li><span class="btn">登録する</span> を押します。あとで続けるときは <span class="btn">下書きを保存する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>領収書が無いとき</strong>
+  <ol class="steps">
+    <li><span class="btn">領収書なしで入力する</span> を押し、領収書がない理由（例: バス・電車の運賃）と内容を入れて <span class="btn">登録する</span> を押します。</li>
+  </ol>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること（領収書の読み取り）</span>
+  <dl>
+    <dt>AIに送るもの</dt><dd>領収書・レシートの画像と、勘定科目の一覧（名前と説明）。</dd>
+    <dt>AIが返すもの</dt><dd>支払った日、支払先、登録番号、合計（税込）、10％・8％・対象外ごとの金額と消費税、品目の要約、勘定科目の案（一覧の中から1つ）とその理由、読めなかった項目。宛名は読み取りません。</dd>
+    <dt>確かめかた</dt><dd>写真と見比べ、日付・金額・勘定科目を確かめてください。<strong>「登録する」を押すまで登録されません。</strong>登録すると確定し、あとから直せません。AIが読み取れなかったときは「AIの案を作れませんでした。手で入力してください。」と出ます。</dd>
+  </dl>
+</div>
+<div class="note"><strong>注意</strong><br>紙の領収書は捨てずに保管してください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>登録すると → 管理画面の <a href="#s-expenses">経費 ＞ 一覧</a> に出て、CSVに出力できます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-slips">
+<p class="crumb">スマホ ＞ 納品書を撮る</p>
+<h2>納品書を撮る</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  届いた納品書を撮影して上げると、AIが読み取ります。読み取った内容は管理画面で確かめます。
+</div>
+<h3>使い方</h3>
+<div class="card"><strong>納品書を上げる</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">納品書を撮る</span> を押します。</li>
+    <li>分かれば仕入先を選びます（分からなければ「選ばない（AIが読み取る）」）。</li>
+    <li>納品書を撮ります。複数ページのときは続けて撮ると、ページの順に並びます。</li>
+    <li><span class="btn">上げて読み取る</span> を押します（10〜30秒かかります）。</li>
+    <li>管理画面の <span class="path">仕入・検収 ＞ 納品書</span> で読み取りを確かめて確定します（<a href="#s-slips">納品書</a>）。</li>
+  </ol>
+</div>
+<div class="ai">
+  <span class="ttl">AIがしていること</span>
+  納品書の画像から、仕入先・伝票番号・納品日・明細・合計を読み取ります。くわしくは <a href="#s-slips">納品書</a> の「AIがしていること」をご覧ください。AIを使えないときは、上げたあとに画像を見ながら手で入力できます。
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>上げると → 管理画面の納品書の一覧に出ます。確定すると検収に進みます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-stocktake">
+<p class="crumb">スマホ ＞ 棚卸</p>
+<h2>棚卸</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  今週数える商品（循環棚卸の対象）を数えて、数を登録します。
+</div>
+<h3>使い方</h3>
+<div class="card"><strong>数えて登録する</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">棚卸</span> を押すと、今週数える商品が並びます。</li>
+    <li>商品を数えて「数えた数」を入れ、<span class="btn">この数で登録する</span> を押します。</li>
+    <li>帳簿と大きく違うとき（差が20個以上、または帳簿の50％以上）は「もう一度数えてから登録してください」と出ます。数え直しても同じなら <span class="btn">このまま登録</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>登録した数は → 管理画面の <a href="#s-stocktake">循環棚卸</a> に出ます。全部数えると「今週の棚卸」のタスクが自動で完了します。</li>
+    <li>このシステムの在庫の数は変わりません。差は CROSS MALL で直してください。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-movements">
+<p class="crumb">スマホ ＞ 在庫の増減</p>
+<h2>在庫の増減</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  完成品の受け入れ・返品の入荷・数の直しを登録すると、このシステムの在庫の数に足し引きします。
+</div>
+<h3>画面の見かた</h3>
+<div class="screen phone"><div class="bar">在庫の増減（おおよその配置）</div><div class="body">
+  <div class="box"><span class="mark">1</span>返品依頼から届いた返品：届いた数・売り物に戻せる？　<span class="btn">入荷を登録する</span></div>
+  <div class="box"><span class="mark">2</span>商品を選んで登録：検索 <span class="btn">検索</span>／日付・種類・数・理由・メモ　<span class="btn">登録する</span></div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>問い合わせで受け付けた、届くのを待っている返品です。</td></tr>
+  <tr><td class="n">2</td><td>商品を探して、増減を登録します。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>増減を登録する</strong>
+  <ol class="steps">
+    <li>商品コード・商品名・JANコードで探して <span class="btn">検索</span> を押し、商品を選びます。</li>
+    <li>種類（完成品の受け入れ／返品の入荷（返品依頼なし）／返品・売り物に戻せない／調整で増やす／調整で減らす）、日付、数、理由・メモを入れます。調整のときは理由を必ず書いてください。</li>
+    <li><span class="btn">登録する</span> を押します。</li>
+  </ol>
+</div>
+<div class="card"><strong>受け付けた返品が届いたとき</strong>
+  <ol class="steps">
+    <li>「返品依頼から届いた返品」で、その返品の「届いた数」と「売り物に戻せる？」（戻せる／戻せない）を選びます。</li>
+    <li><span class="btn">入荷を登録する</span> を押します。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>CROSS MALL の在庫は、今までどおり CROSS MALL の画面で入力してください（次に在庫を取り込むと、CROSS MALL の数に置き換わります）。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>登録すると → 管理画面の在庫の増減に記録され、在庫の数に足し引きされます。</li>
+    <li>返品の入荷を登録すると → 問い合わせ ＞ 返品が「入荷済み」になります。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-production">
+<p class="crumb">スマホ ＞ 製造指示</p>
+<h2>製造指示（工場）</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  工場に出ている製造指示を見て、できたら「できた」を記録し、店の在庫に入れます。
+</div>
+<h3>使い方</h3>
+<div class="card"><strong>できたことを記録する</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">製造指示</span> を押すと、いま出ている製造指示が並びます。納期を過ぎたものには「納期を過ぎています」と出ます。</li>
+    <li>「在庫に入れる数」（できた数のうち、店の在庫にする数。0 なら在庫に入れません）を入れます。</li>
+    <li><span class="btn">できた</span> を押します。「在庫に ○個 入れました。」と出れば完了です。</li>
+    <li>指示の無い完成品を在庫に入れるときは <span class="btn">指示の無い完成品を在庫に入れる</span> を押します。</li>
+  </ol>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>管理画面で「工場へ指示を出す」を押すと → ここに出て、「製造指示」のタスクが届きます。</li>
+    <li>「できた」を押すと → 指示が完成になり、在庫の増減に「完成品の受け入れ」として記録されて在庫に足されます。タスクは自動で完了します。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="sp-line">
+<p class="crumb">スマホ ＞ LINE通知の設定</p>
+<h2>LINE通知の設定</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  タスクのお知らせを、LINEで受け取れるようにします。
+</div>
+<h3>使い方</h3>
+<div class="card"><strong>LINEを結び付ける</strong>
+  <ol class="steps">
+    <li>ホームの <span class="btn">LINE通知の設定</span> を押します。</li>
+    <li><span class="btn">LINEと連携する</span> を押すとLINEが開きます。「許可する」を押し、公式アカウントを友だちに追加します。</li>
+    <li>「LINE通知を設定しました。テストのメッセージを送りました。」と出て、LINEにメッセージが届けば完了です。<span class="btn">テスト送信する</span> でいつでも確かめられます。</li>
+  </ol>
+  <p class="muted">お知らせが要らなくなったら <span class="btn">連携を解除する</span> を押します。LINEでこのシステムにログインすることはできません。</p>
+</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>結び付けると → 自分あてのタスクが、毎朝のまとめ（急ぎはすぐ）でLINEに届きます。管理画面の従業員の画面で「連携済み」と出ます。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<h2 class="part" id="faq"><span class="mk">?</span>困ったとき</h2>
+
+<div class="card"><strong>ログインできません</strong>
+  ログインIDとパスワードを確かめてください。5回続けて間違えると約15分ログインできなくなるので、時間をおいてお試しください。パスワードを忘れたときは社長にお伝えください。退職を登録された方はログインできません。
+</div>
+<div class="card"><strong>パスワードの再設定のリンクが使えません</strong>
+  リンクは2時間で使えなくなります。「このリンクは使えません」と出たら、社長にもう一度送ってもらってください。
+</div>
+<div class="card"><strong>「この画面を使う権限がありません」と出ます</strong>
+  ご自分の区分では使えない画面です。必要な場合は社長にお伝えください。社長が従業員の画面で権限を変えられます。
+</div>
+<div class="card"><strong>注文や問い合わせが新しくなりません（取り込みが止まっているようです）</strong>
+  管理画面のホームの「データの取り込み状況」で、最後に取り込んだ日時と「失敗」が出ていないかを確かめてください。受注・問い合わせの画面の <span class="btn">今すぐ取り込む</span> で、すぐに取り込めます。CROSS MALL の画面から受注CSV・在庫CSVをダウンロードして、CSVで取り込むこともできます。
+</div>
+<div class="card"><strong>「続きは次の取り込みで取ります」「（続きが残っています）」と出ます</strong>
+  一度に取り込める数を超えたため、途中まで取り込んだという意味です。もう一度 <span class="btn">今すぐ取り込む</span> を押してください。押さなくても、次の自動の取り込みで続きを取ります。
+</div>
+<div class="card"><strong>「ほかの取り込みが動いているため、取り込みませんでした」と出ます</strong>
+  自動の取り込みと重なりました。少し時間をおいてから、もう一度押してください。
+</div>
+<div class="card"><strong>AIが使えません（本日のAIの利用回数に達しました）</strong>
+  AIの1日の回数を使い切りました。画面に回数が戻る時刻が出ます。それまでは、問い合わせの種類は手で選び、返信文は <span class="btn">ひな形で案を作る</span> や <span class="btn">＋ 手で返信文を書く</span> で作ってください。納品書・請求書・領収書は、画像を見ながら手で入力できます。
+</div>
+<div class="card"><strong>AIの返信文の案がおかしい</strong>
+  案はそのまま使わず、必ず直してから送ってください。種類が違うときは選び直し、根拠のよくある質問を選び直して作り直せます。よく使う文を返信のひな形やよくある質問に登録しておくと、案がよくなります。
+</div>
+<div class="card"><strong>在庫の数が CROSS MALL と違います</strong>
+  このシステムの在庫は、取り込んだ CROSS MALL の数に、その後に登録した入荷・完成品・返品などを足し引きしたものです。次に在庫を取り込むと CROSS MALL の数に置き換わります。CROSS MALL の在庫の入力は、今までどおり CROSS MALL で行ってください。
+</div>
+<div class="card"><strong>発注の提案の数がおかしい</strong>
+  予測と発注の提案で商品名を押すと、計算の理由が出ます。売上・在庫の取り込みが古くないか、商品の「届くまでの日数」「発注の単位」「最低の発注数」、祭礼カレンダーの日程・倍率を確かめてください。
+</div>
+<div class="card"><strong>打刻を忘れた・間違えた</strong>
+  管理者（社長・経理）にお伝えください。管理者が勤怠の一覧で打刻を追加・取り消しします。給与CSVで締めた月は、締めを解除しないと直せません。
+</div>
+<div class="card"><strong>LINEのお知らせが届きません</strong>
+  スマホのホームの <span class="btn">LINE通知の設定</span> で「連携済み」になっているか確かめ、<span class="btn">テスト送信する</span> を押してください。公式アカウントをブロックしていると届きません。「このLINEアカウントは、ほかの従業員の通知に使われています」と出たときは、社長にお伝えください。
+</div>
+<div class="card"><strong>「ほかの人が…を更新しました。画面を開き直してください」と出ます</strong>
+  同じものを、ほかの方が先に直しました。画面を開き直して、最新の内容を確かめてから操作してください。
+</div>
+<div class="card"><strong>「保存できませんでした。時間をおいてもう一度お試しください」と出ます</strong>
+  通信などで一時的に失敗しました。少し待ってからもう一度お試しください。続くときは社長にお伝えください。
+</div>
+
+<p class="muted" style="text-align:center;margin-top:40px">祭すみたや 業務支援システム 操作マニュアル　版 1.0（2026年12月14日）</p>
+</main>
+</body>
+</html>

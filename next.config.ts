@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // 操作マニュアルの本文(src/app/admin/manual/route.ts が読む)を、サーバーのファイルに含める
+  outputFileTracingIncludes: {
+    "/admin/manual": ["./src/app/admin/manual/manual.html"],
+  },
 };
 
 export default nextConfig;

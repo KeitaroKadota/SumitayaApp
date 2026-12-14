@@ -77,3 +77,19 @@ export const rebuildSalesFromOrders = async (
   }
   return rows.filter((r) => r.conflict).map(warningOf);
 };
+
+// A-01 EV-10 手順3: 切替日を変えたときの作り直し(呼ぶ側がトランザクションと設定の書き換えを行う)。
+// 切替日より前の受注から作った売上を消し、切替日から後(当日を含む)の受注がある日をすべて作り直す。
+// 戻り値: 作り直した日数と、売上の取り込み(A-01)の行と重なって積み上げなかった組の数(CH-18)
+export const rebuildSalesForCutover = async (
+  tx: TransactionSql,
+  cutoverDate: string
+): Promise<{ days: number; skipped: number }> => {
+  await tx`delete from sales_daily where source = 'orders' and sales_date < ${cutoverDate}::date`;
+  const dateRows = await tx<{ d: string }[]>`
+    select distinct (ordered_at at time zone 'Asia/Tokyo')::date::text as d from orders
+    where not is_cancelled and (ordered_at at time zone 'Asia/Tokyo')::date >= ${cutoverDate}::date`;
+  const dates = dateRows.map((r) => r.d);
+  const warnings = await rebuildSalesFromOrders(tx, dates, cutoverDate);
+  return { days: dates.length, skipped: warnings.length };
+};

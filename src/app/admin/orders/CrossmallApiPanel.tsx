@@ -65,7 +65,7 @@ export async function CrossmallApiPanel({ apiSync }: { apiSync: string }) {
       ) : (
         <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
           <div>
-            <p className="font-bold">CROSS MALL の API（毎朝7時に自動で取り込みます）</p>
+            <p className="font-bold">CROSS MALL の API（毎朝7時と、8〜20時の毎時に自動で取り込みます）</p>
             <ul className="mt-1 flex flex-col gap-1">
               <KindLine kind="orders" s={status.orders} />
               <KindLine kind="stock" s={status.stock} />

@@ -19,6 +19,7 @@ type MenuGroup = { group: AdminMenuGroup; items: AdminMenuItem[] };
 export type MenuBadges = Partial<Record<AdminMenuBadge, number>>;
 
 const ADMIN_HOME = "/admin";
+const ADMIN_MANUAL = "/admin/manual";
 
 const itemClass = (active: boolean) =>
   `flex min-h-11 items-center gap-2 rounded-md border-l-4 px-3 text-sm ${
@@ -52,6 +53,14 @@ function MenuLinks({ menu, badges }: { menu: MenuGroup[]; badges: MenuBadges }) 
       <Link href={ADMIN_HOME} aria-current={homeActive ? "page" : undefined} className={itemClass(homeActive)}>
         ホーム
       </Link>
+      {/* 操作マニュアル(2026-12-14)。本文は1つで完結したHTML(/admin/manual の Route Handler)なので、
+          画面内の移動(Link)ではなく、別のタブで開く */}
+      <a href={ADMIN_MANUAL} target="_blank" rel="noopener" className={itemClass(false)}>
+        <span className="flex-1">マニュアルはこちら</span>
+        <span aria-hidden="true" className="text-xs text-ink-muted">
+          別タブ
+        </span>
+      </a>
       {menu.length === 0 && <p className="px-3 py-2 text-xs text-ink-muted">使える画面はまだありません。</p>}
       {menu.map(({ group, items }) => {
         // 「全員のタスク」は見出しを付けずにそのまま並べる
