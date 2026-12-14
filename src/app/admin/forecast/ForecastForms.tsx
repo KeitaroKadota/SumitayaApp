@@ -24,6 +24,21 @@ export function ForecastRunForm({ action, disabled }: { action: Action; disabled
   );
 }
 
+// EV-17 「AIで見直す」(A-03 01 13章)。30品ずつ AI を呼ぶので時間がかかる。二重に押せない
+export function AiReviewForm({ action, disabled }: { action: Action; disabled: boolean }) {
+  const [state, formAction] = useActionState(action, EMPTY);
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      {state.error && <Alert tone="error">{state.error}</Alert>}
+      <div>
+        <SubmitButton variant="secondary" pendingText="AIで見直し中…（閉じないでください）" disabled={disabled}>
+          AIで見直す
+        </SubmitButton>
+      </div>
+    </form>
+  );
+}
+
 // EV-03 「選んだ商品で発注の下書きを作る」。表(チェックボックス)は children で受け取る
 export function DraftCreateForm({ action, children, canSubmit }: { action: Action; children: React.ReactNode; canSubmit: boolean }) {
   const [state, formAction] = useActionState(action, EMPTY);

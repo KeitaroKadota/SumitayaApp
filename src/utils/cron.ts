@@ -5,6 +5,7 @@
 import { ATTENDANCE_CHECK_JOB, runAttendanceCheck } from "@/utils/attendanceCron";
 import { CROSSMALL_API_SYNC_JOB, isCrossmallApiConfigured, runCrossmallApiSyncJob } from "@/utils/crossmallApiSync";
 import { query } from "@/utils/db";
+import { FORECAST_AI_REVIEW_JOB, isAiReviewDay, runForecastAiReviewJob } from "@/utils/forecastAiReview";
 import { FORECAST_AUTO_JOB, runForecastAuto } from "@/utils/forecastAuto";
 import { todayJST } from "@/utils/jst";
 import { LEAD_FOLLOW_JOB, runLeadFollowJob } from "@/utils/leads";
@@ -76,6 +77,16 @@ const JOBS_BEFORE_DIGEST: DailyJob[] = [
     runOn: isRakurakuApiConfigured,
     skipReason: "not_configured",
     run: () => runRakurakuMailSyncJob(),
+  },
+  // 7番目: A-03 AIによる発注の提案の見直し(【仮】月曜だけ。A-03 01 13章・03 EV-18。2026-12-14 追加)。
+  // 予測の自動計算(4番目)の後、問い合わせの取り込み(D-01)の後に動かす(AIの回数を問い合わせに先に使うため)。
+  // その回をもう見直していれば呼ばない。AIの回数が少ないときは呼ばない(summary に理由)
+  {
+    name: FORECAST_AI_REVIEW_JOB,
+    feature: "A-03",
+    runOn: isAiReviewDay,
+    skipReason: "not_run_day",
+    run: runForecastAiReviewJob,
   },
 ];
 

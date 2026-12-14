@@ -102,6 +102,8 @@ export type FestivalMatch = { shiftDays: number; event: FestivalEvent | null; fa
 
 const appliesTo = (e: FestivalEvent, categoryCode: string | null) =>
   e.categoryCodes.length === 0 || (categoryCode !== null && e.categoryCodes.includes(categoryCode));
+// 祭礼がその分類の商品に関係するか(AIの見直しで近い祭りを選ぶのにも使う。A-03 01 13.3)
+export const festivalAppliesTo = appliesTo;
 
 export const matchFestival = (
   weekStart: string,

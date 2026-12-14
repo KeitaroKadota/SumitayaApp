@@ -1,5 +1,5 @@
 // AI(Gemini)を呼ぶ共通の仕組み(D-01 01 7.3、03 0.1・0.3、04 CH-06〜CH-08・CH-13、00_共通設計 4章・7.4)。
-// AIを使うすべての機能(D-01〜D-04・D-06・C-01・E-04・E-07)はここを通して呼ぶ。直接 Gemini を呼ばない。
+// AIを使うすべての機能(D-01〜D-04・D-06・C-01・E-04・E-07・B-02・A-03)はここを通して呼ぶ。直接 Gemini を呼ばない。
 // - 呼ぶ前に ai_requests に1行入れて数える。1日の回数は全機能で共有して数える。
 // - AIに渡した文・返ってきた文は記録に残さない(結果は各機能のテーブルに残す)。
 // - 失敗しても例外を投げず、「使えない(理由つき)」を返す(画面は手入力・ひな形に切り替える)。
@@ -40,6 +40,8 @@ export const AI_PURPOSES = {
   expense_receipt_read: { featureId: "E-07", label: "領収書の読み取りと勘定科目の案" },
   // 0.5 補助金対応(B-02 01 9.2)
   order_note_check: { featureId: "B-02", label: "注文の備考の確認" },
+  // 2026-12-14 補助金対応(A-03 01 13章)
+  replenishment_review: { featureId: "A-03", label: "発注の提案の見直し" },
 } as const;
 export type AiPurpose = keyof typeof AI_PURPOSES;
 

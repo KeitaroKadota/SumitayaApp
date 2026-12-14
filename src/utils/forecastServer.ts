@@ -2,6 +2,8 @@
 // 計算は forecast.ts・replenishment.ts(DBを読まない)。権限チェックはしない(呼ぶ側で requireAccess("sales", …) 済みの前提)。
 import { query, queryOn, transaction, type SqlLike, type TransactionSql } from "@/utils/db";
 import type { AbcRank } from "@/utils/abc";
+import type { AiReviewSummary } from "@/utils/forecastAiReview";
+import type { AiReviewDecision } from "@/utils/prompts/A-03";
 import {
   FORECAST_DEFAULTS,
   calcBias,
@@ -349,7 +351,16 @@ export type ForecastRunInfo = {
   createdByName: string | null;
   forecastFrom: string | null;
   forecastTo: string | null;
-  summary: { products?: number; needOrder?: number; production?: number; noSupplier?: number; failed?: number; unlinkedSalesCodes?: number };
+  summary: {
+    products?: number;
+    needOrder?: number;
+    production?: number;
+    noSupplier?: number;
+    failed?: number;
+    unlinkedSalesCodes?: number;
+    // AIによる見直しの記録(A-03 01 13章。2026-12-14)
+    aiReview?: AiReviewSummary;
+  };
 };
 
 export const getLatestForecastRun = async (tx?: SqlLike): Promise<ForecastRunInfo | null> => {
@@ -393,6 +404,10 @@ export type SuggestionRow = {
   orderNo: string | null;
   // CH-14 提案数が直近1年の販売数の合計を超える
   tooMany: boolean;
+  // AIの判断・理由・見直した時刻(空は AI未判定。A-03 01 13章)
+  aiDecision: AiReviewDecision | null;
+  aiReason: string | null;
+  aiReviewedAt: Date | null;
 };
 
 export type SuggestionTab = "purchase" | "production" | "no_supplier" | "all";
@@ -420,11 +435,15 @@ export const listSuggestions = async (runId: string, tab: SuggestionTab, today: 
         cost_price: number | null;
         order_no: string | null;
         sold_365: number;
+        ai_decision: AiReviewDecision | null;
+        ai_reason: string | null;
+        ai_reviewed_at: Date | null;
       }[]
     >`
       select rs.id, rs.product_id, p.product_code, p.name as product_name, rs.destination, rs.supplier_id, s.name as supplier_name,
              s.lead_time_days as supplier_lead_time, s.order_method as supplier_order_method, rs.abc_rank, rs.on_hand_qty,
              rs.on_order_qty, rs.reorder_point, rs.suggested_qty, rs.reason, p.cost_price, po.order_no,
+             rs.ai_decision, rs.ai_reason, rs.ai_reviewed_at,
              case when rs.suggested_qty > 0 then coalesce((select sum(sd.quantity) from sales_daily sd
                where sd.product_id = rs.product_id and sd.sales_date > ${addDays(today, -365)}::date), 0) else 0 end::int as sold_365
       from replenishment_suggestions rs
@@ -457,6 +476,9 @@ export const listSuggestions = async (runId: string, tab: SuggestionTab, today: 
     costPrice: r.cost_price,
     orderNo: r.order_no,
     tooMany: r.suggested_qty > 0 && r.suggested_qty > r.sold_365,
+    aiDecision: r.ai_decision,
+    aiReason: r.ai_reason,
+    aiReviewedAt: r.ai_reviewed_at,
   }));
 };
 
@@ -595,6 +617,10 @@ export type ForecastDetail = {
     reason: string;
     orderLot: number | null;
     minOrderQty: number | null;
+    // AIの判断・理由・見直した時刻(A-03 01 13章)
+    aiDecision: AiReviewDecision | null;
+    aiReason: string | null;
+    aiReviewedAt: Date | null;
   } | null;
   weeks: (WeekForecast & {
     festivalName: string | null;
@@ -662,10 +688,13 @@ export const getForecastDetail = async (runId: string, productId: string): Promi
         reorder_point: number;
         suggested_qty: number;
         reason: string;
+        ai_decision: AiReviewDecision | null;
+        ai_reason: string | null;
+        ai_reviewed_at: Date | null;
       }[]
     >`
       select destination, abc_rank, lead_time_days, review_weeks, on_hand_qty, on_order_qty, lead_time_demand, safety_stock,
-             reorder_point, suggested_qty, reason
+             reorder_point, suggested_qty, reason, ai_decision, ai_reason, ai_reviewed_at
       from replenishment_suggestions where run_id = ${runId} and product_id = ${productId}`
   );
 
@@ -743,6 +772,9 @@ export const getForecastDetail = async (runId: string, productId: string): Promi
           reason: sg.reason,
           orderLot: product.order_lot,
           minOrderQty: product.min_order_qty,
+          aiDecision: sg.ai_decision,
+          aiReason: sg.ai_reason,
+          aiReviewedAt: sg.ai_reviewed_at,
         }
       : null,
     weeks,

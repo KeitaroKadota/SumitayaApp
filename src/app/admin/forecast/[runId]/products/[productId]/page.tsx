@@ -3,6 +3,8 @@ import { requireAccess } from "@/utils/auth";
 import { FORECAST_DEFAULTS } from "@/utils/forecast";
 import { getForecastDetail } from "@/utils/forecastServer";
 import { formatDateShort, formatDateTime, formatQuantity } from "@/utils/format";
+import { AI_REVIEW_DECISIONS } from "@/utils/prompts/A-03";
+import { AiBadge } from "@/components/AiDraft";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { BackLink } from "@/components/LinkButton";
@@ -56,6 +58,25 @@ export default async function ForecastDetailPage({ params }: { params: Promise<{
           {decision.map((t) => (
             <p key={t}>{t}</p>
           ))}
+        </section>
+      )}
+      {/* AIの判断と理由(A-03 01 13章、02 G02)。数量は計算のまま */}
+      {s && s.suggestedQty > 0 && (
+        <section className="flex flex-col gap-1 rounded-lg border-l-4 border-ai bg-ai-soft p-4 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <AiBadge />
+            <h2 className="font-bold">AIの判断</h2>
+            {s.aiDecision ? <Badge tone="ai">{AI_REVIEW_DECISIONS[s.aiDecision]}</Badge> : <Badge tone="neutral">未判定</Badge>}
+            {s.aiReviewedAt && <span className="text-xs text-ink-muted">（{formatDateTime(s.aiReviewedAt)} 見直し）</span>}
+          </div>
+          {s.aiDecision ? (
+            <>
+              {s.aiReason && <p className="text-ai">{s.aiReason}</p>}
+              <p className="text-xs text-ink-muted">数量は計算の提案数（{formatQuantity(s.suggestedQty)}）のままです。内容を確かめてから決めてください。</p>
+            </>
+          ) : (
+            <p className="text-ink-muted">まだAIで見直していないか、AIの答えにこの商品がありませんでした。</p>
+          )}
         </section>
       )}
       {d.tooLargeWeeks.length > 0 && (
