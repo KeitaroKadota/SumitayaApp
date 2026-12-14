@@ -51,6 +51,10 @@
   ul { padding-left: 1.4em; margin: 6px 0; }
   .note { background: var(--warning-soft); border-left: 5px solid var(--warning-line); border-radius: 6px; padding: 12px 16px; margin: 12px 0; break-inside: avoid; }
   .note strong:first-child { color: var(--warning); }
+  .linemsg { background: #F3FBF4; border: 1px solid #BFE3C6; border-left: 5px solid #06C755; border-radius: 8px; padding: 10px 14px; margin: 6px 0 12px; white-space: pre-wrap; font-size: 14px; line-height: 1.7; }
+  .linemsg .cap { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; white-space: normal; }
+  .aimark { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 999px; background: var(--ai); color: #fff; font-size: 12px; font-weight: bold; line-height: 1.7; vertical-align: middle; letter-spacing: .05em; white-space: nowrap; }
+  .aimark.ref { background: var(--ai-soft); color: var(--ai); border: 1px solid var(--ai); }
   .ai { background: var(--ai-soft); border: 1px solid #D9CCF2; border-left: 5px solid var(--ai); border-radius: 8px; padding: 14px 18px; margin: 12px 0; break-inside: avoid; }
   .ai .ttl { color: var(--ai); font-weight: bold; display: block; margin-bottom: 4px; }
   .ai dt { font-weight: bold; color: var(--ai); margin-top: 6px; }
@@ -139,6 +143,7 @@
 <!-- ================= 目次 ================= -->
 <nav class="toc" aria-label="目次">
   <h2>目次</h2>
+  <p class="muted"><span class="aimark" title="この画面ではAIが働きます">AI</span> の付いた画面では、AIが働きます（内容の読み取り・見分け・文の案づくりなど）。<span class="aimark ref" title="ここに登録した内容をAIが使います">AIの材料</span> の付いた画面に登録した内容は、AIが文の案を作るときに使います。AIの結果は、必ず人が確かめてから使います。</p>
   <ol>
     <li><a href="#intro">はじめに</a>
       <ol>
@@ -160,22 +165,22 @@
     </li>
     <li><a href="#g-b">B 受注・在庫</a>
       <ol>
-        <li><a href="#s-orders">受注</a>／<a href="#s-exceptions">例外注文</a>／<a href="#s-shipping">出荷指示</a>／<a href="#s-inventory">在庫</a>／<a href="#s-movements">在庫の増減</a>／<a href="#s-stocktake">循環棚卸</a></li>
+        <li><a href="#s-orders">受注</a>／<a href="#s-exceptions">例外注文<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-shipping">出荷指示</a>／<a href="#s-inventory">在庫</a>／<a href="#s-movements">在庫の増減</a>／<a href="#s-stocktake">循環棚卸</a></li>
       </ol>
     </li>
     <li><a href="#g-c">C 仕入・検収</a>
       <ol>
-        <li><a href="#s-slips">納品書</a>／<a href="#s-itemcodes">品番の対応表</a>／<a href="#s-receiving">検収</a></li>
+        <li><a href="#s-slips">納品書<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-itemcodes">品番の対応表</a>／<a href="#s-receiving">検収</a></li>
       </ol>
     </li>
     <li><a href="#g-d">D 問い合わせ</a>
       <ol>
-        <li><a href="#s-inquiries">問い合わせ</a>／<a href="#s-templates">返信のひな形</a>／<a href="#s-faq">よくある質問</a>／<a href="#s-custom">特注</a>／<a href="#s-price">単価表</a>／<a href="#s-leads">見込み顧客</a>／<a href="#s-returns">返品</a></li>
+        <li><a href="#s-inquiries">問い合わせ<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-templates">返信のひな形<span class="aimark ref" title="ここに登録した内容をAIが使います">AIの材料</span></a>／<a href="#s-faq">よくある質問<span class="aimark ref" title="ここに登録した内容をAIが使います">AIの材料</span></a>／<a href="#s-custom">特注<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-price">単価表</a>／<a href="#s-leads">見込み顧客</a>／<a href="#s-returns">返品</a></li>
       </ol>
     </li>
     <li><a href="#g-e1">E 請求・支払</a>
       <ol>
-        <li><a href="#s-payables">受け取った請求書</a>／<a href="#s-schedule">支払予定</a>／<a href="#s-invoices">請求書の発行</a>／<a href="#s-deposits">入金消込</a></li>
+        <li><a href="#s-payables">受け取った請求書<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#s-schedule">支払予定</a>／<a href="#s-invoices">請求書の発行</a>／<a href="#s-deposits">入金消込</a></li>
       </ol>
     </li>
     <li><a href="#g-e2">E 勤怠・給与</a>
@@ -191,7 +196,7 @@
     </li>
     <li><a href="#sp">スマホでの使い方</a>
       <ol>
-        <li><a href="#sp-home">ホーム</a>／<a href="#sp-timecard">打刻</a>／<a href="#sp-tasks">タスク</a>／<a href="#sp-expenses">経費の登録</a>／<a href="#sp-slips">納品書を撮る</a>／<a href="#sp-stocktake">棚卸</a>／<a href="#sp-movements">在庫の増減</a>／<a href="#sp-production">製造指示</a>／<a href="#sp-line">LINE通知の設定</a></li>
+        <li><a href="#sp-home">ホーム</a>／<a href="#sp-timecard">打刻</a>／<a href="#sp-tasks">タスク</a>／<a href="#sp-expenses">経費の登録<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#sp-slips">納品書を撮る<span class="aimark" title="この画面ではAIが働きます">AI</span></a>／<a href="#sp-stocktake">棚卸</a>／<a href="#sp-movements">在庫の増減</a>／<a href="#sp-production">製造指示</a>／<a href="#sp-line">LINE通知の設定</a></li>
       </ol>
     </li>
     <li><a href="#faq">困ったとき</a></li>
@@ -349,18 +354,61 @@
   <strong>タスクとLINEのお知らせ</strong>
   確かめる必要があることが出ると、担当の方に「タスク」が届きます。主なタスクは次のとおりです。LINEを結び付けている方には、毎朝のまとめでお知らせし、急ぎのタスクはすぐにお知らせします。
   <div class="table-wrap"><table>
-    <tr><th>タスク</th><th>出るとき</th><th>だれに</th><th>終わるとき</th></tr>
-    <tr><td>例外注文の確認</td><td>未対応の例外注文があるとき</td><td>受注を使える方</td><td>未対応が0件になると自動で完了</td></tr>
-    <tr><td>出荷指示の確認</td><td>出荷待ち・在庫不足の注文があるとき</td><td>受注を使える方</td><td>0件になると自動で完了</td></tr>
-    <tr><td>今週の棚卸</td><td>月曜日に対象を選んだとき</td><td>在庫の増減・棚卸を使える方</td><td>全部数えると自動で完了</td></tr>
-    <tr><td>発注の提案の確認／工場で作る候補の確認</td><td>予測で発注が要りそうな商品があるとき</td><td>社長</td><td>次の計算で0品になると自動で完了（手でも完了できます）</td></tr>
-    <tr><td>製造指示の下書きの確認</td><td>製造指示の下書きができたとき</td><td>社長</td><td>下書きが0件になると自動で完了</td></tr>
-    <tr><td>製造指示</td><td>工場へ指示を出したとき</td><td>工場の方</td><td>完成・取消で自動で完了</td></tr>
-    <tr><td>検収の確認</td><td>納品書と発注が合わず「要確認」になったとき</td><td>納品書・検収を使える方</td><td>検収すると自動で完了</td></tr>
-    <tr><td>受け取った請求書の確認</td><td>請求書を登録して確認待ちになったとき</td><td>受け取った請求書を使える方</td><td>支払予定にする・取り消すと自動で完了</td></tr>
-    <tr><td>勤怠の確認</td><td>毎朝のチェックで異常が見つかったとき</td><td>本人と、勤怠を管理する方（種類による）</td><td>直す・確認済みにすると自動で完了</td></tr>
-    <tr><td>見込み顧客のフォロー</td><td>次のフォロー日の朝</td><td>その見込み顧客の担当（いなければ問い合わせを使える方）</td><td>フォローの記録を足すと自動で完了</td></tr>
+    <tr><th>タスク</th><th>出るとき</th><th>だれに</th><th>終わるとき</th><th>LINEのまとめに出る件名（例）</th></tr>
+    <tr><td>例外注文の確認</td><td>未対応の例外注文があるとき</td><td>受注を使える方</td><td>未対応が0件になると自動で完了</td><td>【例外注文】未対応の例外注文が 3 件あります</td></tr>
+    <tr><td>出荷指示の確認</td><td>出荷待ち・在庫不足の注文があるとき</td><td>受注を使える方</td><td>0件になると自動で完了</td><td>【出荷】出荷待ち 5 件・在庫不足 1 件</td></tr>
+    <tr><td>今週の棚卸</td><td>月曜日に対象を選んだとき</td><td>在庫の増減・棚卸を使える方</td><td>全部数えると自動で完了</td><td>今週の棚卸 20品（12/14（月）の週）</td></tr>
+    <tr><td>発注の提案の確認／工場で作る候補の確認</td><td>予測で発注が要りそうな商品があるとき</td><td>社長</td><td>次の計算で0品になると自動で完了（手でも完了できます）</td><td>【発注の提案】発注が要りそうな商品が 12 品あります（2026-12-14 の予測）<br>【工場で作る候補】4 品あります（2026-12-14 の予測）</td></tr>
+    <tr><td>製造指示の下書きの確認</td><td>製造指示の下書きができたとき</td><td>社長</td><td>下書きが0件になると自動で完了</td><td>【製造指示】下書きが 2件あります</td></tr>
+    <tr><td>製造指示</td><td>工場へ指示を出したとき</td><td>工場の方</td><td>完成・取消で自動で完了</td><td>【製造指示】（指示番号） 法被 紺 Lサイズ 10個（納期 12/20（日））</td></tr>
+    <tr><td>検収の確認</td><td>納品書と発注が合わず「要確認」になったとき</td><td>納品書・検収を使える方</td><td>検収すると自動で完了</td><td>【検収の確認】〇〇織物 12/14（月） 伝票12345</td></tr>
+    <tr><td>受け取った請求書の確認</td><td>請求書を登録して確認待ちになったとき</td><td>受け取った請求書を使える方</td><td>支払予定にする・取り消すと自動で完了</td><td>請求書の確認: 〇〇織物 ¥55,000（支払予定 12/25（金））</td></tr>
+    <tr><td>勤怠の確認</td><td>毎朝のチェックで異常が見つかったとき</td><td>本人と、勤怠を管理する方（種類による）</td><td>直す・確認済みにすると自動で完了</td><td>本人あて：12/13（日）の退勤が打刻されていません。正しい時刻を管理者にお伝えください。<br>管理する方あて：勤怠の確認：山田 12/13（日） 退勤の打刻漏れ</td></tr>
+    <tr><td>見込み顧客のフォロー</td><td>次のフォロー日の朝</td><td>その見込み顧客の担当（いなければ問い合わせを使える方）</td><td>フォローの記録を足すと自動で完了</td><td>【見込み顧客】〇〇町祭典委員会へのフォロー（A）</td></tr>
   </table></div>
+</div>
+<div class="card" id="line-messages">
+  <strong>LINEで届くお知らせと、その内容</strong>
+  このシステムからLINEに届くのは、次の4つだけです。届くのは、スマホで <a href="#sp-line">LINE通知の設定</a> をした在籍中の方だけです。届かなかったときも、タスクはスマホのホームと <a href="#s-tasks">全員のタスク</a> で必ず見られます。
+  <div class="table-wrap"><table>
+    <tr><th>お知らせ</th><th>どんな操作・タイミングで届くか</th><th>だれに</th></tr>
+    <tr><td>1. 毎朝のタスクのまとめ</td><td>毎朝7時。自分あての未完了のタスクが1件以上あるときだけ届きます。<strong>休業日（定休日の水・木と、マスタ ＞ <a href="#s-holidays">祝日・休業日</a> で休業にした日）は届きません。</strong>祝日でも、休業にしていなければ届きます。</td><td>未完了のタスクがある方（区分あて・担当の機能あてのタスクは、その方全員に）</td></tr>
+    <tr><td>2. 急ぎのタスクのお知らせ</td><td>社長が <a href="#s-tasks">全員のタスク</a> で「急ぎ」にチェックを入れたまま<strong>担当を変えて</strong> <span class="btn">変更を保存する</span> を押したとき、すぐに届きます。<br>（各画面から自動で出るタスクは急ぎではないので、毎朝のまとめで届きます。）</td><td>新しい担当の方（区分・機能あてなら、その方全員）</td></tr>
+    <tr><td>3. LINE通知の設定の完了</td><td>スマホの <a href="#sp-line">LINE通知の設定</a> で <span class="btn">LINEと連携する</span> を済ませたとき</td><td>結び付けた本人</td></tr>
+    <tr><td>4. テストのお知らせ</td><td>スマホの <a href="#sp-line">LINE通知の設定</a>、または社長がマスタ ＞ <a href="#s-employees">従業員</a> で <span class="btn">テスト送信する</span> を押したとき</td><td>その方</td></tr>
+  </table></div>
+  <p><strong>送られる内容（例）</strong></p>
+  <div class="linemsg"><span class="cap">1. 毎朝のタスクのまとめ</span>【今日のタスク】山田さん 未完了 3件（期限切れ 1件）
+
+・今週の棚卸 20品（12/14（月）の週）（12/18（金）まで）
+・【例外注文】未対応の例外注文が 3 件あります
+・12/13（日）の退勤が打刻されていません。正しい時刻を管理者にお伝えください。（期限切れ）
+
+一覧はこちら
+https://（このシステムのアドレス）/tasks</div>
+  <ul>
+    <li>件名は、期限の近い順に上から10件まで出ます。11件目からは「…ほか 〇件」とまとめます。</li>
+    <li>件名のうしろに、期限があれば「（12/18（金）まで）」、期限を過ぎていれば「（期限切れ）」が付きます。</li>
+    <li>件名の文は、上の表の「LINEのまとめに出る件名（例）」のとおりです。</li>
+  </ul>
+  <div class="linemsg"><span class="cap">2. 急ぎのタスクのお知らせ</span>【急ぎのタスク】【検収の確認】〇〇織物 12/14（月） 伝票12345
+期限: 12/15（火）
+担当: 山田さん
+
+確認が必要な点:
+・単価が違う（法被 紺 L）
+
+確認・完了はこちら
+https://（このシステムのアドレス）/tasks/（タスクの番号）</div>
+  <ul>
+    <li>「期限」は、期限があるときだけ出ます。</li>
+    <li>「担当」は、人あてなら「山田さん」、区分あてなら「工場の皆さん」、機能あてなら「受注の担当の皆さん」のように出ます。</li>
+    <li>タスクの内容は、最初の100文字まで出ます。</li>
+  </ul>
+  <div class="linemsg"><span class="cap">3. LINE通知の設定の完了</span>祭すみたや 業務システムのLINE通知を設定しました。
+タスクのお知らせがこのアカウントに届きます。</div>
+  <div class="linemsg"><span class="cap">4. テストのお知らせ</span>テストのお知らせです（祭すみたや 業務システム）</div>
+  <p class="muted">・1日に送るお知らせの数には上限があります（全員の合計で30通。この数は変えられます）。上限を超えた分は送らず、記録に「送らなかった」と残ります。<br>・送れた・送れなかった・送らなかった理由は、<a href="#s-tasks">全員のタスク</a> のタスクの詳細で見られます。<br>・例の名前・数・日付は説明のためのものです。</p>
 </div>
 <div class="ai">
   <span class="ttl">AIについて</span>
@@ -498,7 +546,7 @@
     <li>LINEでお知らせした記録（送信済・失敗・送らなかった理由）を見られます。</li>
   </ul>
   <div>使える人：社長だけ</div>
-  <div>自動で行われること：種類によっては、元の画面で対応すると自動で完了になります。急ぎのタスクの担当を変えると、新しい担当にすぐお知らせします。</div>
+  <div>自動で行われること：種類によっては、元の画面で対応すると自動で完了になります。急ぎのタスクの担当を変えると、新しい担当にすぐLINEでお知らせします（届く内容は <a href="#line-messages">LINEで届くお知らせ</a>）。</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">全員のタスク（おおよその配置）</div><div class="body">
@@ -1092,7 +1140,7 @@
 
 <section class="sec" id="s-exceptions">
 <p class="crumb">B 受注・在庫 ＞ 例外注文</p>
-<h2>例外注文</h2>
+<h2>例外注文<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   そのままでは出荷できず、人の確認が必要な注文（例外注文）を並べる画面です。取り込んだ注文のうち、確かめることがあるものを見つけて対応するときに使います。
@@ -1371,7 +1419,7 @@
 
 <section class="sec" id="s-slips">
 <p class="crumb">C 仕入・検収 ＞ 納品書</p>
-<h2>納品書</h2>
+<h2>納品書<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   撮影した納品書をAIが読み取った結果を、画像と見比べて直し、確定する画面です。仕入れの品物が届いたときに使います。
@@ -1552,7 +1600,7 @@
 
 <section class="sec" id="s-inquiries">
 <p class="crumb">D 問い合わせ ＞ 問い合わせ</p>
-<h2>問い合わせ</h2>
+<h2>問い合わせ<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   お客様の問い合わせ（メール・楽天・Yahoo!・Amazon・自社ショップ）を一覧で見て、種類を確かめ、返信文を作って記録する画面です。返信はこのシステムからは送らず、楽楽自動応対やモールの画面から送ります。
@@ -1649,7 +1697,7 @@
 
 <section class="sec" id="s-templates">
 <p class="crumb">D 問い合わせ ＞ 返信のひな形</p>
-<h2>返信のひな形</h2>
+<h2>返信のひな形<span class="aimark ref" title="ここに登録した内容をAIが使います">AIの材料</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   返信文のもとになる「ひな形」を、種類と用途ごとに作る画面です。ひな形は、AIの案の見本にも、AIを使わない案（ひな形で案を作る）にも使われます。
@@ -1693,7 +1741,7 @@
 
 <section class="sec" id="s-faq">
 <p class="crumb">D 問い合わせ ＞ よくある質問</p>
-<h2>よくある質問</h2>
+<h2>よくある質問<span class="aimark ref" title="ここに登録した内容をAIが使います">AIの材料</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   よくある質問と回答を登録する画面です。<a href="#s-inquiries">問い合わせ</a> の返信文を作るときの根拠になります。
@@ -1742,7 +1790,7 @@
 
 <section class="sec" id="s-custom">
 <p class="crumb">D 問い合わせ ＞ 特注</p>
-<h2>特注</h2>
+<h2>特注<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   法被などの特注の相談を「案件」として管理し、足りない仕様の聞き返し、概算見積、工場への見積依頼、受注・失注の記録を行う画面です。
@@ -1968,7 +2016,7 @@
 
 <section class="sec" id="s-payables">
 <p class="crumb">E 請求・支払 ＞ 受け取った請求書</p>
-<h2>受け取った請求書</h2>
+<h2>受け取った請求書<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   仕入先などから届いた請求書をAIで読み取り、検収の記録と照らし合わせて確かめ、支払予定にします。請求書が届いたときに使います。
@@ -2488,7 +2536,7 @@
     <li>登録した内容は、開いて直し <span class="btn">保存する</span> を押します。</li>
     <li><span class="btn">初期パスワードを発行</span> で初期パスワードを作ります。メールアドレスがあればメールで送り、無ければ画面に表示します。</li>
     <li>パスワードを忘れた方には <span class="btn">再設定リンクを送る</span> でメールを送ります（リンクは2時間有効）。</li>
-    <li>LINE通知の状態を確かめ、<span class="btn">テスト送信する</span> や <span class="btn">連携を解除する</span> ができます。</li>
+    <li>LINE通知の状態を確かめ、<span class="btn">テスト送信する</span> や <span class="btn">連携を解除する</span> ができます。テスト送信では「テストのお知らせです（祭すみたや 業務システム）」と届きます。</li>
     <li><span class="btn">退職を登録する</span> でログインできなくします。間違えたときは <span class="btn">在籍に戻す</span> で戻せます。在籍中の社長が1人もいなくなる退職は登録できません。</li>
   </ul>
   <div>使える人：社長だけ</div>
@@ -2833,7 +2881,7 @@
 
 <section class="sec" id="sp-expenses">
 <p class="crumb">スマホ ＞ 経費</p>
-<h2>経費の登録</h2>
+<h2>経費の登録<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   立て替えた経費を、スマホで領収書を撮って登録する画面です。経費を使ったら、なるべく早く登録します。
@@ -2892,7 +2940,7 @@
 
 <section class="sec" id="sp-slips">
 <p class="crumb">スマホ ＞ 納品書を撮る</p>
-<h2>納品書を撮る</h2>
+<h2>納品書を撮る<span class="aimark" title="この画面ではAIが働きます">AI</span></h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
   届いた納品書をスマホで撮って上げる画面です。商品が届いたときに使い、読み取った内容は管理画面の <a href="#s-slips">納品書</a> で確かめます。
@@ -3054,7 +3102,7 @@
     <li>LINEでこのシステムにログインすることはできません（ログインはIDとパスワードです）。</li>
   </ul>
   <div>使える人：ログインできる全員</div>
-  <div>自動で行われること：結び付けるとテストのメッセージが届きます。その後は、自分あてのタスクが毎朝のまとめ（急ぎはすぐ）でLINEに届きます。</div>
+  <div>自動で行われること：結び付けるとテストのメッセージが届きます。その後は、自分あてのタスクが毎朝のまとめ（急ぎはすぐ）でLINEに届きます。届く内容は <a href="#line-messages">LINEで届くお知らせ</a> をご覧ください。</div>
 </div>
 <h3>使い方</h3>
 <div class="card"><strong>LINEを結び付ける</strong>

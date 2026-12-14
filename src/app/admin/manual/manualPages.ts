@@ -11,7 +11,8 @@ export const MANUAL_BASE = "/admin/manual";
 type ManualPage = { slug: string; title: string; partTitle: string; html: string };
 type Manual = { head: string; cover: string; toc: string; footer: string; pages: ManualPage[]; idToSlug: Map<string, string> };
 
-const stripTags = (s: string) => s.replace(/<[^>]*>/g, "").trim();
+// AIのマーク（<span class="aimark">）は、ページの名前（タブ・前後のページ）には入れない
+const stripTags = (s: string) => s.replace(/<span class="aimark[^"]*"[^>]*>[^<]*<\/span>/g, "").replace(/<[^>]*>/g, "").trim();
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const between = (src: string, start: string, end: string, from = 0) => {
