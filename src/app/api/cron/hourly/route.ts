@@ -1,5 +1,5 @@
 // 1時間おきの取り込みの入口(00_共通設計 7.1.1)。
-// Supabase の定期実行(pg_cron・pg_net)が、日本時間 8:00〜20:00 の毎時0分(UTC "0 0-11,23 * * *")に GET で呼ぶ。
+// Vercel の定期実行(vercel.json の crons)が、日本時間 8:00〜20:00 の毎時0分(UTC "0 23,0-11 * * *")に GET で呼ぶ。
 // 認証は毎朝の入口(/api/cron/daily)と同じ(CMN-03 CH-14)。
 import { NextResponse, type NextRequest } from "next/server";
 import { runHourlyJobs } from "@/utils/cronHourly";

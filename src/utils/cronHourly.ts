@@ -1,5 +1,5 @@
 // 1時間おきの取り込み(00_共通設計 7.1.1。2026-12-11 角田さん決定)。
-// 入口は /api/cron/hourly。Supabase の定期実行(pg_cron・pg_net)が、日本時間 8:00〜20:00 の毎時0分に GET で呼ぶ。
+// 入口は /api/cron/hourly。Vercel の定期実行(vercel.json の crons)が、日本時間 8:00〜20:00 の毎時0分に GET で呼ぶ。
 // 毎朝の入口(cron.ts)の runJob をそのまま使い、処理名に時(hHH)を入れて、二重実行を cron_runs の「処理名＋日付」で防ぐ。
 import { CROSSMALL_API_SYNC_JOB, isCrossmallApiConfigured, runCrossmallApiSyncJob } from "@/utils/crossmallApiSync";
 import { runJob, type DailyJob, type JobResult } from "@/utils/cron";
