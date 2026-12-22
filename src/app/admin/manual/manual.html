@@ -960,8 +960,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   浜松まつりなどの祭りの日程と、売れ始める時期・増え方（倍率）を登録する画面です。売れ行きの予測に使われます。
   <ul>
-    <li>年を切り替えて、その年の祭りの一覧（日程・売れ始め・対象の分類・倍率・開催）を見られます。</li>
-    <li><span class="btn">追加</span> で、つなぐ名前・名前・初日・最終日・地域・売れ始め・最終日の何日後まで・補正の倍率・対象の分類・メモを登録できます。</li>
+    <li>年を切り替えて、その年の祭りを<strong>年の帯</strong>（いつ売れ始めて、いつ祭りか）と一覧（日程・売れ始め・対象の分類・倍率・開催）で見られます。</li>
+    <li>上のタイルで、その年の件数・次に売れ始める祭り・来年の登録の件数が分かります。来年がまだ0件なら黄色で知らせます。</li>
+    <li><span class="btn">祭礼を追加</span> で、つなぐ名前・名前・初日・最終日・地域・売れ始め・最終日の何日後まで・補正の倍率・対象の分類・メモを登録できます。</li>
     <li>中止の年は「開催する（中止なら外す）」のチェックを外して登録できます。</li>
     <li><span class="btn">編集</span> で直し、<span class="btn">削除</span> で消せます。</li>
     <li>同じつなぐ名前の祭りが同じ年にもう1件あるときは、注意が出ます。</li>
@@ -971,18 +972,24 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">祭礼カレンダー（おおよその配置）</div><div class="body">
   <span class="title">祭礼カレンダー</span>
-  <div class="box"><span class="mark">1</span>年の切り替え　<span class="btn">追加</span></div>
-  <div class="box"><span class="mark">2</span>一覧（祭り（つなぐ名前）・名前・日程・売れ始め・対象の分類・倍率・開催）<span class="btn">編集</span> <span class="btn">削除</span></div>
+  <div class="box"><span class="mark">1</span><span class="btn">祭礼を追加</span>　<span class="btn">予測と発注の提案へ</span></div>
+  <div class="box"><span class="mark">2</span>タイル（その年の祭礼・次に売れ始める祭り・来年の登録）</div>
+  <div class="box"><span class="mark">3</span>年の切り替え（‹ 前の年｜この年｜次の年 ›）</div>
+  <div class="box"><span class="mark">4</span>年の帯（1月〜12月。祭りの日程・売れ始めの期間・今日）</div>
+  <div class="box"><span class="mark">5</span>一覧（名前・地域・日程・売れ始め・対象の分類・倍率・開催）<span class="btn">編集</span> <span class="btn">削除</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>表示する年を選び、祭りを足します。</td></tr>
-  <tr><td class="n">2</td><td>その年の祭りの一覧です。中止の年は「中止」と出ます。</td></tr>
+  <tr><td class="n">1</td><td>祭りを足します。予測と発注の提案の画面へも移れます。</td></tr>
+  <tr><td class="n">2</td><td>その年の件数（中止の件数）、今日のあとで最初の祭りと売れ始めの日、来年の登録の件数です。来年が0件なら黄色になります。</td></tr>
+  <tr><td class="n">3</td><td>表示する年を切り替えます。</td></tr>
+  <tr><td class="n">4</td><td>濃い藍が祭りの日程、淡い藍が売れ始め〜最終日のあと（予測で祭りの影響を見る期間）、灰色が中止、赤の点線が今日です。名前を押すと編集できます。</td></tr>
+  <tr><td class="n">5</td><td>その年の祭りの一覧です。売れ始めは日付と「何日前」で出ます。中止の年は「中止」と出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>祭りを登録する</strong>
   <ol class="steps">
-    <li>年を選び、<span class="btn">追加</span> を押します。</li>
+    <li>年を選び、<span class="btn">祭礼を追加</span> を押します。</li>
     <li>「つなぐ名前」（年をまたいで同じ名前。例: 浜松まつり）、名前（例: 浜松まつり 2027）、初日・最終日、地域、売れ始め（初日の何日前から）、最終日の何日後まで、補正の倍率、対象の分類を入れます。</li>
     <li><span class="btn">保存</span> を押します。中止の年は「開催する（中止なら外す）」のチェックを外します。</li>
   </ol>
