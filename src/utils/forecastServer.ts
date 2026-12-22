@@ -412,8 +412,14 @@ export type SuggestionRow = {
 
 export type SuggestionTab = "purchase" | "production" | "no_supplier" | "all";
 
-// EV-01 手順4・5 その回の提案(タブごと)。「すべての商品」以外は提案数1以上か、在庫が発注点以下のもの
-export const listSuggestions = async (runId: string, tab: SuggestionTab, today: string): Promise<SuggestionRow[]> => {
+// EV-01 手順4・5・7 その回の提案(タブごと)。最初は提案数1以上だけ。
+// includeZero のときは「すべての商品」以外で在庫が発注点以下の提案0も、「すべての商品」では全部を出す
+export const listSuggestions = async (
+  runId: string,
+  tab: SuggestionTab,
+  today: string,
+  includeZero = false
+): Promise<SuggestionRow[]> => {
   const rows = await query(
     (sql) => sql<
       {
@@ -452,7 +458,14 @@ export const listSuggestions = async (runId: string, tab: SuggestionTab, today: 
       left join purchase_order_lines l on l.id = rs.purchase_order_line_id
       left join purchase_orders po on po.id = l.purchase_order_id
       where rs.run_id = ${runId}
-        ${tab === "all" ? sql`` : sql`and rs.destination = ${tab} and (rs.suggested_qty > 0 or rs.on_hand_qty + rs.on_order_qty <= rs.reorder_point)`}
+        ${tab === "all" ? sql`` : sql`and rs.destination = ${tab}`}
+        ${
+          !includeZero
+            ? sql`and rs.suggested_qty > 0`
+            : tab === "all"
+              ? sql``
+              : sql`and (rs.suggested_qty > 0 or rs.on_hand_qty + rs.on_order_qty <= rs.reorder_point)`
+        }
       order by s.name_kana nulls last, s.name nulls last, rs.suggested_qty desc, p.product_code
       limit 2000`,
     { timeoutMs: 30_000 }
