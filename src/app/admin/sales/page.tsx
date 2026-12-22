@@ -17,7 +17,7 @@ import { relinkSales } from "./actions";
 import { ProductBarsChart, type ProductBar } from "./ProductBarsChart";
 import { SalesConditions } from "./SalesConditions";
 import { Legend, SalesTrendChart, type TrendPoint } from "./SalesTrendChart";
-import { tileYen } from "./salesChart";
+import { CHANNEL_COLORS, tileYen } from "./salesChart";
 
 // 表示のしかた(04 CH-13。2026-12-22): タブ(期間別・商品別)と、商品別のグラフの並べ方(売上・数量)
 type SalesView = "period" | "products";
@@ -51,7 +51,8 @@ const salesHref = (f: SalesFilter, view: SalesView, metric: SalesMetric) => {
 
 // 表: 10行分の高さで中をスクロール(見出しの行は残す)・1行おきに薄い灰色(02 G01 の見直し)
 const SCROLL_BOX = "max-h-[408px] overflow-auto rounded-lg border border-line bg-surface";
-const HEAD_CELL = "sticky top-0 z-[1] bg-[#ECEAE5] px-3 py-2";
+// 表の見出しの行は淡い藍(00_画面共通ルール 5.4 の 9。2026-12-22)
+const HEAD_CELL = "sticky top-0 z-[1] border-b border-[#C9D5E8] bg-primary-soft px-3 py-2 text-primary";
 const BODY_ROW = "border-b border-line last:border-b-0 even:bg-[#F4F4F3]";
 
 // G01 売上の一覧(A-01 EV-08)
@@ -236,7 +237,10 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
                           <th className={HEAD_CELL}>{unitLabel(filter.unit)}</th>
                           {overview.channels.map((c) => (
                             <th key={c} className={`${HEAD_CELL} text-right`}>
-                              {SALES_CHANNELS[c]}
+                              <span className="inline-flex items-center gap-1.5">
+                                <span className="inline-block size-2.5 rounded-sm" style={{ background: CHANNEL_COLORS[c] }} aria-hidden="true" />
+                                {SALES_CHANNELS[c]}
+                              </span>
                             </th>
                           ))}
                           <th className={`${HEAD_CELL} text-right`}>合計</th>
