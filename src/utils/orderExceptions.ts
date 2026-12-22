@@ -265,20 +265,59 @@ const toView = (r: ExceptionRow): OrderExceptionView => ({
   createdAt: r.created_at,
 });
 
-const exceptionCond = (sql: SqlLike, status: ExceptionStatusFilter, rule: OrderExceptionRule | "") => sql`
+// excludeRule: その理由を除く(G01 の「確かめが要る」のタブはスクロール360を除く。2026-12-22 G01 の見直し)
+const exceptionCond = (sql: SqlLike, status: ExceptionStatusFilter, rule: OrderExceptionRule | "", excludeRule?: OrderExceptionRule) => sql`
   ${status === "all" ? sql`true` : sql`e.status = ${status}`}
-  ${rule ? sql`and e.rule_code = ${rule}` : sql``}`;
+  ${rule ? sql`and e.rule_code = ${rule}` : sql``}
+  ${excludeRule ? sql`and e.rule_code <> ${excludeRule}` : sql``}`;
+
+// G01 のタイル・タブ・理由ごとの件数(2026-12-22 G01 の見直し)。数は注文の件数(1つの注文に理由が複数あっても1件)
+export type ExceptionOverview = {
+  check: number; // 未対応で、スクロール360以外の理由がある注文
+  checkByRule: Partial<Record<OrderExceptionRule, number>>;
+  scroll360: number; // 未対応のスクロール360の注文
+  resolved: number; // 対応済みの理由がある注文
+  resolvedThisMonth: number; // 今月 対応済みにした注文
+  resolvedThisMonthScroll360: number;
+};
+export const getExceptionOverview = async (today: string): Promise<ExceptionOverview> => {
+  const month = `${today.slice(0, 7)}-01`;
+  const [r] = await query(
+    (sql) => sql<{ check: number; scroll360: number; resolved: number; m: number; m360: number }[]>`
+      select count(distinct order_id) filter (where status = 'open' and rule_code <> 'scroll360_only')::int as check,
+             count(distinct order_id) filter (where status = 'open' and rule_code = 'scroll360_only')::int as scroll360,
+             count(distinct order_id) filter (where status = 'resolved')::int as resolved,
+             count(distinct order_id) filter (where status = 'resolved' and resolved_at >= (${month}::date)::timestamp at time zone 'Asia/Tokyo')::int as m,
+             count(distinct order_id) filter (where status = 'resolved' and rule_code = 'scroll360_only'
+               and resolved_at >= (${month}::date)::timestamp at time zone 'Asia/Tokyo')::int as m360
+      from order_exceptions`
+  );
+  const byRule = await query(
+    (sql) => sql<{ rule_code: OrderExceptionRule; n: number }[]>`
+      select rule_code, count(distinct order_id)::int as n from order_exceptions
+      where status = 'open' and rule_code <> 'scroll360_only' group by rule_code`
+  );
+  return {
+    check: r?.check ?? 0,
+    checkByRule: Object.fromEntries(byRule.map((b) => [b.rule_code, b.n])),
+    scroll360: r?.scroll360 ?? 0,
+    resolved: r?.resolved ?? 0,
+    resolvedThisMonth: r?.m ?? 0,
+    resolvedThisMonthScroll360: r?.m360 ?? 0,
+  };
+};
 
 // 条件(状態・理由)に合う理由を持つ注文を、お届け希望日の近い順 → 注文日時の古い順に読む
 export const listExceptionOrders = async (
   status: ExceptionStatusFilter,
   rule: OrderExceptionRule | "",
-  page: number
+  page: number,
+  excludeRule?: OrderExceptionRule
 ): Promise<{ total: number; items: ExceptionOrderSummary[] }> => {
   const [count] = await query(
     (sql) => sql<{ n: number }[]>`
       select count(*)::int as n from orders o
-      where exists (select 1 from order_exceptions e where e.order_id = o.id and ${exceptionCond(sql, status, rule)})`
+      where exists (select 1 from order_exceptions e where e.order_id = o.id and ${exceptionCond(sql, status, rule, excludeRule)})`
   );
   const orders = await query(
     (sql) => sql<
@@ -295,7 +334,7 @@ export const listExceptionOrders = async (
       select o.id, o.shop, o.crossmall_order_no, o.shop_order_no, o.ordered_at, o.customer_name,
              to_char(o.requested_delivery_date, 'YYYY-MM-DD') as requested_delivery_date
       from orders o
-      where exists (select 1 from order_exceptions e where e.order_id = o.id and ${exceptionCond(sql, status, rule)})
+      where exists (select 1 from order_exceptions e where e.order_id = o.id and ${exceptionCond(sql, status, rule, excludeRule)})
       order by o.requested_delivery_date asc nulls last, o.ordered_at asc, o.crossmall_order_no
       limit ${EXCEPTION_PAGE_SIZE} offset ${(page - 1) * EXCEPTION_PAGE_SIZE}`
   );
