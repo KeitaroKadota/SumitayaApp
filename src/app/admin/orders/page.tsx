@@ -23,9 +23,10 @@ import { LinkButton } from "@/components/LinkButton";
 import { Pagination } from "@/components/Pagination";
 import { Select } from "@/components/Select";
 import { TextInput } from "@/components/TextInput";
-import { TABLE_BODY_ROW, TABLE_HEAD_CELL } from "@/components/tableStyle";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { CHANNEL_COLORS } from "@/app/admin/sales/salesChart";
 import { CrossmallApiButton, CrossmallApiResult } from "./CrossmallApiPanel";
+import { ExceptionTag, ShopLabel, StatusPill } from "./OrderBadges";
 
 // 「今すぐ取り込む」(CROSS MALL の API。B-01 EV-10)の Server Action の時間の上限(注文・在庫それぞれ35秒まで API を呼び、登録する)
 export const maxDuration = 120;
@@ -221,7 +222,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
             />
           ) : (
             <>
-              <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+              {/* 10行分の高さで中をスクロール。見出しの行は上に固定(2026-12-22 角田さん) */}
+              <div className={TABLE_SCROLL_BOX}>
                 <table className="w-full text-sm">
                   <thead className="text-left">
                     <tr>
@@ -239,10 +241,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                       <tr key={o.id} className={TABLE_BODY_ROW}>
                         <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatDateShort(o.orderedAt)}</td>
                         <td className="px-3 py-2 whitespace-nowrap">
-                          <span className="inline-flex items-center gap-1.5">
-                            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: CHANNEL_COLORS[o.shop] }} aria-hidden="true" />
-                            {SHOP_LABELS[o.shop]}
-                          </span>
+                          <ShopLabel shop={o.shop} />
                         </td>
                         <td className="px-3 py-2 tabular-nums">
                           <Link href={`/admin/orders/${o.id}`} className="font-bold text-primary hover:underline">
@@ -256,7 +255,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/admin/ord
                         </td>
                         <td className="px-3 py-2">
                           {o.exceptionStatus === "open" ? (
-                            <span className="inline-flex rounded border border-accent px-2 py-px text-[11px] font-bold whitespace-nowrap text-[#A8361F]">例外</span>
+                            <ExceptionTag />
                           ) : o.exceptionStatus === "resolved" ? (
                             <span className="text-success" aria-label="対応済み">
                               ✓
@@ -290,15 +289,3 @@ function Stat({ label, value, sub, warn = false }: { label: string; value: strin
   );
 }
 
-// CROSS MALL の状態の札。完了 緑・キャンセル 灰・入金待ち 黄・それ以外(発送待ち・出荷準備中など) 藍
-function StatusPill({ status, cancelled }: { status: string | null; cancelled: boolean }) {
-  const text = status ?? "−";
-  const cls = cancelled || text.includes("キャンセル")
-    ? "bg-[#F1F0EC] text-ink-muted"
-    : text === "完了"
-      ? "bg-success-soft text-success"
-      : text.includes("入金待ち")
-        ? "bg-warning-soft text-warning"
-        : "bg-primary-soft text-primary";
-  return <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}>{text}</span>;
-}

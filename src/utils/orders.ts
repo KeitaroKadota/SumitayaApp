@@ -510,6 +510,28 @@ export type LatestImport = {
 };
 
 // 最後の取り込み(import_batches の種類の最新1件。登録済みか、将来の API の失敗)
+// 取り込みの画面の「最近の取り込み」(2026-12-22 G03・G04・G06 の見直し)。登録・失敗だけ、新しい順
+export type RecentImport = { at: Date; source: "csv" | "api"; status: "applied" | "failed"; fileName: string | null; byName: string | null; addCount: number; changeCount: number; deleteCount: number };
+export const listRecentImports = async (kind: "crossmall_orders" | "crossmall_stock" | "store_stock", limit = 5): Promise<RecentImport[]> => {
+  const rows = await query(
+    (sql) => sql<{ at: Date; source: "csv" | "api"; status: "applied" | "failed"; file_name: string | null; last_name: string | null; first_name: string | null; add_count: number; change_count: number; delete_count: number }[]>`
+      select coalesce(b.applied_at, b.updated_at) as at, b.source, b.status, b.file_name, e.last_name, e.first_name, b.add_count, b.change_count, b.delete_count
+      from import_batches b left join employees e on e.id = b.applied_by
+      where b.kind = ${kind} and b.status in ('applied', 'failed')
+      order by coalesce(b.applied_at, b.updated_at) desc limit ${limit}`
+  );
+  return rows.map((r) => ({
+    at: r.at,
+    source: r.source,
+    status: r.status,
+    fileName: r.file_name,
+    byName: r.last_name ? `${r.last_name}${r.first_name ? ` ${r.first_name}` : ""}` : null,
+    addCount: r.add_count,
+    changeCount: r.change_count,
+    deleteCount: r.delete_count,
+  }));
+};
+
 export const getLatestImport = async (kind: "crossmall_orders" | "crossmall_stock"): Promise<LatestImport | null> => {
   const rows = await query(
     (sql) => sql<
