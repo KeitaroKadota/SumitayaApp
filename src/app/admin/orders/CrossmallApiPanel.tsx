@@ -1,6 +1,8 @@
-// G01 の「CROSS MALL の API」の枠(B-01 02 G01、03 EV-10)。
-// 未接続なら案内だけ。接続済みなら、注文・在庫それぞれの最後に取り込んだ日時・エラーと「今すぐ取り込む」を出す。
+// G01 の「CROSS MALL の API」(B-01 02 G01、03 EV-10)。
+// 2026-12-22 G01 の見直し: 枠をやめ、ボタンの段の右の端のボタンにした(在庫の指標の「数字の注意」と同じ形)。
+// 止まっている(最後がエラー)ときは赤、動いているときは灰。カーソルを合わせる・押すと、注文・在庫それぞれの状態と「今すぐ取り込む」を出す。
 import { Alert } from "@/components/Alert";
+import { PopoverButton } from "@/components/PopoverButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { getCrossmallApiStatus, type CrossmallApiKindStatus } from "@/utils/crossmallApiSync";
 import { formatDateTime, formatQuantity } from "@/utils/format";
@@ -34,9 +36,12 @@ const resultMessage = (param: string): { tone: "success" | "warning" | "error"; 
   return { tone, text: `${tone === "success" ? "CROSS MALL から取り込みました。" : "CROSS MALL の取り込みの結果: "}${texts.join("／")}` };
 };
 
+const failedLastOf = (s: CrossmallApiKindStatus | null | undefined): boolean =>
+  !!s && !!s.lastFailedAt && (!s.lastSucceededAt || s.lastFailedAt > s.lastSucceededAt);
+
 const KindLine = ({ kind, s }: { kind: keyof typeof LABELS; s: CrossmallApiKindStatus | null }) => {
   if (!s) return <li>{LABELS[kind]}: 状態が分かりません</li>;
-  const failedLast = s.lastFailedAt && (!s.lastSucceededAt || s.lastFailedAt > s.lastSucceededAt);
+  const failedLast = failedLastOf(s);
   return (
     <li>
       {LABELS[kind]}: 最後に取り込んだ日時 {s.lastSucceededAt ? formatDateTime(s.lastSucceededAt) : "まだありません"}
@@ -51,37 +56,60 @@ const KindLine = ({ kind, s }: { kind: keyof typeof LABELS; s: CrossmallApiKindS
   );
 };
 
-export async function CrossmallApiPanel({ apiSync }: { apiSync: string }) {
-  const status = await getCrossmallApiStatus();
+// 「今すぐ取り込む」の結果の知らせ(ボタンとは別に、知らせの場所に出す)
+export function CrossmallApiResult({ apiSync }: { apiSync: string }) {
   const result = resultMessage(apiSync);
+  return result ? <Alert tone={result.tone}>{result.text}</Alert> : null;
+}
 
+export async function CrossmallApiButton() {
+  const status = await getCrossmallApiStatus();
+  if (!status.configured)
+    return (
+      <PopoverButton tone="neutral" panelLabel="CROSS MALL の API" label="CROSS MALL: 未接続">
+        <span>CROSS MALL の API にはまだつないでいません。受注・在庫はCSVで取り込んでください。</span>
+      </PopoverButton>
+    );
+  if (status.tableMissing)
+    return (
+      <PopoverButton tone="warning" panelLabel="CROSS MALL の API" label={<><span aria-hidden="true">⚠</span>CROSS MALL: 状態を読めません</>}>
+        <span>CROSS MALL の API の状態を読めません。SQL 0054 を実行したか確かめてください。</span>
+      </PopoverButton>
+    );
+  const stopped = failedLastOf(status.orders) || failedLastOf(status.stock);
+  const lastOk = [status.orders?.lastSucceededAt, status.stock?.lastSucceededAt]
+    .filter((d): d is Date => !!d)
+    .sort((x, y) => x.getTime() - y.getTime())[0];
   return (
-    <div className="flex flex-col gap-2">
-      {result && <Alert tone={result.tone}>{result.text}</Alert>}
-      {!status.configured ? (
-        <p className="text-sm text-ink-muted">CROSS MALL の API: 未接続（受注・在庫はCSVで取り込んでください）</p>
-      ) : status.tableMissing ? (
-        <Alert tone="warning">CROSS MALL の API の状態を読めません。SQL 0054 を実行したか確かめてください。</Alert>
-      ) : (
-        <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line bg-surface p-3 text-sm">
-          <div>
-            <p className="font-bold">CROSS MALL の API（毎朝7時と、8〜20時の毎時に自動で取り込みます）</p>
-            <ul className="mt-1 flex flex-col gap-1">
-              <KindLine kind="orders" s={status.orders} />
-              <KindLine kind="stock" s={status.stock} />
-            </ul>
-          </div>
-          <form action={syncCrossmallNow}>
-            <SubmitButton
-              variant="secondary"
-              pendingText="取り込んでいます…"
-              disabled={Boolean(status.orders?.running || status.stock?.running)}
-            >
-              今すぐ取り込む
-            </SubmitButton>
-          </form>
-        </div>
-      )}
-    </div>
+    <PopoverButton
+      tone={stopped ? "danger" : "neutral"}
+      panelLabel="CROSS MALL との自動の取り込み"
+      label={
+        stopped ? (
+          <>
+            <span aria-hidden="true">⚠</span>CROSS MALL: 止まっています
+          </>
+        ) : (
+          <>
+            <span aria-hidden="true" className="text-success">
+              ✓
+            </span>
+            CROSS MALL: {lastOk ? `${formatDateTime(lastOk)} に取り込み` : "取り込み待ち"}
+          </>
+        )
+      }
+    >
+      <strong className={stopped ? "text-danger" : ""}>CROSS MALL との自動の取り込み{stopped ? "が止まっています" : ""}</strong>
+      <span className="text-xs text-ink-muted">毎朝7時と、8〜20時の毎時に自動で取り込みます。</span>
+      <ul className="flex flex-col gap-1">
+        <KindLine kind="orders" s={status.orders} />
+        <KindLine kind="stock" s={status.stock} />
+      </ul>
+      <form action={syncCrossmallNow} className="pt-1">
+        <SubmitButton variant="secondary" pendingText="取り込んでいます…" disabled={Boolean(status.orders?.running || status.stock?.running)}>
+          今すぐ取り込む
+        </SubmitButton>
+      </form>
+    </PopoverButton>
   );
 }

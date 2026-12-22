@@ -432,8 +432,9 @@ export type OrderListFilter = {
 export const listOrders = async (
   filter: OrderListFilter,
   page: number
-): Promise<{ total: number; items: OrderSummary[] }> => {
-  const where = (sql: Sql) => {
+): Promise<{ total: number; items: OrderSummary[]; byShop: Partial<Record<Shop, number>> }> => {
+  // withShop=false は販路のタブの件数用(販路の条件だけを外す。2026-12-22 G01 の見直し)
+  const where = (sql: Sql, withShop = true) => {
     const q = filter.q;
     const digits = q ? phoneDigits(q) : null;
     const email = q.includes("@") ? normalizeEmail(q) : null;
@@ -447,7 +448,7 @@ export const listOrders = async (
     return sql`
       where true
         ${filter.includeCancelled ? sql`` : sql`and not o.is_cancelled`}
-        ${filter.shop ? sql`and o.shop = ${filter.shop}` : sql``}
+        ${withShop && filter.shop ? sql`and o.shop = ${filter.shop}` : sql``}
         ${filter.status ? sql`and o.crossmall_status = ${filter.status}` : sql``}
         ${filter.exceptionOnly ? sql`and o.exception_status = 'open'` : sql``}
         ${periodMatch(sql, filter.from, filter.to)}
@@ -460,7 +461,26 @@ export const listOrders = async (
       order by o.ordered_at desc, o.crossmall_order_no desc
       limit ${ORDER_PAGE_SIZE} offset ${(page - 1) * ORDER_PAGE_SIZE}`
   );
-  return { total: countRows[0]?.n ?? 0, items: rows.map(toSummary) };
+  const shopRows = await query(
+    (sql) => sql<{ shop: Shop; n: number }[]>`select o.shop, count(*)::int as n from orders o ${where(sql, false)} group by o.shop`
+  );
+  return { total: countRows[0]?.n ?? 0, items: rows.map(toSummary), byShop: Object.fromEntries(shopRows.map((r) => [r.shop, r.n])) };
+};
+
+// G01 のタイル(2026-12-22 G01 の見直し): 直近30日の注文(キャンセルを除く)と、まだ出荷していない注文(状態ごとの上位)
+export const getOrderOverview = async (today: string): Promise<{ last30: number; unshipped: number; unshippedTop: { status: string; n: number }[] }> => {
+  const [r] = await query(
+    (sql) => sql<{ last30: number; unshipped: number }[]>`
+      select count(*) filter (where ordered_at >= (${today}::date - 29)::timestamp at time zone 'Asia/Tokyo')::int as last30,
+             count(*) filter (where shipped_on is null)::int as unshipped
+      from orders where not is_cancelled`
+  );
+  const top = await query(
+    (sql) => sql<{ status: string; n: number }[]>`
+      select coalesce(crossmall_status, '不明') as status, count(*)::int as n from orders
+      where not is_cancelled and shipped_on is null group by 1 order by 2 desc limit 2`
+  );
+  return { last30: r?.last30 ?? 0, unshipped: r?.unshipped ?? 0, unshippedTop: top };
 };
 
 // 状態の絞り込みの選択肢(crossmall_status の値の一覧。02 G01)

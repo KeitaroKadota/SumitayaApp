@@ -1135,7 +1135,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
     <li>注文番号を押すと「受注の詳細」が開き、商品・数量・単価・届け先・希望日・支払い・備考を確かめられます。</li>
     <li>受注の詳細では、その注文の例外の理由を確かめ、対応のメモを書いて <span class="btn">対応済みにする</span> を押せます。</li>
     <li>商品マスタに無い商品には「⚠未登録」と出ます。<span class="btn">この商品を登録</span> から商品の登録の画面を開けます（商品マスタを使える方だけ）。</li>
-    <li><span class="btn">今すぐ取り込む</span> で、最新の注文と在庫をすぐに取り込めます。最後に取り込んだ日時とエラーも確かめられます。</li>
+    <li>右上の <span class="btn">CROSS MALL</span> のボタンにカーソルを合わせる（または押す）と、注文・在庫を最後に取り込んだ日時とエラーが出て、<span class="btn">今すぐ取り込む</span> を押せます。自動の取り込みが止まっているときは、ボタンが赤く「止まっています」と出ます。</li>
     <li><span class="btn">受注CSVを取り込む</span> で、CROSS MALL からダウンロードしたCSVを、確認してから登録できます。</li>
     <li>未対応の例外注文があるときは件数が出て、<a href="#s-exceptions">例外注文</a> の一覧へ進めます。</li>
   </ul>
@@ -1148,24 +1148,25 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <div class="body with-side">
     <div class="side">ホーム<br>…<br><b>B 受注・在庫</b><br><div class="on">受注</div>例外注文<br>出荷指示<br>在庫</div>
     <div class="main">
-      <span class="title">受注</span>　<span class="btn">受注CSVを取り込む</span>
-      <div class="box"><span class="mark">1</span>CROSS MALL の取り込みの結果　最後に取り込んだ日時　<span class="btn">今すぐ取り込む</span></div>
-      <div class="box"><span class="mark">2</span>検索・販路・期間・状態・例外のある注文だけ・キャンセルを含める　<span class="btn">検索</span></div>
-      <div class="box"><span class="mark">3</span>注文の一覧（注文日・販路・注文番号・注文者・金額・状態・例外）</div>
+      <span class="title">受注</span><br><span class="btn">受注CSVを取り込む</span> <span class="btn">例外注文の一覧へ</span>　…　<span class="mark">1</span><span class="btn">CROSS MALL</span>
+      <div class="box"><span class="mark">2</span>直近30日の注文／まだ出荷していない／例外注文（未対応）</div>
+      <div class="box"><span class="mark">3</span>販路のタブ（件数付き）・検索・期間・状態・例外のある注文だけ・キャンセルを含める　<span class="btn">検索</span></div>
+      <div class="box"><span class="mark">4</span>注文の一覧（注文日・販路・注文番号・注文者・金額・状態・例外）</div>
     </div>
   </div>
 </div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>CROSS MALL から最後に取り込んだ日時と結果です。すぐに最新の注文を見たいときは <span class="btn">今すぐ取り込む</span> を押します。</td></tr>
-  <tr><td class="n">2</td><td>注文を絞り込む条件です。注文番号・お名前・電話番号・メールアドレスで探せます。</td></tr>
-  <tr><td class="n">3</td><td>注文の一覧です。注文番号を押すと、注文の中身（商品・届け先・支払い）が開きます。例外の列に「未対応の例外あり」と出る注文は、例外注文の画面で確かめます。</td></tr>
+  <tr><td class="n">1</td><td>CROSS MALL との自動の取り込みの状態です。ふだんは灰色で最後に取り込んだ日時が出ます。止まっているときは赤く「止まっています」と出ます。カーソルを合わせる（または押す）と、注文・在庫ごとの日時とエラー、<span class="btn">今すぐ取り込む</span> が出ます。</td></tr>
+  <tr><td class="n">2</td><td>直近30日の注文の件数、まだ出荷していない注文の件数、未対応の例外注文の件数です。例外注文があるときは黄色になり、押すと例外注文の一覧が開きます。</td></tr>
+  <tr><td class="n">3</td><td>販路のタブ（件数付き）と、注文を絞り込む条件です。注文番号・お名前・電話番号・メールアドレスで探せます。</td></tr>
+  <tr><td class="n">4</td><td>注文の一覧です。状態は色の札（完了は緑、入金待ちは黄、キャンセルは灰）で出ます。注文番号を押すと、注文の中身（商品・届け先・支払い）が開きます。例外の列に「例外」と出る注文は、例外注文の画面で確かめます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>最新の注文を取り込む</strong>
   <ol class="steps">
     <li>左のメニューから <span class="path">受注・在庫 ＞ 受注</span> を開きます。</li>
-    <li><span class="btn">今すぐ取り込む</span> を押します。終わるまで、そのままお待ちください。</li>
+    <li>右上の <span class="btn">CROSS MALL</span> のボタンにカーソルを合わせ（または押し）、出てきた <span class="btn">今すぐ取り込む</span> を押します。終わるまで、そのままお待ちください。</li>
     <li>「CROSS MALL から取り込みました。」と出れば完了です。「（続きは次の取り込みで取ります）」「（続きが残っています）」と出たときは、もう一度 <span class="btn">今すぐ取り込む</span> を押してください。</li>
   </ol>
 </div>
