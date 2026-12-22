@@ -2,11 +2,14 @@
 // みるきーの InvoiceSheetStyle.tsx を流用した(園児名の欄を外し、登録番号・税率ごとの合計の欄を足した)。
 // 「下書き」「取消」の透かしは、みるきーの PrintSheetStyle.tsx の .ps-draft の作りを使う(紙ごとに出すため position: absolute)。
 // 画面では紙(A4縦の幅)の見た目で並べ、印刷では余白12mmの紙に出す。2件目からは改ページ(break-before: page)。
+// 2026-12-22: 用紙の余白(@page の margin)を0にして、ブラウザが余白に入れる日時・題名・URL(ヘッダーとフッター)を出さない。
+// 余白は紙(.iv-paper)の内側の余白で取り、次のページにも同じ余白が付くようにする(box-decoration-break: clone)。
+// 上の「戻る」「印刷の案内」の帯(.iv-toolbar)は、印刷では必ず隠す(この CSS が Tailwind の print:hidden より強いため)。
 // 明細が多い請求書は次のページへ続き、各ページに表の見出し(thead)を繰り返す。行の途中では切らない。
 const INVOICE_SHEET_CSS = `
 @page {
   size: A4 portrait;
-  margin: 12mm 14mm;
+  margin: 0;
 }
 .iv-root { padding: 16px; background: #f4f4f5; min-height: 100vh; }
 .iv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; max-width: 210mm; margin: 0 auto 12px; }
@@ -57,7 +60,11 @@ table.iv-table .nw { white-space: nowrap; }
 @media print {
   html, body { background: #fff !important; }
   .iv-root { padding: 0; background: #fff; min-height: 0; }
-  .iv-paper { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  .iv-toolbar { display: none !important; }
+  .iv-paper {
+    width: auto; min-height: 0; margin: 0; padding: 12mm 14mm; box-shadow: none;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
   .iv-paper + .iv-paper { break-before: page; page-break-before: always; }
 }
 `;
