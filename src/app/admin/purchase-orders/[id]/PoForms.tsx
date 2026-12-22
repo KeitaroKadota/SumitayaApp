@@ -1,6 +1,6 @@
 "use client";
 
-// G06 発注の詳細のフォーム(A-03 EV-09 下書きの保存・EV-13 発注したことを記録)
+// G06 発注の詳細のフォーム(A-03 EV-09 下書きの保存・EV-13 発注したことを記録)。2026-12-22 02 の「G06 の見直し」の形にした
 import { useActionState } from "react";
 import { Alert } from "@/components/Alert";
 import { Checkbox } from "@/components/Checkbox";
@@ -8,6 +8,7 @@ import { Field, fieldDescribedBy } from "@/components/Field";
 import { RadioGroup } from "@/components/RadioGroup";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextInput } from "@/components/TextInput";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { formatQuantity } from "@/utils/format";
 import { SEND_METHODS } from "@/utils/purchaseOrderRules";
 import type { PoFormState } from "../actions";
@@ -53,26 +54,25 @@ export function PoDraftForm({ action, lines, initial }: { action: Action; lines:
         </Alert>
       ))}
 
-      <p className="text-xs text-ink-muted">単価・金額は円・税抜</p>
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className={TABLE_SCROLL_BOX}>
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-canvas text-left">
+          <thead className="text-left">
             <tr>
-              <th className={td}>行</th>
-              <th className={td}>コード</th>
-              <th className={td}>仕入先の品番</th>
-              <th className={td}>商品名</th>
-              <th className={`${td} text-right`}>提案</th>
-              <th className={td}>発注数</th>
-              <th className={td}>単価</th>
-              <th className={`${td} text-right`}>税率</th>
-              <th className={td}>消す</th>
+              <th className={`${TABLE_HEAD_CELL} text-right`}>行</th>
+              <th className={TABLE_HEAD_CELL}>コード</th>
+              <th className={TABLE_HEAD_CELL}>仕入先の品番</th>
+              <th className={TABLE_HEAD_CELL}>商品名</th>
+              <th className={`${TABLE_HEAD_CELL} text-right`}>提案</th>
+              <th className={TABLE_HEAD_CELL}>発注数</th>
+              <th className={TABLE_HEAD_CELL}>単価</th>
+              <th className={`${TABLE_HEAD_CELL} text-right`}>税率</th>
+              <th className={TABLE_HEAD_CELL}>消す</th>
             </tr>
           </thead>
           <tbody>
             {lines.map((l) => (
-              <tr key={l.id} className="border-b border-line last:border-b-0">
-                <td className={`${td} tabular-nums`}>
+              <tr key={l.id} className={`${TABLE_BODY_ROW} align-top`}>
+                <td className={`${td} text-right tabular-nums`}>
                   {l.lineNo}
                   <input type="hidden" name="line_id" value={l.id} />
                 </td>
@@ -96,10 +96,10 @@ export function PoDraftForm({ action, lines, initial }: { action: Action; lines:
                     inputMode="numeric"
                     aria-label={`${l.lineNo}行目の単価`}
                     defaultValue={v[`price_${l.id}`] ?? String(l.unitPrice)}
-                    invalid={!!e[`price_${l.id}`]}
+                    invalid={!!e[`price_${l.id}`] || l.unitPrice === 0}
                     className="w-28 text-right"
                   />
-                  {l.unitPrice === 0 && <p className="text-xs text-warning">⚠ 単価が0です</p>}
+                  {l.unitPrice === 0 && <p className="mt-1 text-xs font-bold text-danger">単価を入れてください</p>}
                 </td>
                 <td className={`${td} text-right tabular-nums`}>{l.taxRate}％</td>
                 <td className={td}>
@@ -136,7 +136,7 @@ export function PoDraftForm({ action, lines, initial }: { action: Action; lines:
       <Field id="internal_note" label="社内のメモ" error={e.internal_note}>
         <TextInput id="internal_note" name="internal_note" maxLength={500} defaultValue={v.internal_note ?? ""} invalid={!!e.internal_note} />
       </Field>
-      <div>
+      <div className="flex justify-end">
         <SubmitButton pendingText="保存中…">保存</SubmitButton>
       </div>
     </form>
@@ -144,13 +144,14 @@ export function PoDraftForm({ action, lines, initial }: { action: Action; lines:
 }
 
 // EV-13 「発注したことを記録」(発注日・方法・入荷予定日)
-export function PoOrderForm({ action, initial }: { action: Action; initial: Record<string, string> }) {
+// 右の「次にすること」の中に置く(02 G06 の見直し)。単価0の行があるときは押せない(CH-08 は記録のときにも確かめる)
+export function PoOrderForm({ action, initial, disabled = false }: { action: Action; initial: Record<string, string>; disabled?: boolean }) {
   const [state, formAction] = useActionState(action, { errors: {}, formError: null, values: initial, warnings: [], saved: false });
   const v = state.values;
   const e = state.errors;
   return (
-    <form action={formAction} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
-      <h2 className="font-bold">発注したことを記録</h2>
+    <form action={formAction} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-3">
+      <h3 className="text-sm font-bold">発注したことを記録（送ったあとで）</h3>
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
       <div className="flex flex-wrap items-end gap-3">
         <Field id="order_date" label="発注日" required error={e.order_date}>
@@ -169,7 +170,9 @@ export function PoOrderForm({ action, initial }: { action: Action; initial: Reco
         error={e.send_method}
       />
       <div>
-        <SubmitButton pendingText="記録中…">記録する</SubmitButton>
+        <SubmitButton pendingText="記録中…" disabled={disabled} className="bg-success! hover:bg-[#186440]!">
+          発注したことを記録
+        </SubmitButton>
       </div>
     </form>
   );

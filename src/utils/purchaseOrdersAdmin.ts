@@ -101,6 +101,37 @@ export const listPurchaseOrders = async (f: PoListFilter): Promise<{ total: numb
   };
 };
 
+// G05 の見直し(2026-12-22)のタイルとタブの件数。状態ごとの件数・金額(税抜の小計)と、入荷予定が過ぎた発注
+export type PoListSummary = {
+  byStatus: Record<PoStatus, { count: number; amount: number }>;
+  // 発注済み・一部入荷で、入荷予定日が今日より前
+  overdue: { count: number; first: { orderNo: string; supplierName: string } | null };
+};
+
+export const getPoListSummary = async (today: string): Promise<PoListSummary> => {
+  const rows = await query(
+    (sql) => sql<{ status: PoStatus; n: number; amount: string }[]>`
+      select status, count(*)::int as n, coalesce(sum(subtotal), 0) as amount from purchase_orders group by status`
+  );
+  const late = await query(
+    (sql) => sql<{ order_no: string; supplier_name: string; n: number }[]>`
+      select o.order_no, s.name as supplier_name, count(*) over ()::int as n
+      from purchase_orders o join suppliers s on s.id = o.supplier_id
+      where o.status in ('ordered', 'partially_received') and o.expected_date < ${today}::date
+      order by o.expected_date limit 1`
+  );
+  const byStatus = Object.fromEntries(
+    (Object.keys(PO_STATUSES) as PoStatus[]).map((k) => {
+      const r = rows.find((x) => x.status === k);
+      return [k, { count: r?.n ?? 0, amount: Number(r?.amount ?? 0) }];
+    })
+  ) as PoListSummary["byStatus"];
+  return {
+    byStatus,
+    overdue: { count: late[0]?.n ?? 0, first: late[0] ? { orderNo: late[0].order_no, supplierName: late[0].supplier_name } : null },
+  };
+};
+
 // ---- EV-08 手で発注を作る ----
 
 export const createManualDraft = async (supplierId: string, by: string): Promise<string | null> => {

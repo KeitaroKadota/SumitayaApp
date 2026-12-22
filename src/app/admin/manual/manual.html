@@ -891,50 +891,63 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   仕入先への発注を作り、発注書を印刷し、発注したことを記録する画面です。
   <ul>
-    <li>状態（未完了／すべて）・仕入先・期間で発注を絞り込めます。</li>
+    <li>下書きの件数・届くのを待っている件数・入荷予定が過ぎた件数を、数字のタイルで見られます。</li>
+    <li>状態のタブ（まだ終わっていない・下書き・発注済み・一部入荷・入荷済み・打ち切り・取消・すべて）と、仕入先・期間で発注を絞り込めます。入荷予定が過ぎた発注は赤で出ます。</li>
     <li>提案から作った下書きを開くか、<span class="btn">手で発注を作る</span> で仕入先を選んで下書きを作れます。</li>
-    <li>下書きの発注数・単価を直したり、<span class="btn">行を足す</span> で商品を足したり、行を消したりして <span class="btn">保存</span> できます。単価が0の行には印が出ます。</li>
+    <li>発注の詳細では、上の手順の帯で、今どの段階か（下書きを直す → 発注書を印刷して送る → 発注したことを記録 → 入荷）が分かります。</li>
+    <li>下書きの発注数・単価を直したり、商品を足したり、行を消したりして <span class="btn">保存</span> できます。単価が0の行は赤い枠になります。</li>
     <li>仕入先への連絡（発注書に出ます）と、社内のメモを入れられます。</li>
-    <li><span class="btn">発注書を印刷</span> で、A4の発注書を印刷やPDFに保存できます。</li>
-    <li>発注日・入荷予定日・方法を入れて <span class="btn">記録する</span> で、発注したことを記録します。</li>
-    <li>もう届かない残りは <span class="btn">残りを打ち切る</span>、発注をやめるときは <span class="btn">取消</span> ができます。</li>
+    <li>右の「次にすること」から、<span class="btn">発注書を印刷</span>、発注日・入荷予定日・方法を入れて <span class="btn">発注したことを記録</span>、<span class="btn">この下書きを取消</span>・<span class="btn">残りを打ち切る</span> ができます。</li>
   </ul>
   <div>使える人：社長だけ</div>
   <div>自動で行われること：検収すると、届いた数が「入荷済」に入り、全部届くと完了になります。</div>
 </div>
-<h3>画面の見かた</h3>
+<h3>画面の見かた（発注の一覧）</h3>
 <div class="screen"><div class="bar">発注（おおよその配置）</div><div class="body">
-  <span class="title">発注</span>　<span class="btn">手で発注を作る</span>
-  <div class="box"><span class="mark">1</span>状態・仕入先・期間　<span class="btn">表示</span></div>
-  <div class="box"><span class="mark">2</span>一覧（発注番号・仕入先・状態・明細・金額・発注日・入荷予定・作成者）</div>
-  <div class="box"><span class="mark">3</span>発注の詳細：明細（発注数・単価・税率）<span class="btn">行を足す</span> <span class="btn">保存</span>　<span class="btn">発注書を印刷</span>　<span class="btn">記録する</span>　<span class="btn">残りを打ち切る</span>　<span class="btn">取消</span></div>
+  <span class="title">発注</span><br><span class="btn">手で発注を作る</span>　<span class="btn">予測と発注の提案へ</span>
+  <div class="box"><span class="mark">1</span>数字のタイル：下書き・届くのを待っている・入荷予定が過ぎた</div>
+  <div class="box"><span class="mark">2</span>「発注」のカード：状態のタブ、仕入先・期間　<span class="btn">表示</span></div>
+  <div class="box"><span class="mark">3</span>一覧（発注番号・仕入先・状態・明細・金額・発注日・入荷予定・作成者）</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>発注を絞り込む条件です。初めは未完了（下書き〜一部入荷）だけが出ます。</td></tr>
-  <tr><td class="n">2</td><td>発注の一覧です。番号を押すと詳細が開きます。</td></tr>
-  <tr><td class="n">3</td><td>発注の中身と操作です。単価・金額は円・税抜です。</td></tr>
+  <tr><td class="n">1</td><td>金額は税抜です。入荷予定が過ぎた発注があると、黄色になります。</td></tr>
+  <tr><td class="n">2</td><td>初めは「まだ終わっていない」（下書き〜一部入荷）が出ます。タブの（ ）は件数です。</td></tr>
+  <tr><td class="n">3</td><td>番号を押すと詳細が開きます。状態は色の札（下書き 灰・発注済み 藍・一部入荷 黄・入荷済み 緑）です。</td></tr>
+</table></div>
+<h3>画面の見かた（発注の詳細）</h3>
+<div class="screen"><div class="bar">発注 PO-000123（おおよその配置）</div><div class="body">
+  <span class="title">発注 PO-000123</span>　状態・仕入先・どこから作ったか
+  <div class="box"><span class="mark">1</span>手順の帯：① 下書きを直す → ② 発注書を印刷して送る → ③ 発注したことを記録 → ④ 入荷</div>
+  <div class="box"><span class="mark">2</span>（左）明細（発注数・単価・税率）・行を足す・入荷予定日・連絡・メモ　<span class="btn">保存</span></div>
+  <div class="box"><span class="mark">3</span>（右）金額・次にすること（<span class="btn">発注書を印刷</span>　<span class="btn">発注したことを記録</span>　<span class="btn">この下書きを取消</span>・<span class="btn">残りを打ち切る</span>）・仕入先・記録</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>今の段階が藍、済んだ段階が緑の ✓ になります。</td></tr>
+  <tr><td class="n">2</td><td>単価・金額は円・税抜です。単価が0の行は赤い枠になり、単価を入れて保存するまで記録できません。</td></tr>
+  <tr><td class="n">3</td><td>状態に合わせて、次に押すボタンだけが出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>発注を作って送る</strong>
   <ol class="steps">
     <li>提案から作った下書きを開くか、<span class="btn">手で発注を作る</span> で仕入先を選んで <span class="btn">下書きを作る</span> を押します。</li>
-    <li>発注数・単価を直し、必要なら <span class="btn">行を足す</span> で商品を足して <span class="btn">保存</span> を押します。</li>
-    <li><span class="btn">発注書を印刷</span> を押し、ブラウザの印刷で「A4・縦」を選んで印刷します（「PDFに保存」も選べます）。仕入先へ送ります。</li>
-    <li>発注日・入荷予定日・方法を入れて <span class="btn">記録する</span> を押します。</li>
+    <li>発注数・単価を直し、必要なら商品を足して <span class="btn">保存</span> を押します。</li>
+    <li>右の <span class="btn">発注書を印刷</span> を押し、ブラウザの印刷で「A4・縦」を選んで印刷します（「PDFに保存」も選べます）。仕入先へ送ります。</li>
+    <li>発注日・入荷予定日・方法を入れて <span class="btn">発注したことを記録</span> を押します。</li>
   </ol>
 </div>
 <div class="card"><strong>残りを打ち切る・取り消す</strong>
   <ol class="steps">
     <li>もう届かない残りがあるときは <span class="btn">残りを打ち切る</span> を押します。</li>
-    <li>発注そのものをやめるときは <span class="btn">取消</span> を押します。</li>
+    <li>送る前の下書きをやめるときは <span class="btn">この下書きを取消</span> を押します。</li>
   </ol>
 </div>
-<div class="note"><strong>注意</strong><br>単価が0の行は「⚠ 単価が0です」と出ます。確かめてから発注してください。発注書には、自社の情報（会社名など）が必要です。</div>
+<div class="note"><strong>注意</strong><br>単価が0の行があると記録できません。発注書には、自社の情報（会社名など）が必要です。</div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>
   <ul>
     <li>予測と発注の提案で下書きを作ると → この画面に出ます。</li>
-    <li>「記録する」を押すと → 検収で照らし合わせる発注になり、予測の「発注残」に入ります。</li>
+    <li>「発注したことを記録」を押すと → 検収で照らし合わせる発注になり、予測の「発注残」に入ります。</li>
     <li>検収すると → この発注の「入荷済」の数が増え、全部届くと完了になります。</li>
   </ul>
 </div>
