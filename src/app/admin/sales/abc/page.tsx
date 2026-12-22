@@ -8,7 +8,7 @@ import { getSalesDateRange } from "@/utils/salesData";
 import { lastTwelveMonths, yearMonthLabel } from "@/utils/salesPeriod";
 import { Alert } from "@/components/Alert";
 import { EmptyState } from "@/components/EmptyState";
-import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX_SHORT } from "@/components/tableStyle";
 import { runAbcAction } from "./actions";
 import { AbcCalcForm } from "./AbcCalcForm";
 import { RANK_STYLE, RankMark } from "./RankMark";
@@ -115,7 +115,7 @@ export default async function AbcPage() {
             {overview.runs.length === 0 ? (
               <EmptyState message="計算の記録はまだありません。" />
             ) : (
-              <div className={TABLE_SCROLL_BOX}>
+              <div className={TABLE_SCROLL_BOX_SHORT}>
                 <table className="w-full text-sm">
                   <thead className="text-left">
                     <tr>
