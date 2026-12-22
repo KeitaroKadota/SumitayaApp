@@ -10,6 +10,7 @@ import { Alert } from "@/components/Alert";
 import { EmptyState } from "@/components/EmptyState";
 import { Field } from "@/components/Field";
 import { LinkButton } from "@/components/LinkButton";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextInput } from "@/components/TextInput";
@@ -49,11 +50,10 @@ const salesHref = (f: SalesFilter, view: SalesView, metric: SalesMetric) => {
   return `/admin/sales?${p.toString()}`;
 };
 
-// 表: 10行分の高さで中をスクロール(見出しの行は残す)・1行おきに薄い灰色(02 G01 の見直し)
-const SCROLL_BOX = "max-h-[408px] overflow-auto rounded-lg border border-line bg-surface";
-// 表の見出しの行は淡い藍(00_画面共通ルール 5.4 の 9。2026-12-22)
-const HEAD_CELL = "sticky top-0 z-[1] border-b border-[#C9D5E8] bg-primary-soft px-3 py-2 text-primary";
-const BODY_ROW = "border-b border-line last:border-b-0 even:bg-[#F4F4F3]";
+// 表の見た目は共通(00_画面共通ルール 5.4 の 9)
+const SCROLL_BOX = TABLE_SCROLL_BOX;
+const HEAD_CELL = TABLE_HEAD_CELL;
+const BODY_ROW = TABLE_BODY_ROW;
 
 // G01 売上の一覧(A-01 EV-08)
 export default async function SalesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
