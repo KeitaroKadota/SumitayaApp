@@ -15,6 +15,7 @@ import { parseStockCsv, type ParsedStockCsv, type ParsedStockEntry } from "@/uti
 import type { NormalizedStock } from "@/utils/crossmall/types";
 import { getReservedQuantity } from "@/utils/shipments";
 import { SHIPPING_RULES } from "@/utils/shippingRules";
+import { INVENTORY_KPI_DEFAULTS } from "@/utils/inventoryKpi";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -231,10 +232,24 @@ export type InventoryListItem = {
   previousQuantity: number | null;
 };
 
-export type InventoryFilter = { q: string; category: string; zeroOnly: boolean };
+// 在庫の状態(2026-12-22 G05 の見直し。合計の数で分ける)。900以上は A-05 と同じ「仮の数の見込み」(A-05-仮-09)
+export const STOCK_STATES = ["negative", "zero", "normal", "placeholder"] as const;
+export type StockState = (typeof STOCK_STATES)[number];
+export const isStockState = (v: string): v is StockState => (STOCK_STATES as readonly string[]).includes(v);
+const PH = INVENTORY_KPI_DEFAULTS.placeholderMinQty;
+const stateCond = (sql: Sql, state: StockState | "") => {
+  const t = sql`(coalesce(m.quantity, 0) + coalesce(s.quantity, 0))`;
+  if (state === "negative") return sql`and ${t} < 0`;
+  if (state === "zero") return sql`and ${t} = 0`;
+  if (state === "normal") return sql`and ${t} between 1 and ${PH - 1}`;
+  if (state === "placeholder") return sql`and ${t} >= ${PH}`;
+  return sql``;
+};
+
+export type InventoryFilter = { q: string; category: string; state: StockState | "" };
 
 // EV-07 手順2: products に inventory_levels の main・store をそれぞれ結んで読む。商品コード順に100件。
-// 「在庫0のみ」は合計が0の商品
+// 状態(マイナス・0・1〜899・900以上)は合計の数で絞る(前の「在庫0のみ」は state=zero)
 export const listInventory = async (
   filter: InventoryFilter,
   page: number
@@ -246,7 +261,7 @@ export const listInventory = async (
     left join inventory_levels s on s.product_id = p.id and s.location_code = ${STORE_LOCATION_CODE}
     where (m.id is not null or s.id is not null)
       ${filter.category ? sql`and p.category_code = ${filter.category}` : sql``}
-      ${filter.zeroOnly ? sql`and coalesce(m.quantity, 0) + coalesce(s.quantity, 0) = 0` : sql``}
+      ${stateCond(sql, filter.state)}
       ${like ? sql`and (p.product_code ilike ${like} or p.name ilike ${like} or p.jan_code ilike ${like})` : sql``}`;
   const countRows = await query((sql) => sql<{ n: number }[]>`select count(*)::int as n ${from(sql)}`);
   const rows = await query(
@@ -281,6 +296,27 @@ export const listInventory = async (
       previousQuantity: r.previous_quantity,
     })),
   };
+};
+
+// G05 の状態ごとの品数(2026-12-22)。filter の状態は使わず、検索・分類だけで数える
+export const countInventoryStates = async (filter: { q: string; category: string }): Promise<Record<StockState, number>> => {
+  const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
+  const [r] = await query(
+    (sql) => sql<Record<StockState, number>[]>`
+      with t as (
+        select coalesce(m.quantity, 0) + coalesce(s.quantity, 0) as q
+        from products p
+        left join inventory_levels m on m.product_id = p.id and m.location_code = ${DEFAULT_LOCATION_CODE}
+        left join inventory_levels s on s.product_id = p.id and s.location_code = ${STORE_LOCATION_CODE}
+        where (m.id is not null or s.id is not null)
+          ${filter.category ? sql`and p.category_code = ${filter.category}` : sql``}
+          ${like ? sql`and (p.product_code ilike ${like} or p.name ilike ${like} or p.jan_code ilike ${like})` : sql``}
+      )
+      select count(*) filter (where q < 0)::int as negative, count(*) filter (where q = 0)::int as zero,
+             count(*) filter (where q between 1 and ${PH - 1})::int as normal, count(*) filter (where q >= ${PH})::int as placeholder
+      from t`
+  );
+  return r ?? { negative: 0, zero: 0, normal: 0, placeholder: 0 };
 };
 
 // EV-07 手順3: 在庫の時点(その置き場所の synced_at の最も新しい時刻)。まだ取り込んでいなければ null。
