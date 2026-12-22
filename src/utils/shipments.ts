@@ -219,7 +219,15 @@ const TASK_TYPE = "shipment_check";
 const TASK_SOURCE_FEATURE = "B-02";
 const TASK_SOURCE_ID = "shipping";
 
-export type ShipmentCounts = { allocated: number; short: number; shippedToday: number; exportedWaiting: number };
+// shortNoMaster・shipped7days は G03 のタイル用(2026-12-22 G03 の見直し)
+export type ShipmentCounts = {
+  allocated: number;
+  short: number;
+  shippedToday: number;
+  exportedWaiting: number;
+  shortNoMaster: number;
+  shipped7days: number;
+};
 
 export const countShipments = async (): Promise<ShipmentCounts> => {
   const [r] = await query(
@@ -228,10 +236,12 @@ export const countShipments = async (): Promise<ShipmentCounts> => {
              count(*) filter (where status = 'short')::int as short,
              count(*) filter (where status = 'shipped'
                               and (shipped_at at time zone 'Asia/Tokyo')::date = ${todayJST()}::date)::int as "shippedToday",
-             count(*) filter (where status = 'allocated' and csv_exported_at is not null)::int as "exportedWaiting"
+             count(*) filter (where status = 'allocated' and csv_exported_at is not null)::int as "exportedWaiting",
+             count(*) filter (where status = 'short' and short_reason like '商品マスタに無い商品%')::int as "shortNoMaster",
+             count(*) filter (where status = 'shipped' and shipped_at >= now() - interval '7 days')::int as "shipped7days"
       from shipments`
   );
-  return r ?? { allocated: 0, short: 0, shippedToday: 0, exportedWaiting: 0 };
+  return r ?? { allocated: 0, short: 0, shippedToday: 0, exportedWaiting: 0, shortNoMaster: 0, shipped7days: 0 };
 };
 
 // 出荷待ち・在庫不足の数で、タスクを出し直す(1件だけ)。どちらも0件なら完了にする。失敗してもエラーにしない

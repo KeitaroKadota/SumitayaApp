@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireAccess } from "@/utils/auth";
-import { SHOP_LABELS } from "@/utils/crossmall/types";
 import { formatDateShort, formatDateTime, formatQuantity } from "@/utils/format";
 import { toDateJST } from "@/utils/jst";
 import { orderUrl } from "@/utils/orderExceptions";
@@ -9,9 +8,11 @@ import { PICKING_URL, SHIPPING_URL, countShipments, listShipments, type Shipment
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { buttonClassName } from "@/components/Button";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
+import { ShopLabel } from "../OrderBadges";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { EmptyState } from "@/components/EmptyState";
-import { BackLink, LinkButton } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { reallocateShipments } from "./actions";
 
@@ -47,7 +48,7 @@ function Items({ s, showStock }: { s: ShipmentView; showStock: boolean }) {
 function OrderCell({ s }: { s: ShipmentView }) {
   return (
     <>
-      {SHOP_LABELS[s.shop]}{" "}
+      <ShopLabel shop={s.shop} />{" "}
       <Link href={orderUrl(s.orderId)} className="font-bold text-primary hover:underline">
         {s.shopOrderNo ?? s.crossmallOrderNo}
       </Link>
@@ -57,6 +58,7 @@ function OrderCell({ s }: { s: ShipmentView }) {
 }
 
 // G03 出荷指示(B-02 03 EV-12)。状態は URL の ?status= で持つ(既定は出荷待ち)。
+// 2026-12-22 G03 の見直し(案2): タイル3つ、作業の順の帯(1 印刷 → 2 送り状 → 3 出荷済み)、藍の帯のカードに下線のタブと共通の表、選んだ注文の操作の帯
 // 引当は「このシステムの中で確保した数」を持つだけで、CROSS MALL の在庫・注文は変えない(B-02 01 10章)
 export default async function ShippingPage({
   searchParams,
@@ -85,27 +87,27 @@ export default async function ShippingPage({
     cancelled: "直近7日",
   };
 
+  const tabHref = (t: ShipmentStatus) => (t === "allocated" ? SHIPPING_URL : `${SHIPPING_URL}?status=${t}`);
+
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/orders" label="受注の一覧へ" />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">出荷指示</h1>
-        <div className="flex flex-wrap gap-2">
-          <LinkButton href={PICKING_URL}>ピッキングリストを印刷</LinkButton>
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold">出荷指示</h1>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <form action={reallocateShipments}>
             <SubmitButton variant="secondary" pendingText="引き当てています…">
               引き当て直す
             </SubmitButton>
           </form>
+          <LinkButton href="/admin/orders/exceptions">例外注文へ</LinkButton>
+          <span className="text-xs text-ink-muted">
+            受注・在庫を取り込んだときと毎朝、自動で引き当てます（例外の無い注文を、お届け希望日の近い順に。スクロール360の注文は除く）。確保はこのシステムの中の印で、CROSS MALL の在庫は変えません
+          </span>
         </div>
       </div>
-      <p className="text-sm text-ink-muted">
-        例外の無い注文（例外を対応済みにした注文を含む。スクロール360から出す注文は除く）の在庫を、お届け希望日の近い順に確保し、出荷指示を作ります。
-        受注・在庫のCSVを取り込んだときと毎朝、自動で行います。確保は「このシステムの中の印」で、CROSS MALL の在庫は変えません。
-        出荷済みにした分は、次に在庫のCSVを取り込むまで「確保済み」に数えます。
-      </p>
 
       {allocated && allocated !== "failed" && Number.isFinite(nAlloc) && (
         <Alert tone="success">
@@ -123,19 +125,61 @@ export default async function ShippingPage({
       )}
       {error === "bad_request" && <Alert tone="error">もう一度操作してください。</Alert>}
 
-      <nav className="flex flex-wrap gap-2" aria-label="状態">
-        {TABS.map((t) => (
-          <Link
-            key={t}
-            href={t === "allocated" ? SHIPPING_URL : `${SHIPPING_URL}?status=${t}`}
-            aria-current={t === status ? "page" : undefined}
-            className={buttonClassName(t === status ? "primary" : "secondary")}
-          >
-            {SHIPMENT_STATUSES[t]}（{countOf[t]}）
-          </Link>
-        ))}
-      </nav>
+      {/* タイル(押すとそのタブへ) */}
+      <div className="flex flex-wrap gap-3">
+        <Stat href={tabHref("allocated")} label="出荷待ち" value={`${formatQuantity(counts.allocated)}件`} sub={`うち送り状のCSVを出力済み ${formatQuantity(counts.exportedWaiting)}`} />
+        <Stat
+          href={tabHref("short")}
+          label="在庫が足りない"
+          value={`${formatQuantity(counts.short)}件`}
+          sub={counts.short > 0 ? `うち商品マスタに無い商品 ${formatQuantity(counts.shortNoMaster)}` : "ありません"}
+          danger={counts.short > 0}
+        />
+        <Stat href={tabHref("shipped")} label="今日 出荷済みにした" value={`${formatQuantity(counts.shippedToday)}件`} sub={`直近7日 ${formatQuantity(counts.shipped7days)}件`} />
+      </div>
 
+      {/* 作業の順 */}
+      <ol className="flex flex-wrap overflow-hidden rounded-lg border border-line bg-surface">
+        {[
+          { n: 1, t: "ピッキングリストを印刷", d: "出荷待ちの商品を棚から集める", action: <LinkButton href={PICKING_URL}>印刷する</LinkButton> },
+          { n: 2, t: "送り状のCSVを出力", d: "下の表で選んで出力し、ロジデンEX に取り込む", action: null },
+          { n: 3, t: "出荷済みにする", d: "下の表で選んで押す。CROSS MALL の出荷の処理は、いままでどおり CROSS MALL で", action: null },
+        ].map((st, i) => (
+          <li key={st.n} className={`flex min-w-[240px] flex-1 items-start gap-3 px-4 py-3.5 ${i ? "border-l border-line" : ""}`}>
+            <span className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-primary font-bold text-white">{st.n}</span>
+            <span className="flex flex-col gap-1">
+              <b>{st.t}</b>
+              <span className="text-xs text-ink-muted">{st.d}</span>
+              {st.action && <span className="mt-1">{st.action}</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <section className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 font-bold text-white">
+          <span>出荷指示</span>
+          <span className="text-xs font-normal opacity-90">{status === "allocated" || status === "short" ? "お届け希望日の近い順" : "新しい順（直近7日）"}</span>
+        </h2>
+        <nav className="flex flex-wrap gap-1 border-b border-line px-3" aria-label="状態">
+          {TABS.map((t) => {
+            const current = t === status;
+            return (
+              <Link
+                key={t}
+                href={tabHref(t)}
+                aria-current={current ? "page" : undefined}
+                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-[3px] px-3.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  current ? "border-primary text-primary" : t === "short" && counts.short > 0 ? "border-transparent text-danger" : "border-transparent text-ink-muted hover:text-ink"
+                }`}
+              >
+                {SHIPMENT_STATUSES[t]}
+                <span className="text-xs font-normal">{countOf[t]}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex flex-col gap-3 p-5">
       {items.length === 0 ? (
         <EmptyState
           message={
@@ -148,23 +192,23 @@ export default async function ShippingPage({
         />
       ) : status === "allocated" ? (
         <form method="post" action={SUBMIT_URL} className="flex flex-col gap-3">
-          <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+          <div className={TABLE_SCROLL_BOX}>
             <table className="w-full text-sm">
-              <thead className="border-b border-line bg-canvas text-left">
+              <thead className="text-left">
                 <tr>
-                  <th className="px-3 py-2">選ぶ</th>
-                  <th className="px-3 py-2">希望日</th>
-                  <th className="px-3 py-2">販路・番号</th>
-                  <th className="px-3 py-2">届け先</th>
-                  <th className="px-3 py-2">商品</th>
-                  <th className="px-3 py-2">送り状</th>
+                  <th className={TABLE_HEAD_CELL}>選ぶ</th>
+                  <th className={TABLE_HEAD_CELL}>希望日</th>
+                  <th className={TABLE_HEAD_CELL}>販路・番号</th>
+                  <th className={TABLE_HEAD_CELL}>届け先</th>
+                  <th className={TABLE_HEAD_CELL}>商品</th>
+                  <th className={TABLE_HEAD_CELL}>送り状</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((s) => {
                   const noAddress = !s.shipName.trim() || !s.shipPostalCode || !s.shipAddress1 || !s.shipPhone;
                   return (
-                    <tr key={s.id} className="border-b border-line align-top last:border-b-0 hover:bg-canvas">
+                    <tr key={s.id} className={`${TABLE_BODY_ROW} align-top`}>
                       <td className="px-3 py-2">
                         <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
                           <input
@@ -209,7 +253,8 @@ export default async function ShippingPage({
               </tbody>
             </table>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-primary-soft px-4 py-3">
+            <b className="text-primary">選んだ注文を</b>
             <button type="submit" name="intent" value="csv" className={buttonClassName("primary")}>
               送り状のCSVを出力する
             </button>
@@ -226,23 +271,24 @@ export default async function ShippingPage({
           <p className="text-xs text-ink-muted">
             送り状のCSVはロジデンEX に取り込む形（Shift_JIS）で出力します。出力した後、この画面を読み込み直すと「CSV出力済み」が付きます。
             列の並びは仮の形です（ロジデンEX の取り込みの見本で直します）。
+            出荷済みにした分は、次に在庫のCSVを取り込むまで「確保済み」に数えます。
           </p>
         </form>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+        <div className={TABLE_SCROLL_BOX}>
           <table className="w-full text-sm">
-            <thead className="border-b border-line bg-canvas text-left">
+            <thead className="text-left">
               <tr>
-                <th className="px-3 py-2">{status === "short" ? "希望日" : "日時"}</th>
-                <th className="px-3 py-2">販路・番号</th>
-                <th className="px-3 py-2">注文者</th>
-                <th className="px-3 py-2">商品</th>
-                <th className="px-3 py-2">{status === "short" ? "理由" : status === "shipped" ? "出荷した人" : "理由"}</th>
+                <th className={TABLE_HEAD_CELL}>{status === "short" ? "希望日" : "日時"}</th>
+                <th className={TABLE_HEAD_CELL}>販路・番号</th>
+                <th className={TABLE_HEAD_CELL}>注文者</th>
+                <th className={TABLE_HEAD_CELL}>商品</th>
+                <th className={TABLE_HEAD_CELL}>{status === "short" ? "理由" : status === "shipped" ? "出荷した人" : "理由"}</th>
               </tr>
             </thead>
             <tbody>
               {items.map((s) => (
-                <tr key={s.id} className="border-b border-line align-top last:border-b-0 hover:bg-canvas">
+                <tr key={s.id} className={`${TABLE_BODY_ROW} align-top`}>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">
                     {status === "short"
                       ? s.requestedDeliveryDate
@@ -275,6 +321,24 @@ export default async function ShippingPage({
       {items.length >= SHIPPING_RULES.listLimit && (
         <p className="text-sm text-ink-muted">先頭の{formatQuantity(SHIPPING_RULES.listLimit)}件だけを表示しています。</p>
       )}
+        </div>
+      </section>
     </div>
+  );
+}
+
+// 数字のタイル(danger のときは赤。押すとそのタブへ)
+function Stat({ label, value, sub, danger = false, href }: { label: string; value: string; sub: string; danger?: boolean; href: string }) {
+  return (
+    <Link
+      href={href}
+      className={`flex min-w-[200px] flex-1 flex-col gap-0.5 rounded-lg border px-4 py-3 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+        danger ? "border-danger bg-[#FCEDEA]" : "border-line bg-surface"
+      }`}
+    >
+      <span className={`text-xs ${danger ? "font-bold text-danger" : "text-ink-muted"}`}>{label}</span>
+      <span className={`text-[22px] font-bold tabular-nums ${danger ? "text-danger" : ""}`}>{value}</span>
+      <span className="text-xs text-ink-muted">{sub}</span>
+    </Link>
   );
 }

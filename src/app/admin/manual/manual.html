@@ -1287,21 +1287,23 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">出荷指示（おおよその配置）</div><div class="body">
-  <span class="title">出荷指示</span>　<span class="btn">ピッキングリストを印刷</span>　<span class="btn">引き当て直す</span>
-  <div class="box"><span class="mark">1</span>状態：出荷待ち（○）／在庫不足（○）／出荷済み（○）／引当を解いた（○）</div>
+  <span class="title">出荷指示</span><br><span class="btn">引き当て直す</span>　<span class="btn">例外注文へ</span>
+  <div class="box">出荷待ち／在庫が足りない／今日 出荷済みにした（件数のタイル）</div>
+  <div class="box">① ピッキングリストを印刷 <span class="btn">印刷する</span> → ② 送り状のCSVを出力 → ③ 出荷済みにする</div>
+  <div class="box"><span class="mark">1</span>タブ：出荷待ち／在庫不足／出荷済み／引当を解いた（件数付き）</div>
   <div class="box"><span class="mark">2</span>一覧（選ぶ・希望日・販路・番号・届け先・商品・送り状）</div>
   <div class="box"><span class="mark">3</span><span class="btn">送り状のCSVを出力する</span>　<span class="btn">出荷済みにする</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>状態の切り替えです。括弧の中は件数です。出荷済みは直近7日分です。</td></tr>
+  <tr><td class="n">1</td><td>状態の切り替えです。タブの横は件数です。在庫不足があると赤い字になります。出荷済みは直近7日分です。上の件数のタイルを押しても切り替わります。</td></tr>
   <tr><td class="n">2</td><td>注文ごとの出荷指示です。在庫不足のものは、商品ごとの在庫・売れる在庫が出ます。</td></tr>
   <tr><td class="n">3</td><td>選んだ注文の送り状のCSVを出力し、出荷したら出荷済みにします。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>ピッキングと送り状</strong>
   <ol class="steps">
-    <li><span class="btn">ピッキングリストを印刷</span> を押します。商品ごとの合計と、注文ごと（お届け希望日の近い順）の一覧を、ブラウザの印刷で「A4・縦」で印刷します。</li>
+    <li>作業の順の帯の「① ピッキングリストを印刷」の <span class="btn">印刷する</span> を押します。商品ごとの合計と、注文ごと（お届け希望日の近い順）の一覧を、ブラウザの印刷で「A4・縦」で印刷します。</li>
     <li>出荷する注文にチェックを入れ、<span class="btn">送り状のCSVを出力する</span> を押します。ロジデンEX（送り状を作るソフト）に取り込む形（Shift_JIS）で出力されます。</li>
     <li>出荷したら、注文にチェックを入れて <span class="btn">出荷済みにする</span> を押します。</li>
   </ol>
