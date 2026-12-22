@@ -119,6 +119,8 @@ const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
   { group: "マスタ", href: "/admin/suppliers", label: "仕入先", feature: "suppliers" },
   { group: "マスタ", href: "/admin/customers", label: "取引先", feature: "customers" },
   { group: "マスタ", href: "/admin/holidays", label: "祝日・休業日", feature: "holidays" },
+  // CMN-01 ログインの記録(02 の G08。2026-12-22 追加。社長だけ)
+  { group: "マスタ", href: "/admin/login-history", label: "ログインの記録", feature: "accounts" },
 ];
 
 // 本人が使える項目だけを、区切りの順に並べて返す(CH-12)

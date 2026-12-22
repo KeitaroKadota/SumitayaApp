@@ -6,6 +6,7 @@ import { savePassword } from "@/utils/employeeAccount";
 import { hashPassword, verifyPassword } from "@/utils/password";
 import { createSession } from "@/utils/session";
 import { isValidNewPassword } from "@/utils/accountRules";
+import { recordLogin } from "@/utils/loginHistory";
 
 // EV-07 「設定してログイン」
 export async function submitPasswordReset(formData: FormData) {
@@ -36,5 +37,7 @@ export async function submitPasswordReset(formData: FormData) {
   });
 
   await createSession(account.id);
+  // ログインの記録(03 の 0.5。2026-12-22)
+  await recordLogin("reset", account.loginId ?? "", account.id);
   redirect("/?password_changed=1");
 }
