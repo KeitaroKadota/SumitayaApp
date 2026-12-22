@@ -1076,7 +1076,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   工場で作る商品や、受注した特注品の製造指示を作り、工場に出す画面です。
   <ul>
-    <li>状態（未完了（下書き・指示済み）／すべて）で製造指示を絞り込めます。</li>
+    <li>上のタイルで、下書き・工場で作っている・納期を過ぎた件数が分かります。</li>
+    <li>状態のタブ（まだ終わっていない／下書き／指示済み／完成／取消／すべて）で絞り込めます。</li>
     <li><span class="btn">候補と受注した特注から下書きを作る</span> で、すぐに下書きを作れます。</li>
     <li>下書きの品名・仕様、数量（個）、納期、工場への指示を直して <span class="btn">保存</span> できます。</li>
     <li><span class="btn">工場へ指示を出す</span> で、工場の方にタスクで届けます。</li>
@@ -1089,16 +1090,16 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">製造指示（おおよその配置）</div><div class="body">
-  <span class="title">製造指示</span>　<span class="btn">候補と受注した特注から下書きを作る</span>
-  <div class="box"><span class="mark">1</span>状態（未完了（下書き・指示済み）／すべて）　<span class="btn">表示</span></div>
-  <div class="box"><span class="mark">2</span>一覧（指示番号・元・品番・品名・仕様・数量・納期・状態）</div>
-  <div class="box"><span class="mark">3</span>指示の詳細：品名・仕様／数量／納期／工場への指示　<span class="btn">保存</span>　<span class="btn">工場へ指示を出す</span>　<span class="btn">完成にする</span>　<span class="btn">取消</span></div>
+  <span class="title">製造指示</span><br><span class="btn">候補と受注した特注から下書きを作る</span>
+  <div class="box"><span class="mark">1</span>タイル（下書き・工場で作っている・納期を過ぎた）</div>
+  <div class="box"><span class="mark">2</span>状態のタブと一覧（指示番号・元・品番・品名・仕様・数量・納期・状態）</div>
+  <div class="box"><span class="mark">3</span>指示の詳細：手順の帯／左に指示の中身（品名・仕様・数量・納期・工場への指示 <span class="btn">保存</span>）／右に次にすること（<span class="btn">工場へ指示を出す</span> <span class="btn">完成にする</span> <span class="btn">取消</span>）・元の情報・記録</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>表示する状態です。</td></tr>
-  <tr><td class="n">2</td><td>製造指示の一覧です。「元」は予測の候補か特注かです。</td></tr>
-  <tr><td class="n">3</td><td>指示の中身と操作です。作成・指示・完成・取消の日時と人が記録されます。</td></tr>
+  <tr><td class="n">1</td><td>下書きの件数、工場で作っている件数と個数、納期を過ぎた件数です。納期を過ぎたものがあると黄色になります。</td></tr>
+  <tr><td class="n">2</td><td>製造指示の一覧です。「元」は札で、候補（予測の工場で作る候補）か特注かが分かります。納期を過ぎた指示済みは、納期が赤で「過ぎています」と出ます。</td></tr>
+  <tr><td class="n">3</td><td>手順の帯で、今どの段階かが分かります。右の「次にすること」に、今押せるボタンが出ます。「元の情報」から、特注の案件や予測の詳細を開けます。作成・指示・完成・取消の日時と人が記録されます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>下書きから指示を出す</strong>

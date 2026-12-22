@@ -23,7 +23,7 @@ export function DraftForm({
   const e = state.errors;
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+    <form action={formAction} className="flex flex-col gap-4">
       {state.saved && <Alert tone="success">保存しました。</Alert>}
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
       <Field id="item_description" label="品名・仕様" required error={e.item_description}>
@@ -78,8 +78,10 @@ export function DraftForm({
           aria-describedby={fieldDescribedBy("instructions", { error: e.instructions })}
         />
       </Field>
-      <div>
-        <SubmitButton pendingText="保存中…">保存</SubmitButton>
+      <div className="flex justify-end">
+        <SubmitButton variant="secondary" pendingText="保存中…">
+          保存
+        </SubmitButton>
       </div>
     </form>
   );

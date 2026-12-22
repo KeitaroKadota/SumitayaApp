@@ -363,12 +363,39 @@ export const listProductionOrders = async (filter: ProductionListFilter): Promis
   return { total: count?.n ?? 0, rows: rows.map(toRow) };
 };
 
+// G01 のタイルとタブの件数(2026-12-22 G01 の見直し): 状態ごとの件数・数量と、納期を過ぎた指示済み
+export type ProductionListSummary = {
+  byStatus: Record<ProductionStatus, { count: number; quantity: number }>;
+  overdue: { count: number; first: { orderNo: string; item: string } | null };
+};
+export const getProductionListSummary = async (today: string): Promise<ProductionListSummary> => {
+  const rows = await query(
+    (sql) => sql<{ status: ProductionStatus; n: number; qty: number }[]>`
+      select status, count(*)::int as n, coalesce(sum(quantity), 0)::int as qty from production_orders group by status`
+  );
+  const byStatus = Object.fromEntries(
+    (Object.keys(PRODUCTION_STATUSES) as ProductionStatus[]).map((k) => [k, { count: 0, quantity: 0 }])
+  ) as ProductionListSummary["byStatus"];
+  for (const r of rows) if (byStatus[r.status]) byStatus[r.status] = { count: r.n, quantity: r.qty };
+  const over = await query(
+    (sql) => sql<{ n: number; order_no: string | null; item: string | null }[]>`
+      select count(*) over ()::int as n, order_no, item_description as item
+      from production_orders where status = 'issued' and due_on < ${today}::date
+      order by due_on, order_no limit 1`
+  );
+  const o = over[0];
+  return { byStatus, overdue: { count: o?.n ?? 0, first: o?.order_no ? { orderNo: o.order_no, item: firstLine(o.item ?? "", 20) } : null } };
+};
+
 export type ProductionDetail = ProductionRow & {
   productName: string | null;
   quoteId: string | null;
   quoteNumber: string | null;
   quoteOrganization: string | null;
   runCreatedAt: Date | null;
+  // 予測の詳細(A-03 G02)へのリンク用。工場で作る候補から作ったときだけ
+  runId: string | null;
+  productId: string | null;
   createdAt: Date;
   createdByName: string | null;
   issuedAt: Date | null;
@@ -388,6 +415,8 @@ export const getProductionOrder = async (id: string): Promise<ProductionDetail |
         quote_number: string | null;
         quote_organization: string | null;
         run_created_at: Date | null;
+        run_id: string | null;
+        product_id: string | null;
         created_at: Date;
         created_by_name: string | null;
         issued_at: Date | null;
@@ -400,7 +429,7 @@ export const getProductionOrder = async (id: string): Promise<ProductionDetail |
       select o.id, o.order_no, o.source, p.product_code, p.name as product_name, o.item_description, o.quantity,
              to_char(o.due_on, 'YYYY-MM-DD') as due_on, o.status, o.instructions, o.completed_at, o.received_qty,
              q.id as quote_id, q.quote_number, q.organization_name as quote_organization, ar.created_at as run_created_at,
-             o.created_at, o.issued_at, o.cancelled_at,
+             s.run_id, o.product_id, o.created_at, o.issued_at, o.cancelled_at,
              nullif(trim(concat_ws(' ', ec.last_name, ec.first_name)), '') as created_by_name,
              nullif(trim(concat_ws(' ', ei.last_name, ei.first_name)), '') as issued_by_name,
              nullif(trim(concat_ws(' ', ef.last_name, ef.first_name)), '') as completed_by_name,
@@ -424,6 +453,8 @@ export const getProductionOrder = async (id: string): Promise<ProductionDetail |
     quoteNumber: r.quote_number,
     quoteOrganization: r.quote_organization,
     runCreatedAt: r.run_created_at,
+    runId: r.run_id,
+    productId: r.product_id,
     createdAt: r.created_at,
     createdByName: r.created_by_name,
     issuedAt: r.issued_at,
