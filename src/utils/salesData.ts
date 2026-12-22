@@ -62,6 +62,8 @@ export type SalesProductRow = {
   amountInclTax: number;
   // 販路の内訳(税込金額の割合)
   shares: { channel: SalesChannel; ratio: number }[];
+  // 販路の内訳(数量の割合)。商品別のグラフを数量で見るとき(03 EV-08 手順7。2026-12-22)
+  quantityShares: { channel: SalesChannel; ratio: number }[];
 };
 export type ChannelCoverage = { channel: SalesChannel; firstMonth: string; lastMonth: string; missing: string[] };
 
@@ -99,7 +101,7 @@ export const getSalesOverview = async (f: SalesFilter): Promise<SalesOverview> =
       { timeoutMs: 30_000 }
     ),
     await query(
-      (sql) => sql<{ code: string; name: string | null; linked: boolean; quantity: string; amount: string; by_channel: Record<string, string> }[]>`
+      (sql) => sql<{ code: string; name: string | null; linked: boolean; quantity: string; amount: string; by_channel: Record<string, string>; qty_by_channel: Record<string, string> }[]>`
         with g as (
           select coalesce(p.product_code, s.product_code) as code, max(coalesce(p.name, s.product_name)) as name,
                  bool_or(s.product_id is not null) as linked, s.channel,
@@ -109,7 +111,7 @@ export const getSalesOverview = async (f: SalesFilter): Promise<SalesOverview> =
           group by 1, s.channel
         )
         select code, max(name) as name, bool_or(linked) as linked, sum(quantity) as quantity, sum(amount) as amount,
-               jsonb_object_agg(channel, amount) as by_channel
+               jsonb_object_agg(channel, amount) as by_channel, jsonb_object_agg(channel, quantity) as qty_by_channel
         from g group by code
         order by sum(amount) desc, code
         limit ${TOP_PRODUCTS}`,
@@ -154,10 +156,20 @@ export const getSalesOverview = async (f: SalesFilter): Promise<SalesOverview> =
     channels,
     products: productRows.map((r) => {
       const amount = Number(r.amount);
-      const shares = (Object.keys(SALES_CHANNELS) as SalesChannel[])
-        .filter((c) => r.by_channel[c] !== undefined)
-        .map((c) => ({ channel: c, ratio: amount !== 0 ? Number(r.by_channel[c]) / amount : 0 }));
-      return { code: r.code, name: r.name, linked: r.linked, quantity: Number(r.quantity), amountInclTax: amount, shares };
+      const quantity = Number(r.quantity);
+      const sharesOf = (byChannel: Record<string, string>, total: number) =>
+        (Object.keys(SALES_CHANNELS) as SalesChannel[])
+          .filter((c) => byChannel[c] !== undefined)
+          .map((c) => ({ channel: c, ratio: total !== 0 ? Number(byChannel[c]) / total : 0 }));
+      return {
+        code: r.code,
+        name: r.name,
+        linked: r.linked,
+        quantity,
+        amountInclTax: amount,
+        shares: sharesOf(r.by_channel, amount),
+        quantityShares: sharesOf(r.qty_by_channel, quantity),
+      };
     }),
     coverage,
   };
