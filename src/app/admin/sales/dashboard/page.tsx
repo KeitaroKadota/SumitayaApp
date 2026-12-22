@@ -23,6 +23,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { RankMark } from "@/app/admin/sales/abc/RankMark";
 import { recordKpiAgain } from "./actions";
+import { NotesButton } from "./NotesButton";
 import { TrendChart } from "./TrendChart";
 
 const BASE = "/admin/sales/dashboard";
@@ -158,7 +159,7 @@ export default async function InventoryKpiPage({ searchParams }: { searchParams:
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-start gap-2.5">
         {title}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-3">
           <form action={recordKpiAgain}>
             <SubmitButton variant="secondary" pendingText="記録中…">
               今日の数字を記録し直す
@@ -167,6 +168,10 @@ export default async function InventoryKpiPage({ searchParams }: { searchParams:
           <span className="text-xs text-ink-muted">
             {formatDate(latest.kpiDate)} の記録・在庫は {latest.inventoryAsOf ? `${formatDateTime(latest.inventoryAsOf)} 時点` : "−"}
           </span>
+          {/* 数字の注意(右の端。カーソル・押すと開く) */}
+          <div className="ml-auto">
+            <NotesButton notes={notes} />
+          </div>
         </div>
       </div>
 
@@ -199,15 +204,6 @@ export default async function InventoryKpiPage({ searchParams }: { searchParams:
           }`}
         />
       </div>
-
-      {notes.length > 0 && (
-        <div className="flex flex-col gap-0.5 rounded-lg border border-warning-line bg-warning-soft px-4 py-2.5 text-sm text-warning">
-          <strong>数字の注意（{notes.length}件）</strong>
-          {notes.map((n) => (
-            <span key={n}>・{n}</span>
-          ))}
-        </div>
-      )}
 
       {/* 在庫の分析(問いごとのタブ) */}
       <section className="overflow-hidden rounded-lg border border-line bg-surface">
