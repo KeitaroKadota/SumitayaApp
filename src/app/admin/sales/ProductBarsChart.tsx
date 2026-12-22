@@ -7,6 +7,7 @@ import type { SalesChannel } from "@/utils/csvImport/kinds/salesColumns";
 import { formatPercent, formatQuantity } from "@/utils/format";
 import { CHANNEL_COLORS, rightRoundedPath, shortYen } from "./salesChart";
 import { Tooltip } from "./SalesTrendChart";
+import { useChartWidth } from "./useChartWidth";
 
 export type ProductBar = {
   code: string;
@@ -15,7 +16,7 @@ export type ProductBar = {
   shares: { channel: SalesChannel; ratio: number }[];
 };
 
-const W = 900;
+// 幅は置く場所の実際の幅(px)で描く(文字の大きさを変えないため)。測れるまでは 900
 const ROW_H = 30;
 const BAR_H = 16;
 const PAD = { l: 230, r: 90, t: 4, b: 4 };
@@ -25,6 +26,7 @@ const NAME_MAX = 18;
 
 export function ProductBarsChart({ rows, unit }: { rows: ProductBar[]; unit: "円" | "点" }) {
   const [hover, setHover] = useState<number | null>(null);
+  const { ref, width: W } = useChartWidth(900);
   if (rows.length === 0) return null;
 
   const H = PAD.t + PAD.b + ROW_H * rows.length;
@@ -34,8 +36,8 @@ export function ProductBarsChart({ rows, unit }: { rows: ProductBar[]; unit: "�
   const hr = hover === null ? null : rows[hover];
 
   return (
-    <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="売上の多い商品の上位10と販路の内訳。数字は下の表にあります">
+    <div ref={ref} className="relative">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-full" role="img" aria-label="売上の多い商品の上位10と販路の内訳。数字は下の表にあります">
         <line x1={PAD.l} x2={PAD.l} y1={PAD.t} y2={H - PAD.b} stroke="#8A857C" strokeWidth={1} />
         {rows.map((r, i) => {
           const cy = PAD.t + ROW_H * i + ROW_H / 2;

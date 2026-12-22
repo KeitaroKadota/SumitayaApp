@@ -6,6 +6,7 @@ import { useState } from "react";
 import { SALES_CHANNELS, type SalesChannel } from "@/utils/csvImport/kinds/salesColumns";
 import { formatQuantity } from "@/utils/format";
 import { CHANNEL_COLORS, niceMax, shortYen, topRoundedPath } from "./salesChart";
+import { useChartWidth } from "./useChartWidth";
 
 export type TrendPoint = {
   // 横の目盛りに書く短い名前(間引くときは空)と、乗せたときの見出し
@@ -15,13 +16,14 @@ export type TrendPoint = {
   total: number;
 };
 
-const W = 900;
+// 幅は置く場所の実際の幅(px)で描く(文字の大きさを変えないため)。測れるまでは 900
 const H = 300;
 const PAD = { l: 60, r: 8, t: 18, b: 28 };
 const GAP = 2; // 積み上げの区切りの間のすき間
 
 export function SalesTrendChart({ points, channels }: { points: TrendPoint[]; channels: SalesChannel[] }) {
   const [hover, setHover] = useState<number | null>(null);
+  const { ref, width: W } = useChartWidth(900);
   if (points.length === 0) return null;
 
   const max = niceMax(Math.max(...points.map((p) => p.total)));
@@ -39,8 +41,8 @@ export function SalesTrendChart({ points, channels }: { points: TrendPoint[]; ch
         <span className="font-bold">売上の推移（円・税込、販路ごとに積み上げ）</span>
         <Legend channels={channels} />
       </figcaption>
-      <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label="期間ごとの売上の推移（販路ごとの積み上げ）。数字は下の表にあります">
+      <div ref={ref} className="relative">
+        <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block max-w-full" role="img" aria-label="期間ごとの売上の推移（販路ごとの積み上げ）。数字は下の表にあります">
           {[0, 1, 2, 3, 4].map((k) => {
             const v = (max / 4) * k;
             return (
