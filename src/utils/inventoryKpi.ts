@@ -2,7 +2,6 @@
 // recordInventoryKpi は B-01 の在庫の取り込みの後(laterLinks.ts の入口を通す)と、A-05 の画面から呼ぶ。
 // 権限チェックはしない(呼ぶ側で済ませている前提)。集計はなるべく SQL で行う。
 import { query, transaction } from "@/utils/db";
-import type { AbcRank } from "@/utils/abc";
 import { todayJST } from "@/utils/jst";
 import { addDays, diffDays } from "@/utils/salesPeriod";
 
@@ -21,6 +20,9 @@ export const INVENTORY_KPI_DEFAULTS = {
   throttleMinutes: 5,
   // CH-01 在庫数の最後の更新がこの日数以上前なら古いと出す
   staleDays: 2,
+  // 【仮】在庫数(全置き場所の合計)がこの数以上の商品は、お取り寄せ・受注生産の仮の在庫(999 から減ったもの)とみなし、
+  // 指標と分析のどれにも入れない(A-05-仮-09。2026-12-22。すみたや様に確認中)
+  placeholderMinQty: 900,
 } as const;
 
 export type RecordKpiResult = { ok: true; skipped: boolean } | { ok: false; reason: string };
@@ -62,9 +64,9 @@ export const recordInventoryKpi = async (date: string, { force = false }: { forc
           stockout_count: number;
         }[]
       >`
-        with inv as (
-          select product_id, greatest(sum(quantity), 0)::int as qty from inventory_levels group by product_id
-        ),
+        with inv0 as (select product_id, sum(quantity)::int as raw from inventory_levels group by product_id),
+        inv as (select product_id, greatest(raw, 0) as qty from inv0 where raw < ${k.placeholderMinQty}),
+        ph as (select product_id from inv0 where raw >= ${k.placeholderMinQty}),
         sales as (
           select product_id,
                  max(sales_date) filter (where quantity > 0) as last_sold,
@@ -79,6 +81,7 @@ export const recordInventoryKpi = async (date: string, { force = false }: { forc
           from products pr
           left join inv on inv.product_id = pr.id
           left join sales s on s.product_id = pr.id
+          where not exists (select 1 from ph where ph.product_id = pr.id)
         )
         select
           coalesce(sum(qty), 0)::int as total_qty,
@@ -132,6 +135,8 @@ export type KpiRow = {
   totalQty: number;
   totalValue: number;
   missingCostCount: number;
+  // 直近365日の売上原価(在庫日数の計算に使う)
+  cogs365: number;
   kpiDays: number;
   turnover: number | null;
   stagnantValue: number;
@@ -147,6 +152,7 @@ type DbKpiRow = {
   total_qty: number;
   total_value: string;
   missing_cost_count: number;
+  cogs_365: string;
   kpi_days: number;
   turnover: string | null;
   stagnant_value: string;
@@ -161,6 +167,7 @@ const toKpi = (r: DbKpiRow): KpiRow => ({
   totalQty: r.total_qty,
   totalValue: Number(r.total_value),
   missingCostCount: r.missing_cost_count,
+  cogs365: Number(r.cogs_365),
   kpiDays: r.kpi_days,
   turnover: r.turnover === null ? null : Number(r.turnover),
   stagnantValue: Number(r.stagnant_value),
@@ -174,7 +181,7 @@ const toKpi = (r: DbKpiRow): KpiRow => ({
 export const getKpiRows = async (today: string, days: number): Promise<{ latest: KpiRow | null; trend: KpiRow[] }> => {
   const rows = await query(
     (sql) => sql<DbKpiRow[]>`
-      select kpi_date::text as kpi_date, inventory_as_of, total_qty, total_value, missing_cost_count, kpi_days, turnover,
+      select kpi_date::text as kpi_date, inventory_as_of, total_qty, total_value, missing_cost_count, cogs_365, kpi_days, turnover,
              stagnant_value, stagnant_count, target_count, stockout_count, stockout_rate
       from inventory_kpi_daily where kpi_date > ${addDays(today, -days)}::date order by kpi_date`
   );
@@ -182,7 +189,7 @@ export const getKpiRows = async (today: string, days: number): Promise<{ latest:
   if (!latest) {
     const [r] = await query(
       (sql) => sql<DbKpiRow[]>`
-        select kpi_date::text as kpi_date, inventory_as_of, total_qty, total_value, missing_cost_count, kpi_days, turnover,
+        select kpi_date::text as kpi_date, inventory_as_of, total_qty, total_value, missing_cost_count, cogs_365, kpi_days, turnover,
                stagnant_value, stagnant_count, target_count, stockout_count, stockout_rate
         from inventory_kpi_daily order by kpi_date desc limit 1`
     );
@@ -206,81 +213,6 @@ export const countNegativeStock = async (): Promise<number> => {
 };
 
 export const KPI_PAGE_SIZE = 50;
-
-export type StagnantRow = {
-  productId: string;
-  productCode: string;
-  name: string;
-  abcRank: AbcRank | null;
-  qty: number;
-  costPrice: number | null;
-  value: number;
-  lastSold: string | null;
-};
-export type StockoutRow = { productId: string; productCode: string; name: string; abcRank: AbcRank | null; qty: number; sold90: number };
-
-// EV-01 手順4 滞留在庫の一覧(金額の大きい順・50件ずつ)
-export const listStagnant = async (today: string, page: number): Promise<{ total: number; rows: StagnantRow[] }> => {
-  const before = addDays(today, -INVENTORY_KPI_DEFAULTS.stagnantDays);
-  const rows = await query(
-    (sql) => sql<
-      { product_id: string; product_code: string; name: string; abc_rank: AbcRank | null; qty: number; cost_price: number | null; value: string; last_sold: string | null; total: string }[]
-    >`
-      with inv as (select product_id, greatest(sum(quantity), 0)::int as qty from inventory_levels group by product_id),
-      s as (select product_id, max(sales_date) filter (where quantity > 0) as last_sold from sales_daily where product_id is not null group by product_id)
-      select p.id as product_id, p.product_code, p.name, p.abc_rank, inv.qty, p.cost_price,
-             (inv.qty::bigint * coalesce(p.cost_price, 0)) as value, s.last_sold::text as last_sold, count(*) over () as total
-      from products p join inv on inv.product_id = p.id left join s on s.product_id = p.id
-      where inv.qty >= 1 and (s.last_sold <= ${before}::date or (s.last_sold is null and (p.created_at at time zone 'Asia/Tokyo')::date <= ${before}::date))
-      order by value desc, p.product_code
-      limit ${KPI_PAGE_SIZE} offset ${(page - 1) * KPI_PAGE_SIZE}`,
-    { timeoutMs: 30_000 }
-  );
-  return {
-    total: Number(rows[0]?.total ?? 0),
-    rows: rows.map((r) => ({
-      productId: r.product_id,
-      productCode: r.product_code,
-      name: r.name,
-      abcRank: r.abc_rank,
-      qty: r.qty,
-      costPrice: r.cost_price,
-      value: Number(r.value),
-      lastSold: r.last_sold,
-    })),
-  };
-};
-
-// EV-01 手順4 欠品中の商品(直近90日の販売数の多い順・50件ずつ)
-export const listStockout = async (today: string, page: number): Promise<{ total: number; rows: StockoutRow[] }> => {
-  const from = addDays(today, -INVENTORY_KPI_DEFAULTS.stockoutSalesDays + 1);
-  const rows = await query(
-    (sql) => sql<{ product_id: string; product_code: string; name: string; abc_rank: AbcRank | null; qty: number; sold90: number; total: string }[]>`
-      with inv as (select product_id, sum(quantity)::int as qty from inventory_levels group by product_id),
-      s as (
-        select product_id, sum(quantity) filter (where quantity > 0)::int as sold90
-        from sales_daily where product_id is not null and sales_date >= ${from}::date and sales_date <= ${today}::date
-        group by product_id having bool_or(quantity > 0)
-      )
-      select p.id as product_id, p.product_code, p.name, p.abc_rank, inv.qty, s.sold90, count(*) over () as total
-      from products p join inv on inv.product_id = p.id join s on s.product_id = p.id
-      where p.is_active and not p.is_in_house and inv.qty <= 0
-      order by s.sold90 desc, p.product_code
-      limit ${KPI_PAGE_SIZE} offset ${(page - 1) * KPI_PAGE_SIZE}`,
-    { timeoutMs: 30_000 }
-  );
-  return {
-    total: Number(rows[0]?.total ?? 0),
-    rows: rows.map((r) => ({
-      productId: r.product_id,
-      productCode: r.product_code,
-      name: r.name,
-      abcRank: r.abc_rank,
-      qty: r.qty,
-      sold90: r.sold90,
-    })),
-  };
-};
 
 // 在庫数が何日前のものか(CH-01(3))
 export const staleDaysOf = (asOf: Date | null, today: string): number | null =>
