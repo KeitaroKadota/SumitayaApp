@@ -36,7 +36,7 @@ export function SalesTrendChart({ points, channels }: { points: TrendPoint[]; ch
   const hp = hover === null ? null : points[hover];
 
   return (
-    <figure className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+    <figure className="flex flex-col gap-2">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-bold">売上の推移（円・税込、販路ごとに積み上げ）</span>
         <Legend channels={channels} />

@@ -126,8 +126,12 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex flex-col gap-4">
+      {/* 見出しとボタン(00_画面共通ルール 5.4。2026-12-22) */}
       <div className="flex flex-col items-start gap-2.5">
-        <h1 className="text-2xl font-bold">売上</h1>
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold">売上</h1>
+        </div>
         <div className="flex flex-wrap gap-2">
           <LinkButton href="/admin/sales/import" variant="primary">
             売上を取り込む
@@ -197,118 +201,124 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         </p>
       )}
 
-      <nav className="flex flex-wrap gap-1 border-b border-line" aria-label="表示の切り替え">
-        <TabLink href={salesHref(filter, "period", metric)} current={view === "period"}>
-          期間別
-        </TabLink>
-        <TabLink href={salesHref(filter, "products", metric)} current={view === "products"}>
-          商品別
-        </TabLink>
-      </nav>
+      {/* 主役のカード(藍の帯の見出し)。中にタブと、グラフ・表 */}
+      <section className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="bg-primary px-5 py-3 font-bold text-white">売上（税込）</h2>
+        <nav className="flex flex-wrap gap-1 border-b border-line px-3" aria-label="表示の切り替え">
+          <TabLink href={salesHref(filter, "period", metric)} current={view === "period"}>
+            期間別
+          </TabLink>
+          <TabLink href={salesHref(filter, "products", metric)} current={view === "products"}>
+            商品別
+          </TabLink>
+        </nav>
 
-      {loadError || !overview ? (
-        <Alert tone="error">売上を読み込めませんでした。時間をおいてもう一度お試しください。</Alert>
-      ) : view === "period" ? (
-        overview.periods.length === 0 ? (
-          <EmptyState message="この条件の売上はありません。" action={<LinkButton href="/admin/sales/import">売上を取り込む</LinkButton>} />
-        ) : (
-          <>
-            {showStoreNote && (
-              <Alert tone="warning">
-                店舗の売上は、月ごとのまとめをその月の1日に入れています。「週ごと」「日ごと」では、店舗は毎月1日（を含む週）にだけ出ます。店舗とネットを比べるときは「月ごと」で見てください。
-              </Alert>
-            )}
-            <SalesTrendChart points={trendPoints} channels={overview.channels} />
-            <section className="flex flex-col gap-2">
-              <h2 className="font-bold">売上（円・税込）</h2>
-              <div className={SCROLL_BOX}>
-                <table className="w-full text-sm">
-                  <thead className="text-left">
-                    <tr>
-                      <th className={HEAD_CELL}>{unitLabel(filter.unit)}</th>
-                      {overview.channels.map((c) => (
-                        <th key={c} className={`${HEAD_CELL} text-right`}>
-                          {SALES_CHANNELS[c]}
-                        </th>
-                      ))}
-                      <th className={`${HEAD_CELL} text-right`}>合計</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {overview.periods.map((p) => (
-                      <tr key={p.bucket} className={BODY_ROW}>
-                        <td className="px-3 py-2 whitespace-nowrap tabular-nums">{bucketLabel(p.bucket, filter.unit)}</td>
-                        {overview.channels.map((c) => (
-                          <td key={c} className="px-3 py-2 text-right tabular-nums">
-                            {p.byChannel[c] !== undefined ? formatQuantity(p.byChannel[c] as number) : "−"}
-                          </td>
+        <div className="flex flex-col gap-4 p-5">
+          {loadError || !overview ? (
+            <Alert tone="error">売上を読み込めませんでした。時間をおいてもう一度お試しください。</Alert>
+          ) : view === "period" ? (
+            overview.periods.length === 0 ? (
+              <EmptyState message="この条件の売上はありません。" action={<LinkButton href="/admin/sales/import">売上を取り込む</LinkButton>} />
+            ) : (
+              <>
+                {showStoreNote && (
+                  <Alert tone="warning">
+                    店舗の売上は、月ごとのまとめをその月の1日に入れています。「週ごと」「日ごと」では、店舗は毎月1日（を含む週）にだけ出ます。店舗とネットを比べるときは「月ごと」で見てください。
+                  </Alert>
+                )}
+                <SalesTrendChart points={trendPoints} channels={overview.channels} />
+                <section className="flex flex-col gap-2">
+                  <h2 className="font-bold">売上（円・税込）</h2>
+                  <div className={SCROLL_BOX}>
+                    <table className="w-full text-sm">
+                      <thead className="text-left">
+                        <tr>
+                          <th className={HEAD_CELL}>{unitLabel(filter.unit)}</th>
+                          {overview.channels.map((c) => (
+                            <th key={c} className={`${HEAD_CELL} text-right`}>
+                              {SALES_CHANNELS[c]}
+                            </th>
+                          ))}
+                          <th className={`${HEAD_CELL} text-right`}>合計</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {overview.periods.map((p) => (
+                          <tr key={p.bucket} className={BODY_ROW}>
+                            <td className="px-3 py-2 whitespace-nowrap tabular-nums">{bucketLabel(p.bucket, filter.unit)}</td>
+                            {overview.channels.map((c) => (
+                              <td key={c} className="px-3 py-2 text-right tabular-nums">
+                                {p.byChannel[c] !== undefined ? formatQuantity(p.byChannel[c] as number) : "−"}
+                              </td>
+                            ))}
+                            <td className="px-3 py-2 text-right font-bold tabular-nums">{formatQuantity(p.total)}</td>
+                          </tr>
                         ))}
-                        <td className="px-3 py-2 text-right font-bold tabular-nums">{formatQuantity(p.total)}</td>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            )
+          ) : overview.products.length === 0 ? (
+            <EmptyState message="この条件の売上はありません。" action={<LinkButton href="/admin/sales/import">売上を取り込む</LinkButton>} />
+          ) : (
+            <>
+              <section className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="font-bold">
+                    {metric === "qty" ? "数量" : "売上"}の多い商品 上位{CHART_PRODUCTS}（販路の内訳）
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <nav className="inline-flex overflow-hidden rounded-md border border-line-strong text-sm" aria-label="グラフの並べ方">
+                      <MetricLink href={salesHref(filter, "products", "amount")} current={metric === "amount"}>
+                        売上
+                      </MetricLink>
+                      <MetricLink href={salesHref(filter, "products", "qty")} current={metric === "qty"}>
+                        数量
+                      </MetricLink>
+                    </nav>
+                    <Legend channels={overview.channels} />
+                  </div>
+                </div>
+                <ProductBarsChart rows={productBars} unit={metric === "qty" ? "点" : "円"} />
+                {metric === "qty" && <p className="text-xs text-ink-muted">※売上の多い上位100の中から、数量の多い順に並べています。</p>}
+              </section>
+              <section className="flex flex-col gap-2">
+                <h2 className="font-bold">商品別（売上の多い順・上位100）</h2>
+                <div className={SCROLL_BOX}>
+                  <table className="w-full text-sm">
+                    <thead className="text-left">
+                      <tr>
+                        <th className={HEAD_CELL}>コード</th>
+                        <th className={HEAD_CELL}>商品名</th>
+                        <th className={`${HEAD_CELL} text-right`}>数量</th>
+                        <th className={`${HEAD_CELL} text-right`}>売上（円・税込）</th>
+                        <th className={HEAD_CELL}>販路の内訳</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </>
-        )
-      ) : overview.products.length === 0 ? (
-        <EmptyState message="この条件の売上はありません。" action={<LinkButton href="/admin/sales/import">売上を取り込む</LinkButton>} />
-      ) : (
-        <>
-          <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold">
-                {metric === "qty" ? "数量" : "売上"}の多い商品 上位{CHART_PRODUCTS}（販路の内訳）
-              </h2>
-              <div className="flex flex-wrap items-center gap-3">
-                <nav className="inline-flex overflow-hidden rounded-md border border-line-strong text-sm" aria-label="グラフの並べ方">
-                  <MetricLink href={salesHref(filter, "products", "amount")} current={metric === "amount"}>
-                    売上
-                  </MetricLink>
-                  <MetricLink href={salesHref(filter, "products", "qty")} current={metric === "qty"}>
-                    数量
-                  </MetricLink>
-                </nav>
-                <Legend channels={overview.channels} />
-              </div>
-            </div>
-            <ProductBarsChart rows={productBars} unit={metric === "qty" ? "点" : "円"} />
-            {metric === "qty" && <p className="text-xs text-ink-muted">※売上の多い上位100の中から、数量の多い順に並べています。</p>}
-          </section>
-          <section className="flex flex-col gap-2">
-            <h2 className="font-bold">商品別（売上の多い順・上位100）</h2>
-            <div className={SCROLL_BOX}>
-              <table className="w-full text-sm">
-                <thead className="text-left">
-                  <tr>
-                    <th className={HEAD_CELL}>コード</th>
-                    <th className={HEAD_CELL}>商品名</th>
-                    <th className={`${HEAD_CELL} text-right`}>数量</th>
-                    <th className={`${HEAD_CELL} text-right`}>売上（円・税込）</th>
-                    <th className={HEAD_CELL}>販路の内訳</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {overview.products.map((p) => (
-                    <tr key={p.code} className={BODY_ROW}>
-                      <td className="px-3 py-2 tabular-nums">{p.code}</td>
-                      <td className={`px-3 py-2 ${p.linked ? "" : "text-ink-muted"}`}>
-                        {p.linked ? p.name : `（マスタに無い）${p.name ?? ""}`}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.quantity)}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.amountInclTax)}</td>
-                      <td className="px-3 py-2 text-xs">
-                        {p.shares.map((s) => `${SALES_CHANNELS[s.channel]} ${formatPercent(s.ratio)}`).join("・")}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
-      )}
+                    </thead>
+                    <tbody>
+                      {overview.products.map((p) => (
+                        <tr key={p.code} className={BODY_ROW}>
+                          <td className="px-3 py-2 tabular-nums">{p.code}</td>
+                          <td className={`px-3 py-2 ${p.linked ? "" : "text-ink-muted"}`}>
+                            {p.linked ? p.name : `（マスタに無い）${p.name ?? ""}`}
+                          </td>
+                          <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.quantity)}</td>
+                          <td className="px-3 py-2 text-right tabular-nums">{formatQuantity(p.amountInclTax)}</td>
+                          <td className="px-3 py-2 text-xs">
+                            {p.shares.map((s) => `${SALES_CHANNELS[s.channel]} ${formatPercent(s.ratio)}`).join("・")}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+        </div>
+      </section>
 
       {unlinked > 0 && (
         <form action={relinkSales} className="flex flex-wrap items-center gap-3">

@@ -20,7 +20,12 @@ export function SalesConditions({
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-stretch gap-3">
         <div className="flex min-w-0 flex-[1_1_480px] flex-col justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-3">
-          <div className="text-xs text-ink-muted">表示の条件</div>
+          <div className="flex items-center gap-1.5 text-sm font-bold text-ink-muted">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 5h18l-7 8v6l-4-2v-4z" />
+            </svg>
+            表示の条件
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {chips.map((c) => (
               <span key={c} className="rounded-full bg-primary-soft px-2.5 py-1 text-sm text-primary">
