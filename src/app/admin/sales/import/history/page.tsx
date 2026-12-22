@@ -1,14 +1,15 @@
 import { requireAccess } from "@/utils/auth";
 import { SALES_KINDS, salesKindOf, type SalesImportKind } from "@/utils/csvImport/kinds/salesColumns";
 import { formatDateShort, formatQuantity, formatTime } from "@/utils/format";
-import { SALES_HISTORY_PAGE_SIZE, listSalesBatches, type SalesBatchSummary } from "@/utils/salesImport";
+import { SALES_HISTORY_PAGE_SIZE, listSalesBatches } from "@/utils/salesImport";
 import { Alert } from "@/components/Alert";
 import { AutoSubmitSelect } from "@/components/AutoSubmitSelect";
-import { Badge, type BadgeTone } from "@/components/Badge";
+import { Badge } from "@/components/Badge";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { EmptyState } from "@/components/EmptyState";
 import { BackLink } from "@/components/LinkButton";
 import { Pagination } from "@/components/Pagination";
+import { batchStatusOf } from "../batchStatus";
 import { cancelSalesImport } from "./actions";
 
 const ERRORS: Record<string, string> = {
@@ -18,15 +19,8 @@ const ERRORS: Record<string, string> = {
   failed: "取消できませんでした。何も変えていません。もう一度お試しください。",
 };
 
-// 状態の札(02 G03)。確認中で1日たったものは「期限切れ」
-const statusOf = (b: SalesBatchSummary): { label: string; tone: BadgeTone } => {
-  if (b.status === "applied") return { label: "登録済み", tone: "success" };
-  if (b.status === "cancelled") return { label: "取消", tone: "neutral" };
-  if (b.status === "failed") return { label: "失敗", tone: "danger" };
-  return b.expired
-    ? { label: "期限切れ", tone: "neutral" }
-    : { label: "確認中", tone: "warning" };
-};
+// 状態の札(02 G03)は batchStatus.ts(G02 でも使う)
+const statusOf = batchStatusOf;
 
 // G03 取り込みの記録(A-01 EV-05)
 export default async function SalesImportHistoryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

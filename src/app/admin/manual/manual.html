@@ -662,48 +662,53 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h2>売上の取り込み</h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
-  POSの売上や、CROSS MALL の過去の受注をCSVファイル（表計算ソフトで開けるファイル）で取り込む画面です。「確認」と「登録」の2段階で行います。
+  店舗（POS）の売上や、CROSS MALL の過去の受注をCSVファイル（表計算ソフトで開けるファイル）で取り込む画面です。「確認」と「登録」の2段階で行います。ふだん使うのは店舗の売上です（ネットの売上は、受注から自動で入ります）。
   <ul>
-    <li>取り込むもの（POSの売上／CROSS MALL の受注（過去分））とファイルを選び、<span class="btn">内容を確認</span> で中身を確かめられます（まだ保存しません）。</li>
+    <li>取り込むもの（店舗（POS）の売上／ネットの受注（過去分））のカードを選び、ファイルを点線の箱に引っぱって入れるか <span class="btn">ファイルを選ぶ</span> で選んで、<span class="btn">内容を確認</span> で中身を確かめられます（まだ保存しません）。</li>
     <li>確認の結果で、追加・変更・削除・エラーなどの件数と、マスタに無い商品の件数、行ごとの内容を見られます。</li>
     <li>よければ <span class="btn">この内容で登録</span> で登録します。エラーの行だけ取り込まず、ほかの行は取り込めます。</li>
     <li>同じ期間・販路の売上は、ファイルの内容で置き換えます。</li>
-    <li>ネットの売上の切替日を決めて <span class="btn">切替日を保存する</span> を押すと、その日から後のネットの売上を受注から作り直します。</li>
-    <li><span class="btn">取り込みの記録</span> で、過去の取り込み（日時・ファイル・期間・件数・取り込んだ人）を見られ、<span class="btn">取消</span> で取り消せます（取り込んだ本人と社長だけ）。</li>
+    <li>右の列で、入っている売上の期間（店舗・ネット）と、最近の取り込み3件を見られます。店舗の売上が先月の分まで入っていないときは、入れる月を知らせます。</li>
+    <li>ネットの売上の切替日は、右の列の <span class="btn">変える</span> で日付を選び、<span class="btn">切替日を保存する</span> を押すと、その日から後のネットの売上を受注から作り直します。</li>
+    <li>最近の取り込みの <span class="btn">すべて見る →</span> で、過去の取り込み（日時・ファイル・期間・件数・取り込んだ人）を見られ、<span class="btn">取消</span> で取り消せます（取り込んだ本人と社長だけ）。</li>
   </ul>
   <div>使える人：社長だけ</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">売上の取り込み（おおよその配置）</div><div class="body">
-  <span class="title">売上の取り込み</span>　<span class="btn">取り込みの記録</span>
-  <div class="box"><span class="mark">0</span>ネットの売上の切替日：今の切替日　日付　<span class="btn">切替日を保存する</span></div>
-  <div class="box"><span class="mark">1</span>取り込むもの（POSの売上／CROSS MALL の受注（過去分））・ファイル　<span class="btn">内容を確認</span></div>
-  <div class="box"><span class="mark">2</span>確認の結果（まだ保存していません）：追加・変更・削除・エラーの件数と行　<span class="btn">この内容で登録</span></div>
+  <span class="title">売上の取り込み</span>
+  <div class="box"><span class="mark">1</span>（左）CSVを取り込む：取り込むもののカード（店舗（POS）の売上／ネットの受注（過去分））・ファイルの箱　<span class="btn">内容を確認</span></div>
+  <div class="box"><span class="mark">2</span>（左・確認のあと）確認の結果（まだ保存していません）：追加・変更・削除・エラーの件数と行　<span class="btn">この内容で登録</span></div>
+  <div class="box"><span class="mark">3</span>（右）入っている売上の期間：店舗・ネットの帯と、入れ忘れの知らせ</div>
+  <div class="box"><span class="mark">4</span>（右）最近の取り込み：3件と <span class="btn">すべて見る →</span></div>
+  <div class="box"><span class="mark">5</span>（右）ネットの売上の切替日：今の切替日　<span class="btn">変える</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">0</td><td>ネットの売上を、どの日から受注（CROSS MALL から自動で取り込んだ注文）で数えるかを決めます。切替日より前のネットの売上は、この画面のCSVで取り込みます。決めていないうちは、受注は売上に入りません。</td></tr>
-  <tr><td class="n">1</td><td>取り込む種類とファイルを選びます。CSV（Shift_JIS または UTF-8、4MBまで）です。</td></tr>
+  <tr><td class="n">1</td><td>取り込む種類とファイルを選びます。CSV（Shift_JIS または UTF-8、4MBまで）です。店舗（青）がふだん使うもの、ネット（橙）は切替日より前の分を入れるときだけ使います。</td></tr>
   <tr><td class="n">2</td><td>登録する前の確認です。エラー・変更・削除を先に、最大200行まで表示します（件数はすべて数えています）。</td></tr>
+  <tr><td class="n">3</td><td>店舗とネットの売上が、いつからいつまで入っているかを帯で見せます。店舗の売上が先月の分まで入っていないときは、次に入れる月を知らせます。</td></tr>
+  <tr><td class="n">4</td><td>新しい順に3件です。<span class="btn">すべて見る →</span> で取り込みの記録の画面に移ります。</td></tr>
+  <tr><td class="n">5</td><td>ネットの売上を、どの日から受注（CROSS MALL から自動で取り込んだ注文）で数えるかです。切替日より前のネットの売上は、この画面のCSVで取り込みます。決めていないうちは、受注は売上に入りません。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>売上を取り込む</strong>
   <ol class="steps">
-    <li>「取り込むもの」を選び、CSVファイルを選びます。</li>
+    <li>「取り込むもの」のカードを選び、CSVファイルを点線の箱に引っぱって入れるか、<span class="btn">ファイルを選ぶ</span> で選びます。</li>
     <li><span class="btn">内容を確認</span> を押します。</li>
     <li>結果を確かめ、よければ <span class="btn">この内容で登録</span> を押します。</li>
   </ol>
 </div>
 <div class="card"><strong>ネットの売上の切替日を決める</strong>
   <ol class="steps">
-    <li>「ネットの売上の切替日」で日付を選びます（今日より後の日は選べません）。</li>
+    <li>右の列の「ネットの売上の切替日」の <span class="btn">変える</span> を押し、日付を選びます（今日より後の日は選べません）。</li>
     <li><span class="btn">切替日を保存する</span> を押します。切替日から後のネットの売上が、受注から作り直されます。</li>
     <li>保存したら、<a href="#s-abc">ABC分析</a> と <a href="#s-forecast">予測と発注の提案</a> を、それぞれの画面で実行し直してください。</li>
   </ol>
 </div>
 <div class="card"><strong>取り込みを取り消す</strong>
   <ol class="steps">
-    <li><span class="btn">取り込みの記録</span> を押します。</li>
+    <li>右の列の「最近の取り込み」の <span class="btn">すべて見る →</span> を押します。</li>
     <li>取り消す取り込みの <span class="btn">取消</span> を押します（取り込んだ本人と社長だけ）。</li>
   </ol>
 </div>

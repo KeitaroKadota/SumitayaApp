@@ -1,6 +1,6 @@
 "use client";
 
-// G02 売上の取り込み(確認→登録)の画面の部品(A-01 EV-02・EV-03)。B-01 の CrossmallImportForm と同じ作り:
+// G02 売上の取り込み(確認→登録)の画面の部品(A-01 EV-02・EV-03。2026-12-22 に 02 G02 の見直しの形にした)。B-01 の CrossmallImportForm と同じ作り:
 // 確認は同じ画面に出し、選んだファイルはそのまま残す。「この内容で登録」でファイルをもう一度送り、サーバーが読み直して確かめる。
 // エラーの行は取り込まない(ほかの行は取り込める)。
 import { useRef, useState } from "react";
@@ -8,8 +8,6 @@ import { useRouter } from "next/navigation";
 import { Alert } from "@/components/Alert";
 import { Badge, type BadgeTone } from "@/components/Badge";
 import { Button } from "@/components/Button";
-import { Field } from "@/components/Field";
-import { RadioGroup } from "@/components/RadioGroup";
 import { formatDateShort, formatQuantity } from "@/utils/format";
 import type { SalesImportPreview, SalesImportResponse } from "./importTypes";
 
@@ -20,14 +18,60 @@ const STATUS: Record<string, { label: string; tone: BadgeTone }> = {
   add: { label: "追加", tone: "success" },
 };
 
-export function SalesImportForm({ kinds }: { kinds: { value: string; label: string }[] }) {
+// 取り込むもののカード(02 G02 の見直し。2026-12-22)。色は売上の一覧のグラフの販路の色と同じ(店舗 青・ネット 橙)
+export type ImportKindOption = { value: string; label: string; description: string; badge: string; tone: "store" | "net" };
+const KIND_TONES: Record<ImportKindOption["tone"], { color: string; tint: string; badge: string }> = {
+  store: { color: "#257de0", tint: "#EAF2FD", badge: "bg-[#257de0] text-white" },
+  net: { color: "#f47230", tint: "#FEF0E8", badge: "bg-[#F1F0EC] text-ink-muted" },
+};
+
+function StoreIcon({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 9l1.5-5h15L21 9" />
+      <path d="M4 9v11h16V9" />
+      <path d="M3 9h18" />
+      <path d="M9 20v-6h6v6" />
+    </svg>
+  );
+}
+function NetIcon({ color }: { color: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="13" rx="2" />
+      <path d="M8 21h8M12 17v4M7 9h4M7 12h7" />
+    </svg>
+  );
+}
+
+export function SalesImportForm({ kinds }: { kinds: ImportKindOption[] }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState(kinds[0]?.value ?? "");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [preview, setPreview] = useState<SalesImportPreview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState<"preview" | "apply" | null>(null);
+
+  // ファイルを選び直したら、確認をやり直す
+  const onFileChanged = () => {
+    setFileName(fileRef.current?.files?.[0]?.name ?? null);
+    setPreview(null);
+    setError(null);
+  };
+  // 点線の箱にファイルを落としたとき(1つ目だけ使う)
+  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    const files = e.dataTransfer.files;
+    if (!files.length || !fileRef.current) return;
+    const dt = new DataTransfer();
+    dt.items.add(files[0]);
+    fileRef.current.files = dt.files;
+    onFileChanged();
+  };
 
   const run = async (intent: "preview" | "apply") => {
     const file = fileRef.current?.files?.[0];
@@ -70,36 +114,95 @@ export function SalesImportForm({ kinds }: { kinds: { value: string; label: stri
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-        <RadioGroup
-          name="kind"
-          label="取り込むもの"
-          options={kinds}
-          value={kind}
-          onChange={(v) => {
-            setKind(v);
-            setPreview(null);
-          }}
-        />
-        <Field id="file" label="ファイル" required description="CSV（Shift_JIS または UTF-8、4MBまで）。数年分は1か月ずつに分けてください。">
-          <input
-            ref={fileRef}
-            id="file"
-            name="file"
-            type="file"
-            accept=".csv,.txt,text/csv"
-            className="min-h-11 text-base"
-            onChange={() => {
-              // ファイルを選び直したら、確認をやり直す
-              setPreview(null);
-              setError(null);
-            }}
-          />
-        </Field>
-        <div className="flex justify-end">
-          <Button disabled={busy !== null} onClick={() => run("preview")}>
-            {busy === "preview" ? "確認中…" : "内容を確認"}
-          </Button>
+      <section className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="bg-primary px-5 py-3 font-bold text-white">CSVを取り込む</h2>
+        <div className="flex flex-col gap-4 p-5">
+          <fieldset className="flex flex-col gap-2.5">
+            <legend className="mb-2.5 font-bold">取り込むもの</legend>
+            {kinds.map((k) => {
+              const t = KIND_TONES[k.tone];
+              const selected = kind === k.value;
+              return (
+                <label
+                  key={k.value}
+                  className="flex cursor-pointer items-start gap-3.5 rounded-lg border-2 px-4 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
+                  style={{ borderColor: selected ? t.color : "#D9D6CF", background: selected ? t.tint : "#FFFFFF" }}
+                >
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={k.value}
+                    checked={selected}
+                    onChange={() => {
+                      setKind(k.value);
+                      setPreview(null);
+                    }}
+                    className="mt-1 size-4"
+                    style={{ accentColor: t.color }}
+                  />
+                  <span
+                    className="inline-flex size-[42px] shrink-0 items-center justify-center rounded-lg border bg-surface"
+                    style={{ borderColor: t.color }}
+                  >
+                    {k.tone === "store" ? <StoreIcon color={t.color} /> : <NetIcon color={t.color} />}
+                  </span>
+                  <span className="flex flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-[15px] font-bold">{k.label}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${t.badge}`}>{k.badge}</span>
+                    </span>
+                    <span className="text-xs leading-relaxed text-ink-muted">{k.description}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="file" className="font-bold">
+              ファイル <span className="ml-1 rounded-full border border-danger px-1.5 text-[11px] font-normal text-danger">必須</span>
+            </label>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+              className={`flex flex-col items-center gap-2 rounded-lg border-2 border-dashed px-6 py-6 text-center ${
+                dragging ? "border-primary bg-primary-soft" : "border-[#9DB3D6] bg-[#F4F7FC]"
+              }`}
+            >
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1E3A6E" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 16V4" />
+                <path d="M7 9l5-5 5 5" />
+                <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+              </svg>
+              <div className="font-bold">ここにCSVファイルをドラッグ、または</div>
+              <input
+                ref={fileRef}
+                id="file"
+                name="file"
+                type="file"
+                accept=".csv,.txt,text/csv"
+                className="sr-only"
+                onChange={onFileChanged}
+              />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex min-h-10 items-center rounded-md border border-primary bg-surface px-4 font-bold text-primary hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                ファイルを選ぶ
+              </button>
+              <div className="text-sm">{fileName ? <span className="font-bold text-primary">選んだファイル: {fileName}</span> : <span className="text-ink-muted">まだ選んでいません</span>}</div>
+              <div className="text-xs text-ink-muted">CSV（Shift_JIS または UTF-8、4MBまで）。数年分は1か月ずつに分けてください。</div>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <Button disabled={busy !== null} onClick={() => run("preview")}>
+              {busy === "preview" ? "確認中…" : "内容を確認"}
+            </Button>
+          </div>
         </div>
       </section>
 

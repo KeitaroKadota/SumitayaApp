@@ -175,6 +175,22 @@ export const getSalesOverview = async (f: SalesFilter): Promise<SalesOverview> =
   };
 };
 
+// 店舗・ネット(店舗以外の販路をまとめる)ごとの、売上の最初と最後の日(02 G02 の見直しの「入っている売上の期間」。03 EV-01 手順3。2026-12-22)
+export type SalesGroupRange = { group: "store" | "net"; first: string; last: string };
+export const getSalesRangeByGroup = async (): Promise<SalesGroupRange[]> => {
+  const rows = await query(
+    (sql) => sql<{ g: "store" | "net"; first: string; last: string }[]>`
+      select case when channel = 'store' then 'store' else 'net' end as g,
+             min(sales_date)::text as first, max(sales_date)::text as last
+      from sales_daily group by 1`,
+    { timeoutMs: 30_000 }
+  );
+  return (["store", "net"] as const).flatMap((g) => {
+    const r = rows.find((x) => x.g === g);
+    return r ? [{ group: g, first: r.first, last: r.last }] : [];
+  });
+};
+
 // 売上の最初と最後の日(A-02・A-03 の画面にも出す)
 export const getSalesDateRange = async (): Promise<{ first: string | null; last: string | null }> => {
   const rows = await query(
