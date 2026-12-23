@@ -2007,31 +2007,33 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   特注の概算見積に使う単価（縫製・生地・名入れ・版代など）を、枚数の範囲ごとに登録する画面です。
   <ul>
-    <li>区分で絞り込み、「使わないものも出す」で使っていない行も表示できます。</li>
+    <li>区分のタブ（件数付き）で切り替え、「使わないものも出す」で使っていない行も表示できます。</li>
     <li><span class="btn">＋ 行を足す</span> で、区分・品目・名前・単位・枚数（から・まで）・単価（税抜）を入れて登録できます。</li>
     <li>同じ区分・品目・名前で、枚数の範囲ごとに行を分けられます。</li>
-    <li>名前を押すと編集できます。使わない行は「使う」を外します。</li>
+    <li>名前を押すと、右に入力欄が出て直せます。使わない行は「使う」を外します。</li>
     <li>ここの行は、<a href="#s-custom">特注</a> の選択肢と概算の計算に使われます。</li>
   </ul>
   <div>使える人：社長・店舗</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">概算の単価表（おおよその配置）</div><div class="body">
-  <span class="title">概算の単価表</span>　<span class="btn">＋ 行を足す</span>
-  <div class="box"><span class="mark">1</span>区分・使わないものも出す　<span class="btn">絞り込む</span></div>
+  <span class="title">概算の単価表</span>　<span class="btn">＋ 行を足す</span> <span class="btn">特注へ</span>
+  <div class="box"><span class="mark">1</span>区分のタブ（すべて・縫製・生地・名入れ・版代、件数付き）・使わないものも出す</div>
   <div class="box"><span class="mark">2</span>一覧（区分・品目・名前・単位・枚数・単価（税抜・円）・使う）</div>
+  <div class="box"><span class="mark">3</span>（右）行を直す・足す入力欄　<span class="btn">やめる</span> <span class="btn">保存する</span>／概算の計算のしかた</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
-  <tr><td class="n">2</td><td>単価の一覧です。同じ区分・品目・名前で、枚数の範囲ごとに行を分けられます。</td></tr>
+  <tr><td class="n">1</td><td>区分のタブです。数字はその区分の行の数です。</td></tr>
+  <tr><td class="n">2</td><td>単価の一覧です。同じ区分・品目・名前で、枚数の範囲ごとに行を分けられます。表は10行分の高さで中をスクロールします。</td></tr>
+  <tr><td class="n">3</td><td>名前を押す（または <span class="btn">＋ 行を足す</span> を押す）と、右に入力欄が出ます。その下に、概算の計算のしかたの説明があります。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>単価を登録する</strong>
   <ol class="steps">
     <li><span class="btn">＋ 行を足す</span> を押します。</li>
     <li>区分・品目（縫製では必須）・名前・単位・枚数（から・まで）・単価（税抜）を入れ、<span class="btn">保存する</span> を押します。</li>
-    <li>使わない行は「やめる」を選びます。</li>
+    <li>使わなくなった行は、名前を押して「使う」のチェックを外し、<span class="btn">保存する</span> を押します（<span class="btn">やめる</span> は入力をやめて閉じるボタンです）。</li>
   </ol>
 </div>
 <div class="note"><strong>注意</strong><br>今入っているのは仮の単価です。すみたや様の単価表をいただいたら、入れ替えます。</div>
