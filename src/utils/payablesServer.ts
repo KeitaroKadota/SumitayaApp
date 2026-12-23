@@ -282,6 +282,61 @@ export const countPayablesByTab = async (): Promise<Record<PayableTab, number>> 
   };
 };
 
+// 一覧のタイル(2026-12-23 G01 の見直し 案1)。絞り込みに関係なく全体の数。月は日本時間。
+// 支払予定は G04 と同じく、支払予定・確認待ちで支払予定日がその月のもの(取消は数えない)
+export type PayableOverview = {
+  review: number;
+  reviewDifference: number;
+  reviewNoData: number;
+  reviewUndated: number;
+  thisMonthCount: number;
+  thisMonthAmount: number;
+  thisMonthReview: number;
+  nextMonthCount: number;
+  nextMonthAmount: number;
+  registered: number;
+  aiRead: number;
+};
+
+export const getPayableOverview = async (): Promise<PayableOverview> => {
+  const [r] = await query(
+    (sql) => sql<PayableOverview[]>`
+      with m as (
+        select date_trunc('month', now() at time zone 'Asia/Tokyo')::date as this_start,
+               (date_trunc('month', now() at time zone 'Asia/Tokyo') + interval '1 month')::date as next_start,
+               (date_trunc('month', now() at time zone 'Asia/Tokyo') + interval '2 month')::date as after_start
+      )
+      select
+        count(*) filter (where r.status in ('needs_review', 'reading'))::int as review,
+        count(*) filter (where r.status in ('needs_review', 'reading') and r.match_result = 'difference')::int as "reviewDifference",
+        count(*) filter (where r.status in ('needs_review', 'reading') and r.match_result = 'no_data')::int as "reviewNoData",
+        count(*) filter (where r.status in ('needs_review', 'reading') and r.due_on is null)::int as "reviewUndated",
+        count(*) filter (where r.status in ('scheduled', 'needs_review') and r.due_on >= m.this_start and r.due_on < m.next_start)::int as "thisMonthCount",
+        coalesce(sum(r.amount_due) filter (where r.status in ('scheduled', 'needs_review') and r.due_on >= m.this_start and r.due_on < m.next_start), 0)::int as "thisMonthAmount",
+        count(*) filter (where r.status = 'needs_review' and r.due_on >= m.this_start and r.due_on < m.next_start)::int as "thisMonthReview",
+        count(*) filter (where r.status in ('scheduled', 'needs_review') and r.due_on >= m.next_start and r.due_on < m.after_start)::int as "nextMonthCount",
+        coalesce(sum(r.amount_due) filter (where r.status in ('scheduled', 'needs_review') and r.due_on >= m.next_start and r.due_on < m.after_start), 0)::int as "nextMonthAmount",
+        count(*) filter (where (r.created_at at time zone 'Asia/Tokyo')::date >= m.this_start)::int as registered,
+        count(*) filter (where (r.created_at at time zone 'Asia/Tokyo')::date >= m.this_start and r.ai_raw is not null)::int as "aiRead"
+      from received_invoices r cross join m`
+  );
+  return (
+    r ?? {
+      review: 0,
+      reviewDifference: 0,
+      reviewNoData: 0,
+      reviewUndated: 0,
+      thisMonthCount: 0,
+      thisMonthAmount: 0,
+      thisMonthReview: 0,
+      nextMonthCount: 0,
+      nextMonthAmount: 0,
+      registered: 0,
+      aiRead: 0,
+    }
+  );
+};
+
 // ---- EV-11 支払予定 ----
 
 export const listScheduleOfMonth = async (

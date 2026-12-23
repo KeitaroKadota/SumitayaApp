@@ -16,20 +16,18 @@ import {
 } from "@/utils/payables";
 import { assessPayable, getPayable, isPayableId, payableUrl, type Assessment } from "@/utils/payablesServer";
 import { getSignedUrls } from "@/utils/storage";
-import { AiDraft } from "@/components/AiDraft";
+import { AiBadge } from "@/components/AiDraft";
 import { Alert } from "@/components/Alert";
 import { Badge } from "@/components/Badge";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
-import { Field } from "@/components/Field";
-import { BackLink } from "@/components/LinkButton";
-import { TextInput } from "@/components/TextInput";
+import { LinkButton } from "@/components/LinkButton";
 import {
   approveReceivedInvoiceDifference,
   cancelReceivedInvoice,
   rereadReceivedInvoice,
   saveReceivedInvoice,
 } from "../actions";
-import { LINE_MATCH_TONES, LIST_URL, MATCH_TONES, STATUS_TONES } from "../payablesView";
+import { LINE_MATCH_TONES, LIST_URL, MATCH_TONES, SCHEDULE_URL, STATUS_TONES } from "../payablesView";
 import { FileViewer } from "./FileViewer";
 import { ReviewForm, type ReviewLine } from "./ReviewForm";
 
@@ -180,37 +178,69 @@ export default async function PayableDetailPage({ params, searchParams }: PagePr
       : null;
   const showSchedule = invoice.status === "reading" || invoice.status === "needs_review";
 
-  const form = (
-    <ReviewForm
-      key={invoice.version}
-      action={saveReceivedInvoice.bind(null, invoice.id)}
-      approveAction={approveReceivedInvoiceDifference.bind(null, invoice.id)}
-      initialValues={initialValues}
-      initialLines={initialLines}
-      slipOnly={slipOnly}
-      suppliers={suppliers}
-      flags={!reviewed && assessment?.ai ? assessment.ai.flags : []}
-      version={invoice.version}
-      readOnly={readOnly}
-      dueNote={dueNote}
-      canSchedule={blockers.length === 0}
-      blockers={blockers}
-      showSchedule={showSchedule}
-      totals={totals}
-    />
+  const photo = (
+    <section className="overflow-hidden rounded-lg border border-line bg-surface">
+      <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+        <span>請求書の写真</span>
+        {invoice.fileName && <span className="truncate text-xs font-normal opacity-90">{invoice.fileName}</span>}
+      </h2>
+      <div className="p-3">
+        {invoice.fileId ? (
+          <FileViewer url={fileUrl} contentType={invoice.fileContentType} name={invoice.fileName} />
+        ) : (
+          <p className="rounded-md border border-line bg-canvas p-4 text-sm text-ink-muted">ファイルはありません（手入力）。</p>
+        )}
+      </div>
+    </section>
   );
+  const topNote =
+    !reviewed && invoice.aiRaw !== null && invoice.status !== "cancelled" ? (
+      <p className="flex flex-wrap items-center gap-2 rounded-lg border-l-4 border-ai bg-ai-soft px-4 py-2.5 text-sm">
+        <AiBadge />
+        AI が読み取った結果です。写真と見比べて、違うところを直してください。（読み取り: {formatDateTime(invoice.createdAt)}）
+      </p>
+    ) : reviewed && invoice.reviewedAt ? (
+      <p>
+        <Badge tone="success">
+          確認済み（{invoice.reviewedByName ?? "−"}・{formatDateTime(invoice.reviewedAt)}）
+        </Badge>
+      </p>
+    ) : null;
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href={LIST_URL} label="一覧へ" />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">請求書の確認</h1>
-        <span className={invoice.status === "cancelled" ? "line-through" : ""}>
-          <Badge tone={STATUS_TONES[invoice.status]}>{PAYABLE_STATUSES[invoice.status]}</Badge>
-        </span>
-        {assessment && <Badge tone={MATCH_TONES[assessment.match.matchResult]}>突合: {MATCH_RESULTS[assessment.match.matchResult]}</Badge>}
+      {/* 2026-12-23 G03 の見直し(案2): 見出しの下にボタン。確認が必要な点は全幅。写真と基本・金額を横に、明細は下に全幅 */}
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold break-words">
+            {invoice.payeeName ?? invoice.supplierName ?? "請求書の確認"}
+            {invoice.periodEnd ? `　${formatDateShort(invoice.periodEnd)} 締め` : ""}
+          </h1>
+          <span className={invoice.status === "cancelled" ? "line-through" : ""}>
+            <Badge tone={STATUS_TONES[invoice.status]}>{PAYABLE_STATUSES[invoice.status]}</Badge>
+          </span>
+          {assessment && <Badge tone={MATCH_TONES[assessment.match.matchResult]}>突合: {MATCH_RESULTS[assessment.match.matchResult]}</Badge>}
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <LinkButton href={LIST_URL}>受け取った請求書の一覧へ</LinkButton>
+          <LinkButton href={SCHEDULE_URL}>支払予定</LinkButton>
+          {invoice.fileId && showSchedule && (
+            <form action={rereadReceivedInvoice.bind(null, invoice.id)}>
+              <input type="hidden" name="version" value={invoice.version} />
+              <ConfirmSubmitButton
+                variant="secondary"
+                confirmMessage="この内容は読み取り直した結果で置き換わります。よいですか？"
+                pendingText="読み取り中…"
+              >
+                読み取り直す
+              </ConfirmSubmitButton>
+            </form>
+          )}
+          <span className="text-xs text-ink-muted">
+            登録: {formatDate(invoice.createdAt)}
+          </span>
+        </div>
       </div>
       {done && <Alert tone="success">{done}</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
@@ -247,70 +277,26 @@ export default async function PayableDetailPage({ params, searchParams }: PagePr
         </ul>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-2">
-          <h2 className="font-bold">請求書の画像</h2>
-          {invoice.fileId ? (
-            <FileViewer url={fileUrl} contentType={invoice.fileContentType} name={invoice.fileName} />
-          ) : (
-            <p className="rounded-md border border-line bg-canvas p-4 text-sm text-ink-muted">ファイルはありません（手入力）。</p>
-          )}
-          {invoice.fileId && showSchedule && (
-            <form action={rereadReceivedInvoice.bind(null, invoice.id)}>
-              <input type="hidden" name="version" value={invoice.version} />
-              <ConfirmSubmitButton
-                variant="secondary"
-                confirmMessage="この内容は読み取り直した結果で置き換わります。よいですか？"
-                pendingText="読み取り中…"
-              >
-                読み取り直す
-              </ConfirmSubmitButton>
-            </form>
-          )}
-        </section>
-
-        <section className="flex min-w-0 flex-col gap-2">
-          {!reviewed && invoice.aiRaw !== null && invoice.status !== "cancelled" ? (
-            <AiDraft title="読み取り結果" createdAt={invoice.createdAt}>
-              {form}
-            </AiDraft>
-          ) : (
-            <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-              {reviewed && invoice.reviewedAt && (
-                <p>
-                  <Badge tone="success">
-                    確認済み（{invoice.reviewedByName ?? "−"}・{formatDateTime(invoice.reviewedAt)}）
-                  </Badge>
-                </p>
-              )}
-              {form}
-            </div>
-          )}
-          <p className="text-xs text-ink-muted">
-            登録: {formatDate(invoice.createdAt)}
-            {invoice.fileName ? `　ファイル: ${invoice.fileName}` : ""}
-          </p>
-        </section>
-      </div>
-
-      {invoice.status !== "cancelled" && (
-        <form action={cancelReceivedInvoice.bind(null, invoice.id)} className="flex flex-wrap items-end gap-3 rounded-lg border border-line bg-surface p-4">
-          <input type="hidden" name="version" value={invoice.version} />
-          <Field id="cancel_reason" label="取り消す理由" required>
-            <TextInput
-              id="cancel_reason"
-              name="cancel_reason"
-              required
-              maxLength={PAYABLE_LIMITS.cancelReason}
-              placeholder="例: 二重に登録したため"
-              className="w-80"
-            />
-          </Field>
-          <ConfirmSubmitButton confirmMessage="この請求書を取り消してよいですか？支払予定から外れます。" pendingText="取消中…">
-            取り消す
-          </ConfirmSubmitButton>
-        </form>
-      )}
+      <ReviewForm
+        key={invoice.version}
+        action={saveReceivedInvoice.bind(null, invoice.id)}
+        approveAction={approveReceivedInvoiceDifference.bind(null, invoice.id)}
+        cancelAction={cancelReceivedInvoice.bind(null, invoice.id)}
+        photo={photo}
+        topNote={topNote}
+        initialValues={initialValues}
+        initialLines={initialLines}
+        slipOnly={slipOnly}
+        suppliers={suppliers}
+        flags={!reviewed && assessment?.ai ? assessment.ai.flags : []}
+        version={invoice.version}
+        readOnly={readOnly}
+        dueNote={dueNote}
+        canSchedule={blockers.length === 0}
+        blockers={blockers}
+        showSchedule={showSchedule}
+        totals={totals}
+      />
     </div>
   );
 }

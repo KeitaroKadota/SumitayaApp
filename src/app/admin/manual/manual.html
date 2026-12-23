@@ -2161,33 +2161,34 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   仕入先などから届いた請求書をAIで読み取り、検収の記録と照らし合わせて確かめ、支払予定にします。請求書が届いたときに使います。
   <ul>
-    <li>一覧は状態（確認待ち・支払予定・取消・すべて）で切り替え、仕入先・請求の日付・ご請求額で絞り込めます。</li>
+    <li>一覧の上の数字で、確認待ち（差異・データなし・日付未定の内訳）・今月と来月の支払予定（件数と金額）・今月の登録の件数が分かります。</li>
+    <li>一覧は状態のタブ（確認待ち・支払予定・取消・すべて）で切り替え、仕入先・請求日・ご請求額で絞り込めます。</li>
     <li><span class="btn">請求書を登録する</span> から請求書の写真かPDFを登録し、AIで読み取れます。AIを使わずに手で入力することもできます。</li>
     <li>請求書の画像を拡大・回転しながら、読み取り結果と見比べて直せます。<span class="btn">読み取り直す</span> でもう一度読み取れます。</li>
     <li>仕入れの請求書は、明細を <a href="#s-receiving">検収</a> の記録と比べた結果（一致・金額差異・単価差異など）が出ます。正しい差は <span class="btn">差異を認める</span> で認めます。</li>
     <li>「⚠ 要確認」「⚠ 登録番号なし（インボイスでない可能性）」の印で、確かめる点が分かります。</li>
     <li><span class="btn">確認して支払予定にする</span> を押すと <a href="#s-schedule">支払予定</a> に載ります。</li>
-    <li>二重に登録したときなどは、理由を入れて <span class="btn">取り消す</span> を押します。</li>
+    <li>二重に登録したときなどは、下の帯の <span class="btn">取り消す…</span> から理由を入れて <span class="btn">取り消す</span> を押します。</li>
   </ul>
   <div>使える人：社長・経理</div>
   <div>自動で行われること：「登録して読み取る」を押すとAIが請求書を読み取り、検収との突合と支払予定日の計算を行います（銀行の休日は前倒し）。確認待ちになると「受け取った請求書の確認」のタスクが届き、支払予定にする・取り消すと自動で完了します。</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">請求書の確認（おおよその配置）</div><div class="body">
-  <span class="title">受け取った請求書</span>　<span class="btn">請求書を登録する</span>　<span class="btn">支払予定を見る</span>
+  <span class="title">請求元　締め日</span><br><span class="btn">受け取った請求書の一覧へ</span> <span class="btn">支払予定</span> <span class="btn">読み取り直す</span>
   <div class="cols">
-    <div class="box"><span class="mark">1</span>請求書の画像（拡大・回転）<br><span class="btn">読み取り直す</span></div>
-    <div class="box"><span class="mark">2</span>種類・仕入先・請求元・登録番号・請求書番号・請求日・締め日<br>税率ごとの金額・今回ご請求額・支払予定日・支払方法・振込先</div>
+    <div class="box"><span class="mark">1</span>請求書の写真（拡大・回転）</div>
+    <div class="box"><span class="mark">2</span>請求元・日付（種類・仕入先・請求元・登録番号・請求書番号・請求日・請求の期間）<br>金額・支払予定日（税率ごとの金額・今回ご請求額・支払予定日・支払方法・振込先）</div>
   </div>
-  <div class="box"><span class="mark">3</span>明細と突合（検収との比べ）<span class="btn">差異を認める</span> <span class="btn">行を足す</span></div>
-  <div class="box"><span class="mark">4</span>確認のメモ　<span class="btn">保存する</span>　<span class="btn">確認して支払予定にする</span>　<span class="btn">取り消す</span></div>
+  <div class="box"><span class="mark">3</span>明細と突合（検収との比べ）<span class="btn">差異を認める</span> <span class="btn">行を足す</span>／確認のメモ</div>
+  <div class="box"><span class="mark">4</span>下に固定の帯：<span class="btn">取り消す…</span>　<span class="btn">保存する</span>　<span class="btn">確認して支払予定にする</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
   <tr><td class="n">1</td><td>請求書のファイルです。</td></tr>
   <tr><td class="n">2</td><td>読み取り結果です。「⚠ 要確認」の項目、「⚠ 登録番号なし（インボイスでない可能性）」に気を付けてください。</td></tr>
   <tr><td class="n">3</td><td>仕入れの請求書の明細を、検収の記録と比べた結果（一致・金額差異・単価差異・検収なし・差異を認めた）です。</td></tr>
-  <tr><td class="n">4</td><td>確認の操作です。一覧では状態（確認待ち・支払予定・取消）・仕入先・日付・金額で絞り込めます。</td></tr>
+  <tr><td class="n">4</td><td>確認の操作です。画面をスクロールしても下に残ります。支払予定にできないときは、直す点がここに出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>請求書を登録して支払予定にする</strong>
@@ -2214,7 +2215,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
     <dt>確かめかた</dt><dd>画像と見比べ、金額・支払予定日・振込先を確かめてください。<strong>「確認して支払予定にする」を押すまで、支払予定にはなりません。</strong>AIで作れなかったときは「手で入力してください」と出ます。</dd>
   </dl>
 </div>
-<div class="note"><strong>注意</strong><br>複数ページの請求書は、PDFにまとめてから登録してください。二重に登録したときなどは、理由を入れて <span class="btn">取り消す</span> を押します。</div>
+<div class="note"><strong>注意</strong><br>複数ページの請求書は、PDFにまとめてから登録してください。二重に登録したときなどは、下の帯の <span class="btn">取り消す…</span> から理由を入れて <span class="btn">取り消す</span> を押します。</div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>
   <ul>
     <li>登録して確認待ちになると → 受け取った請求書を使える方に「受け取った請求書の確認」のタスクが届き、支払予定にする・取り消すと自動で完了します。</li>

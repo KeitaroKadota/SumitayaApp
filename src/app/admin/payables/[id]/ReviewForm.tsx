@@ -9,6 +9,7 @@ import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/Alert";
 import { Badge, type BadgeTone } from "@/components/Badge";
 import { Button, buttonClassName } from "@/components/Button";
+import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { Field, fieldDescribedBy } from "@/components/Field";
 import { RadioGroup } from "@/components/RadioGroup";
 import { Select } from "@/components/Select";
@@ -80,9 +81,25 @@ function IntentButton({
   );
 }
 
+// 藍の帯のカード(2026-12-23 G03 の見直し 案2)
+function Band({ title, right, children }: { title: string; right?: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-lg border border-line bg-surface">
+      <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+        <span>{title}</span>
+        {right && <span className="text-xs font-normal opacity-90">{right}</span>}
+      </h2>
+      <div className="flex flex-col gap-3 p-4">{children}</div>
+    </section>
+  );
+}
+
 export function ReviewForm({
   action,
   approveAction,
+  cancelAction,
+  photo,
+  topNote,
   initialValues,
   initialLines,
   slipOnly,
@@ -98,6 +115,12 @@ export function ReviewForm({
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   approveAction: (formData: FormData) => Promise<void>;
+  // 取消(EV-10)。下の帯の小窓から送る
+  cancelAction: (formData: FormData) => Promise<void>;
+  // 左上の請求書の写真(フォームを含めないこと)
+  photo: React.ReactNode;
+  // 上に出す「AIの案」「確認済み」の知らせ
+  topNote?: React.ReactNode;
   initialValues: Record<string, string>;
   initialLines: ReviewLine[];
   slipOnly: SlipOnlyRow[];
@@ -117,6 +140,7 @@ export function ReviewForm({
   const [state, formAction] = useActionState(action, { errors: {}, formError: null, values: initialValues });
   const [vals, setVals] = useState<Record<string, string>>(initialValues);
   const [lines, setLines] = useState<ReviewLine[]>(initialLines);
+  const [cancelOpen, setCancelOpen] = useState(false);
   const e = state.errors;
   const flagSet = new Set(flags);
   const set = (name: string, value: string) => setVals((prev) => ({ ...prev, [name]: value }));
@@ -195,11 +219,17 @@ export function ReviewForm({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* 2026-12-23 G03 の見直し(案2): 上に写真と「請求元・日付」「金額・支払予定日」を横に並べ、下に明細と突合・確認のメモを全幅。操作は下に固定 */}
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="version" value={version} />
         <input type="hidden" name="line_count" value={lines.length} />
         {state.formError && <Alert tone="error">{state.formError}</Alert>}
+        {topNote}
 
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-2 lg:max-w-[440px]">{photo}</div>
+          <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
+        <Band title="請求元・日付">
         <RadioGroup
           name="kind"
           label="種類"
@@ -235,7 +265,9 @@ export function ReviewForm({
           {text("period_start", "請求の期間（開始）", { type: "date" })}
           {text("period_end", "請求の期間（締め日）", { type: "date" })}
         </div>
+        </Band>
 
+        <Band title="金額・支払予定日">
         <div className="grid gap-3 sm:grid-cols-2">
           {text("subtotal_10", "10％対象（税抜・円）", { numeric: true })}
           {text("tax_10", "10％の消費税（円）", { numeric: true })}
@@ -282,10 +314,12 @@ export function ReviewForm({
           </Field>
           {text("transfer_to", "振込先", { maxLength: PAYABLE_LIMITS.transferTo })}
         </div>
+        </Band>
+          </div>
+        </div>
 
-        {/* 明細と突合 */}
-        <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-          <h2 className="font-bold">明細と突合</h2>
+        {/* 明細と突合(全幅) */}
+        <Band title="明細と突合" right={`${lines.length}行`}>
           {lineErrors.length > 0 && (
             <ul className="text-sm text-danger">
               {lineErrors.map(([k, msg]) => (
@@ -427,23 +461,79 @@ export function ReviewForm({
             </div>
           )}
           {totals && <p className="text-sm tabular-nums">{totals}</p>}
-        </section>
+        </Band>
 
-        <Field id="p_review_note" label="確認のメモ" error={e.review_note}>
-          <TextArea
-            id="p_review_note"
-            name="review_note"
-            value={vals.review_note ?? ""}
-            onChange={(ev) => set("review_note", ev.currentTarget.value)}
-            maxLength={PAYABLE_LIMITS.note}
-            disabled={readOnly}
-            placeholder="例: 10/28分は来月請求と電話で確認"
-          />
-        </Field>
+        <Band title="確認のメモ">
+          <Field id="p_review_note" label="確認のメモ" error={e.review_note}>
+            <TextArea
+              id="p_review_note"
+              name="review_note"
+              value={vals.review_note ?? ""}
+              onChange={(ev) => set("review_note", ev.currentTarget.value)}
+              maxLength={PAYABLE_LIMITS.note}
+              disabled={readOnly}
+              placeholder="例: 10/28分は来月請求と電話で確認"
+            />
+          </Field>
+        </Band>
 
+        {/* 操作は下に固定の帯(取消は上向きの小窓。取消のフォームは外に置き、form 属性で送る) */}
         {!readOnly && (
-          <div className="flex flex-col items-end gap-2">
-            <div className="flex flex-wrap justify-end gap-2">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+            {showSchedule && blockers.length > 0 ? (
+              <div className="min-w-0 flex-1 text-sm text-warning">
+                <p className="font-bold">⚠ 支払予定にするには、次を直して「保存する」を押してください</p>
+                <ul className="list-disc pl-5 text-ink-muted">
+                  {blockers.map((b) => (
+                    <li key={b}>{b}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="flex-1" />
+            )}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-expanded={cancelOpen}
+                  aria-controls="payable-cancel-panel"
+                  onClick={() => setCancelOpen((v) => !v)}
+                  className={buttonClassName("secondary")}
+                >
+                  取り消す…
+                </button>
+                {cancelOpen && (
+                  <div
+                    id="payable-cancel-panel"
+                    role="region"
+                    aria-label="請求書を取り消す"
+                    className="absolute right-0 bottom-full z-20 mb-2 flex w-[min(420px,calc(100vw-2rem))] flex-col gap-2 rounded-lg border border-line-strong bg-surface p-3.5 text-sm shadow-lg"
+                  >
+                    <label htmlFor="cancel_reason" className="font-bold">
+                      取り消す理由（必須）
+                    </label>
+                    <TextInput
+                      id="cancel_reason"
+                      name="cancel_reason"
+                      form="payable-cancel"
+                      required
+                      maxLength={PAYABLE_LIMITS.cancelReason}
+                      placeholder="例: 二重に登録したため"
+                    />
+                    <p className="text-xs text-ink-muted">取り消すと、支払予定から外れます。記録は残ります。</p>
+                    <div className="flex justify-end">
+                      <ConfirmSubmitButton
+                        form="payable-cancel"
+                        confirmMessage="この請求書を取り消してよいですか？支払予定から外れます。"
+                        pendingText="取消中…"
+                      >
+                        取り消す
+                      </ConfirmSubmitButton>
+                    </div>
+                  </div>
+                )}
+              </div>
               <IntentButton intent="save" variant="secondary" pendingText="保存中…">
                 保存する
               </IntentButton>
@@ -453,19 +543,16 @@ export function ReviewForm({
                 </IntentButton>
               )}
             </div>
-            {showSchedule && blockers.length > 0 && (
-              <div className="max-w-xl text-sm text-ink-muted">
-                <p>支払予定にするには、次を直して「保存する」を押してください:</p>
-                <ul className="list-disc pl-5">
-                  {blockers.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </div>
         )}
       </form>
+
+      {/* 取消(EV-10)のフォーム。欄とボタンは下の帯の小窓に form 属性で置いている */}
+      {!readOnly && (
+        <form id="payable-cancel" action={cancelAction} className="hidden">
+          <input type="hidden" name="version" value={version} />
+        </form>
+      )}
 
       {/* 差異を認める(EV-08)の小さなフォーム。中身の欄は表の中に form 属性で置いている */}
       {lines
