@@ -2231,11 +2231,12 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h2>支払予定</h2>
 <div class="card lead">
   <strong>この画面でできること</strong>
-  支払予定日がその月にある請求書を、支払日ごとにまとめて一覧にします。月の支払の準備をするときに使います。
+  支払予定日がその月にある請求書を、カレンダーで支払日ごとにまとめて見る画面です。月の支払の準備をするときに使います。
   <ul>
-    <li><span class="btn">前の月</span>・<span class="btn">次の月</span> で月を切り替えられます。</li>
-    <li>支払日ごとに、請求元・ご請求額（税込）・支払方法・振込先・状態と、その日の件数・合計が出ます。</li>
-    <li>上に、その月の支払予定の件数・合計と、そのうち確認待ちの件数・合計が出ます。</li>
+    <li><span class="btn">‹ 前の月</span>・<span class="btn">次の月 ›</span>・<span class="btn">今月</span> で月を切り替えられます。</li>
+    <li>カレンダーの支払がある日に、その日の合計金額・件数・確認待ちの数が出ます。赤い日は銀行の休日です。</li>
+    <li>日を押すと、その日の請求元・ご請求額（税込）・支払方法・振込先・状態が下に出ます（初めは、今日より後で最初の支払日）。</li>
+    <li>カレンダーの上の帯に、その月の支払予定の件数・合計と、そのうち確認待ちの件数・合計が出ます。</li>
     <li>確認待ちの請求書も、支払予定日が決まっていれば出ます（状態で見分けられます）。</li>
     <li>支払予定日がまだ決まっていない請求書は「支払予定日が未定」にまとめて出ます。</li>
     <li>請求元の名前を押すと、<a href="#s-payables">受け取った請求書</a> のその請求書が開きます。直すときはそちらで直します。</li>
@@ -2244,18 +2245,22 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">支払予定（おおよその配置）</div><div class="body">
-  <span class="title">支払予定</span>　<span class="btn">前の月</span>　<span class="btn">次の月</span>
-  <div class="box"><span class="mark">1</span>一覧（支払日・請求元・ご請求額（税込）・支払方法・振込先・状態）と合計</div>
+  <span class="title">支払予定</span><br><span class="btn">‹ 前の月</span>　2026年12月　<span class="btn">次の月 ›</span>
+  <div class="box"><span class="mark">1</span>カレンダー（支払がある日に合計・件数・確認待ちの数）</div>
+  <div class="box"><span class="mark">2</span>押した日の請求書（請求元・ご請求額（税込）・支払方法・振込先・状態）</div>
+  <div class="box"><span class="mark">3</span>支払予定日が未定の請求書</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>その月の支払予定と合計です。</td></tr>
+  <tr><td class="n">1</td><td>その月の支払予定です。日を押すと、下にその日の請求書が出ます。</td></tr>
+  <tr><td class="n">2</td><td>選んだ日の請求書と合計です。</td></tr>
+  <tr><td class="n">3</td><td>支払予定日が決まっていない確認待ちの請求書です。受け取った請求書の画面で支払予定日を入れるか、仕入先の締め日・支払日を登録してください。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>月の支払を確かめる</strong>
   <ol class="steps">
-    <li><span class="btn">前の月</span>・<span class="btn">次の月</span> で月を切り替えます。</li>
-    <li>支払日・振込先を見て、支払の準備をします。</li>
+    <li><span class="btn">‹ 前の月</span>・<span class="btn">次の月 ›</span> で月を切り替えます。</li>
+    <li>カレンダーで支払日を押し、振込先・金額を見て、支払の準備をします。確認待ちがある日は、支払日までに受け取った請求書の画面で確認します。</li>
   </ol>
 </div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>
