@@ -171,6 +171,16 @@ export type StocktakeRow = {
   note: string | null;
 };
 
+// G01 のタイル(2026-12-23 G01 の見直し): ネットの在庫のうち、一度も数えていない品数と全体の品数
+export const countNeverCounted = async (): Promise<{ never: number; total: number }> => {
+  const [r] = await query(
+    (sql) => sql<{ never: number; total: number }[]>`
+      select count(*) filter (where last_counted_at is null)::int as never, count(*)::int as total
+      from inventory_levels where location_code = ${LOCATION}`
+  );
+  return r ?? { never: 0, total: 0 };
+};
+
 // 一番新しい回(無ければ null)と、その回の対象
 export const getLatestRound = async (): Promise<{ roundStart: string; rows: StocktakeRow[] } | null> => {
   const [latest] = await query(
