@@ -1925,7 +1925,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   法被などの特注の相談を「案件」として管理し、足りない仕様の聞き返し、概算見積、工場への見積依頼、受注・失注の記録を行う画面です。
   <ul>
-    <li>一覧では状態（初めは進行中のもの）で絞り込み、団体名・番号で検索できます。</li>
+    <li>一覧では上のタイルで件数を見て、状態のタブ（初めは進行中のもの）で切り替え、団体名・番号で検索できます。</li>
     <li>案件は <a href="#s-inquiries">問い合わせ</a> から作り、AIが抜き出した仕様が入ります。確かめて <span class="btn">仕様を保存</span> で直せます。お客様の新しい返事にある仕様も取り込めます。</li>
     <li>足りない項目を表示し、<span class="btn">AIで聞き返しの案を作る</span> か <span class="btn">ひな形で案を作る</span> で聞き返しの文を作れます。</li>
     <li><span class="btn">概算を計算</span> で <a href="#s-price">単価表</a> から概算（税込）を出し、AIまたはひな形で概算の案内文を作れます。案は元の問い合わせの返信欄に入ります。</li>
@@ -1937,20 +1937,21 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">特注の案件（おおよその配置）</div><div class="body">
-  <span class="title">特注の案件</span>　担当 <span class="btn">保存する</span>　<span class="btn">開く</span>（元の問い合わせ）
-  <div class="box"><span class="mark">1</span>仕様：団体名・ご担当・連絡先／希望の商品・デザイン・サイズと数量・納期／生地・名入れ　<span class="btn">仕様を保存</span></div>
-  <div class="box"><span class="mark">2</span>足りない項目　<span class="btn">AIで聞き返しの案を作る</span>　<span class="btn">ひな形で案を作る</span></div>
-  <div class="box"><span class="mark">3</span>概算（枚・回・小計・消費税・合計）　<span class="btn">概算を計算</span>　<span class="btn">AIで概算の案内の案を作る</span>　<span class="btn">ひな形で概算の案を作る</span></div>
-  <div class="box"><span class="mark">4</span>工場への見積依頼　<span class="btn">依頼の仕様を出す・印刷</span>　<span class="btn">工場に依頼したことを記録</span></div>
-  <div class="box"><span class="mark">5</span>結果　<span class="btn">受注にする</span>　<span class="btn">失注にする</span>　<span class="btn">取消にする</span></div>
+  <span class="title">特注の案件</span>　<span class="btn">特注の一覧へ</span> <span class="btn">元の問い合わせを開く</span> <span class="btn">依頼の仕様を出す・印刷</span>　…　担当
+  <div class="box">進み具合：聞き取り → 概算 → 工場に依頼 → 受注</div>
+  <div class="box"><span class="mark">1</span>（左）仕様：団体名・ご担当・連絡先／希望の商品・デザイン・サイズと数量・納期／生地・名入れ　<span class="btn">仕様を保存</span></div>
+  <div class="box"><span class="mark">2</span>（右）① 足りない項目と聞き返し　<span class="btn">AIで聞き返しの案を作る</span>　<span class="btn">ひな形で案を作る</span></div>
+  <div class="box"><span class="mark">3</span>② 概算（枚・回・小計・消費税・合計）　<span class="btn">概算を計算</span>　<span class="btn">AIで概算の案内の案を作る</span>　<span class="btn">ひな形で概算の案を作る</span></div>
+  <div class="box"><span class="mark">4</span>③ 工場への見積依頼　<span class="btn">工場に依頼したことを記録</span></div>
+  <div class="box"><span class="mark">5</span>（下に固定）結果　<span class="btn">受注にする</span>　<span class="btn">失注にする</span>　<span class="btn">取消にする</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
   <tr><td class="n">1</td><td>案件の仕様です。AIが問い合わせから抜き出した値が入っています。</td></tr>
   <tr><td class="n">2</td><td>見積に必ず聞く項目（希望の商品・デザイン・数量・サイズ・納期）のうち、足りないものです。</td></tr>
   <tr><td class="n">3</td><td>単価表から計算した概算です。</td></tr>
-  <tr><td class="n">4</td><td>工場に見積を頼むときの印刷と記録です。</td></tr>
-  <tr><td class="n">5</td><td>案件の結果です。一覧（<span class="path">問い合わせ ＞ 特注</span>）は状態・団体名・番号で絞り込めます。</td></tr>
+  <tr><td class="n">4</td><td>工場に見積を頼んだことの記録です。依頼の仕様の印刷は、見出しの下の <span class="btn">依頼の仕様を出す・印刷</span> から出します。</td></tr>
+  <tr><td class="n">5</td><td>画面の下に固定された、案件の結果のボタンです。一覧（<span class="path">問い合わせ ＞ 特注</span>）は状態のタブと、団体名・番号の検索で絞り込めます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>案件を作って聞き返す</strong>

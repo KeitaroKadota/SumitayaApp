@@ -143,7 +143,8 @@ export const findQuoteByInquiry = async (rootInquiryId: string): Promise<CustomQ
 
 // ---- EV-04 一覧(G02) ----
 
-export type QuoteFilter = { status: "open" | "all" | CustomQuoteStatus; q: string };
+// "closed" は失注・取消(2026-12-23 G02 の見直しのタブ)
+export type QuoteFilter = { status: "open" | "closed" | "all" | CustomQuoteStatus; q: string };
 
 export const listQuotes = async (filter: QuoteFilter, page: number): Promise<{ total: number; items: CustomQuote[] }> => {
   const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
@@ -152,9 +153,11 @@ export const listQuotes = async (filter: QuoteFilter, page: number): Promise<{ t
     ${
       filter.status === "open"
         ? sql`and q.status in ('hearing', 'estimated', 'factory_requested')`
-        : filter.status === "all"
-          ? sql``
-          : sql`and q.status = ${filter.status}`
+        : filter.status === "closed"
+          ? sql`and q.status in ('lost', 'cancelled')`
+          : filter.status === "all"
+            ? sql``
+            : sql`and q.status = ${filter.status}`
     }
     ${like ? sql`and (q.organization_name ilike ${like} or q.quote_number ilike ${like})` : sql``}`;
   const [{ total }] = await query(
@@ -168,6 +171,31 @@ export const listQuotes = async (filter: QuoteFilter, page: number): Promise<{ t
       limit ${QUOTE_PAGE_SIZE} offset ${(page - 1) * QUOTE_PAGE_SIZE}`
   );
   return { total, items: rows.map(toQuote) };
+};
+
+// 状態のタブの件数(2026-12-23 G02 の見直し)。検索の絞り込みは効かせる
+export const countQuotesByStatus = async (q: string): Promise<Record<CustomQuoteStatus, number>> => {
+  const like = q ? `%${escapeLike(q)}%` : null;
+  const rows = await query(
+    (sql) => sql<{ status: CustomQuoteStatus; n: number }[]>`
+      select q.status, count(*)::int as n from custom_quotes q
+      where true ${like ? sql`and (q.organization_name ilike ${like} or q.quote_number ilike ${like})` : sql``}
+      group by q.status`
+  );
+  const out: Record<CustomQuoteStatus, number> = { hearing: 0, estimated: 0, factory_requested: 0, won: 0, lost: 0, cancelled: 0 };
+  for (const r of rows) out[r.status] = r.n;
+  return out;
+};
+
+// タイルの「今月の受注」(受注にした日が今月(日本時間)の件数と、概算の合計(税込))
+export const getQuoteMonthWon = async (): Promise<{ count: number; total: number }> => {
+  const [r] = await query(
+    (sql) => sql<{ n: number; total: number }[]>`
+      select count(*)::int as n, coalesce(sum(estimate_total), 0)::int as total from custom_quotes
+      where status = 'won'
+        and date_trunc('month', won_at at time zone 'Asia/Tokyo') = date_trunc('month', now() at time zone 'Asia/Tokyo')`
+  );
+  return { count: r?.n ?? 0, total: r?.total ?? 0 };
 };
 
 // ---- EV-02 案件を作る ----

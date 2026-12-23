@@ -9,6 +9,7 @@ import {
   isClosedQuoteStatus,
   itemTypeOptions,
   priceOptions,
+  type CustomQuoteStatus,
 } from "@/utils/customQuote";
 import { formatDate, formatDateTime, formatYen } from "@/utils/format";
 import { getAiUsage } from "@/utils/gemini";
@@ -20,7 +21,8 @@ import { AutoSubmitSelect } from "@/components/AutoSubmitSelect";
 import { Badge } from "@/components/Badge";
 import { buttonClassName } from "@/components/Button";
 import { Field } from "@/components/Field";
-import { BackLink } from "@/components/LinkButton";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { NumberedBand } from "@/components/NumberedBand";
 import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
 import { listAllPriceItems } from "../../price-items/priceItemData";
@@ -75,12 +77,40 @@ const AI_FALLBACK: Record<string, string> = {
   failed: "",
 };
 
-function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, right, children }: { id?: string; title: string; right?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">{title}</h2>
-      {children}
+    <section id={id} className="overflow-hidden rounded-lg border border-line bg-surface">
+      <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+        <span>{title}</span>
+        {right && <span className="text-xs font-normal opacity-90">{right}</span>}
+      </h2>
+      <div className="flex flex-col gap-3 p-4">{children}</div>
     </section>
+  );
+}
+
+// 進み具合(聞き取り → 概算 → 工場に依頼 → 受注)。失注・取消のときは出さない(状態の札で分かる)
+const STEPS = ["聞き取り", "概算", "工場に依頼", "受注"] as const;
+const STEP_INDEX: Partial<Record<CustomQuoteStatus, number>> = { hearing: 0, estimated: 1, factory_requested: 2, won: 4 };
+function QuoteSteps({ status }: { status: CustomQuoteStatus }) {
+  const cur = STEP_INDEX[status];
+  if (cur === undefined) return null;
+  return (
+    <ol className="flex flex-wrap items-center gap-1 text-sm" aria-label="進み具合">
+      {STEPS.map((t, i) => (
+        <li key={t} className="flex items-center gap-1">
+          <span
+            aria-current={i === cur ? "step" : undefined}
+            className={`rounded-full px-3 py-1 ${
+              i < cur ? "bg-success-soft text-success" : i === cur ? "bg-primary font-bold text-white" : "bg-[#EEEDEA] text-ink-muted"
+            }`}
+          >
+            {i < cur ? "✓" : i + 1} {t}
+          </span>
+          {i < STEPS.length - 1 && <span className="h-0.5 w-5 bg-line" aria-hidden="true" />}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -131,31 +161,38 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/inquiries/custom" label="一覧へ" />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* 2026-12-23 G03 の見直し(案1): 見出しの下にボタンと担当、進み具合。左に仕様、右に ① 足りない項目 ② 概算 ③ 工場への見積依頼、結果は下に固定 */}
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
           <h1 className="text-2xl font-bold break-words">
             {quote.quoteNumber} {quote.organizationName ?? "（団体名なし）"}
           </h1>
           <Badge tone={QUOTE_STATUS_TONES[quote.status]}>{CUSTOM_QUOTE_STATUSES[quote.status]}</Badge>
         </div>
-        <form action={changeQuoteAssignee.bind(null, quote.id)} className="flex items-end gap-2">
-          <Field id="assigned_to" label="担当">
-            <AutoSubmitSelect id="assigned_to" name="assigned_to" defaultValue={quote.assignedTo ?? ""} className="w-40">
-              <option value="">（なし）</option>
-              {staff.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.lastName} {e.firstName}
-                </option>
-              ))}
-            </AutoSubmitSelect>
-          </Field>
-          <noscript>
-            <SubmitButton variant="secondary">保存する</SubmitButton>
-          </noscript>
-        </form>
+        <div className="flex w-full flex-wrap items-end gap-2">
+          <LinkButton href="/admin/inquiries/custom">特注の一覧へ</LinkButton>
+          <LinkButton href={inquiryHref}>元の問い合わせを開く</LinkButton>
+          {factoryMissing.length === 0 && <LinkButton href={`/admin/inquiries/custom/${quote.id}/print`}>依頼の仕様を出す・印刷</LinkButton>}
+          <div className="ml-auto">
+            <form action={changeQuoteAssignee.bind(null, quote.id)} className="flex items-end gap-2">
+              <Field id="assigned_to" label="担当">
+                <AutoSubmitSelect id="assigned_to" name="assigned_to" defaultValue={quote.assignedTo ?? ""} className="w-40">
+                  <option value="">（なし）</option>
+                  {staff.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.lastName} {e.firstName}
+                    </option>
+                  ))}
+                </AutoSubmitSelect>
+              </Field>
+              <noscript>
+                <SubmitButton variant="secondary">保存する</SubmitButton>
+              </noscript>
+            </form>
+          </div>
+        </div>
+        <QuoteSteps status={quote.status} />
       </div>
 
       {root && (
@@ -197,9 +234,10 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
       )}
       <AiUsageNotice usage={usage} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="flex flex-wrap items-start gap-4">
         {/* 左: 仕様(EV-03・EV-05) */}
-        <Section id="spec" title="仕様">
+        <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-4 lg:max-w-[600px]">
+        <Section id="spec" title="仕様" right="お客様から聞いた内容">
           {readOnly && <p className="text-sm text-ink-muted">受注・失注・取消にした案件のため、仕様は直せません。</p>}
           <QuoteSpecForm
             key={quote.updatedAt.getTime()}
@@ -212,11 +250,12 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
             readOnly={readOnly}
           />
         </Section>
+        </div>
 
         {/* 右 */}
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
           {/* EV-06・EV-07 足りない項目と聞き返し */}
-          <Section title="足りない項目">
+          <NumberedBand n={1} title="足りない項目と聞き返し" right={quote.missingItems.length > 0 ? `${quote.missingItems.length}項目` : "そろっています"}>
             {quote.missingItems.length === 0 ? (
               <p className="text-sm">✓ 必ず聞く項目はそろっています。</p>
             ) : (
@@ -252,10 +291,10 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
                 {aiStopped && <p className="text-sm text-ink-muted">AIが停止中のため、「ひな形で案を作る」を使ってください。</p>}
               </form>
             )}
-          </Section>
+          </NumberedBand>
 
           {/* EV-08・EV-09 概算 */}
-          <Section title="概算">
+          <NumberedBand n={2} title="概算">
             {quote.estimate ? (
               <>
                 <table className="w-full text-sm">
@@ -314,18 +353,14 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
                 {!quote.estimate && <p className="text-sm text-ink-muted">概算の案は、先に概算を計算すると作れます。</p>}
               </div>
             )}
-          </Section>
+          </NumberedBand>
 
           {/* EV-10・EV-14 工場への見積依頼 */}
-          <Section title="工場への見積依頼">
+          <NumberedBand n={3} title="工場への見積依頼">
             {factoryMissing.length > 0 ? (
               <p className="text-sm text-ink-muted">依頼の仕様を出すには、次の項目を入れてください: {factoryMissing.join("・")}</p>
             ) : (
-              <div>
-                <Link href={`/admin/inquiries/custom/${quote.id}/print`} className={buttonClassName("secondary")}>
-                  依頼の仕様を出す・印刷
-                </Link>
-              </div>
+              <p className="text-sm text-ink-muted">依頼の仕様は、上の［依頼の仕様を出す・印刷］から出せます。</p>
             )}
             {canRecordFactoryRequest(quote.status) && factoryMissing.length === 0 && (
               <FactoryRequestForm
@@ -346,17 +381,22 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
                 )}
               </div>
             )}
-          </Section>
+          </NumberedBand>
+        </div>
+      </div>
 
-          {/* EV-12 受注・失注・取消 */}
-          <Section title="結果">
+      {/* EV-12 受注・失注・取消(下に固定の帯) */}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-start justify-between gap-3 rounded-lg border border-line-strong bg-surface p-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+        <span className="pt-2 text-sm font-bold">結果</span>
+        <div className="flex flex-col items-end gap-2">
+
             {quote.status === "won" && quote.wonAt && <p className="text-sm">受注: {formatDateTime(quote.wonAt)}</p>}
             {(quote.status === "lost" || quote.status === "cancelled") && (
               <p className="text-sm">
                 {CUSTOM_QUOTE_STATUSES[quote.status]}: {quote.closedAt ? formatDateTime(quote.closedAt) : ""} 理由: {quote.closedReason ?? "−"}
               </p>
             )}
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-start gap-2">
               {canChangeQuoteStatus(quote.status, "won", isPresident) && (
                 <QuickStatusForm
                   action={changeQuoteStatusAction.bind(null, quote.id)}
@@ -383,7 +423,6 @@ export default async function CustomQuoteDetailPage({ params, searchParams }: Pa
               )}
               {quote.status === "cancelled" && <p className="text-sm text-ink-muted">取消にした案件は、状態を変えられません。</p>}
             </div>
-          </Section>
         </div>
       </div>
     </div>
