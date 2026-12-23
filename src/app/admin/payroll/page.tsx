@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { requireAccess } from "@/utils/auth";
 import { SEVERITY_LABELS } from "@/utils/attendance";
-import { formatDateShort, formatDateTime, formatDuration } from "@/utils/format";
+import { OVERTIME_WARNING_MINUTES } from "@/utils/attendanceRules";
+import { formatDateShort, formatDateTime, formatDuration, formatQuantity } from "@/utils/format";
 import { todayJST } from "@/utils/jst";
 import { payrollPeriodOf, shiftPayrollPeriod, type PayrollPeriod } from "@/utils/payrollPeriod";
 import { PAYROLL_FIRST_MONTH } from "@/utils/payrollRules";
@@ -18,11 +19,11 @@ import {
 } from "@/utils/payrollServer";
 import { snapshotHash, type PayrollRow, type PayrollSnapshot } from "@/utils/payrollSummary";
 import { Alert } from "@/components/Alert";
-import { Badge } from "@/components/Badge";
 import { EmptyState } from "@/components/EmptyState";
 import { LinkButton } from "@/components/LinkButton";
 import { Modal } from "@/components/Modal";
-import { PeriodNav } from "@/components/PeriodNav";
+import { PageHeading } from "@/components/PageHeading";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { buttonClassName } from "@/components/Button";
 import { closePayrollAction, prepareCloseAction, reopenPayrollAction } from "./actions";
 import { ClosePayrollForm, PrepareCloseForm, ReopenPayrollForm } from "./PayrollForms";
@@ -47,12 +48,12 @@ const verifiedSnapshot = (row: PayrollExport): PayrollSnapshot | null => {
 
 function SummaryTable({ rows }: { rows: PayrollRow[] }) {
   if (rows.length === 0) return <EmptyState message="集計の対象の従業員はいません。" />;
-  const th = "border-b border-line px-3 py-2 whitespace-nowrap";
-  const num = "border-b border-line px-3 py-2 text-right tabular-nums whitespace-nowrap";
+  const th = `${TABLE_HEAD_CELL} whitespace-nowrap`;
+  const num = "px-3 py-2 text-right tabular-nums whitespace-nowrap";
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className={TABLE_SCROLL_BOX}>
       <table className="w-full text-sm">
-        <thead className="bg-canvas text-left">
+        <thead className="text-left">
           <tr>
             <th className={th}>社員番号</th>
             <th className={th}>氏名</th>
@@ -70,19 +71,19 @@ function SummaryTable({ rows }: { rows: PayrollRow[] }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.employeeId} className="align-top">
-              <td className="border-b border-line px-3 py-2 tabular-nums">{r.employeeCode || "—"}</td>
-              <td className="border-b border-line px-3 py-2 whitespace-nowrap">{r.name}</td>
-              <td className="border-b border-line px-3 py-2 whitespace-nowrap">{r.departmentLabel}</td>
+            <tr key={r.employeeId} className={`${TABLE_BODY_ROW} align-top`}>
+              <td className="px-3 py-2 tabular-nums">{r.employeeCode || "—"}</td>
+              <td className="px-3 py-2 font-bold whitespace-nowrap">{r.name}</td>
+              <td className="px-3 py-2 whitespace-nowrap">{r.departmentLabel}</td>
               <td className={num}>{r.workDays}</td>
               <td className={num}>{r.holidayWorkDays}</td>
               <td className={num}>{days(r.paidLeaveDays)}</td>
               <td className={num}>{r.absenceDays}</td>
               <td className={num}>{time(r.workedMinutes)}</td>
-              <td className={num}>{time(r.overtimeMinutes)}</td>
+              <td className={`${num} ${r.overtimeMinutes > OVERTIME_WARNING_MINUTES ? "font-bold text-danger" : ""}`}>{time(r.overtimeMinutes)}</td>
               <td className={num}>{time(r.nightMinutes)}</td>
               <td className={num}>{r.lateCount > 0 ? `${r.lateCount}回` : "-"}</td>
-              <td className="border-b border-line px-3 py-2 text-xs break-words">
+              <td className="px-3 py-2 text-xs break-words">
                 {r.note
                   .split("、")
                   .filter(Boolean)
@@ -137,51 +138,93 @@ export default async function PayrollPage({ searchParams }: PageProps<"/admin/pa
     }
   }
   const noCode = rows.filter((r) => !r.employeeCode).map((r) => r.name);
+  // タイルと手順の帯(2026-12-23 G01 の見直し 案1)
+  const workedTotal = rows.reduce((sum, r) => sum + r.workedMinutes, 0);
+  const overtimeTotal = rows.reduce((sum, r) => sum + r.overtimeMinutes, 0);
+  const heavyCount = rows.filter((r) => r.overtimeMinutes > OVERTIME_WARNING_MINUTES).length;
+  // いまの段階: 0 異常を直す → 1 締める → 2 CSVを出す → 3 社労士さんへ送る
+  const step = !closed ? (counts.fix > 0 ? 0 : 1) : (row?.exportCount ?? 0) > 0 ? 3 : 2;
 
   // G02・G03(モーダル)
   const showClose = params.close === "1" && !closed;
   const showReopen = params.reopen === "1" && closed && row !== null;
   const reviewAlerts = showClose ? await listOpenReviewAlerts(period) : [];
 
-  const statusBadge = closed ? (
-    <Badge tone="success">締め済み</Badge>
-  ) : row?.status === "reopened" ? (
-    <Badge tone="warning">解除済み（締め前）</Badge>
-  ) : (
-    <Badge tone="neutral">締め前</Badge>
-  );
-
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">給与CSV</h1>
-      <PeriodNav
-        label={`${periodLabel(period)}（${formatDateShort(period.from)}〜${formatDateShort(period.to)}）`}
-        prev={prev.month >= PAYROLL_FIRST_MONTH ? { href: payrollUrl(prev.month), label: navLabel(prev) } : null}
-        next={next.from <= current.from ? { href: payrollUrl(next.month), label: navLabel(next) } : null}
-      />
+      {/* 2026-12-23 G01 の見直し(案1): 手順の帯・タイル・藍の帯の集計の表 */}
+      <PageHeading title="給与CSV">
+        <LinkButton href={`/admin/attendance?month=${period.month}`}>勤怠の一覧へ</LinkButton>
+        <LinkButton href={`/admin/attendance/alerts?status=open&month=${period.month}`}>勤怠の異常</LinkButton>
+        <span className="text-xs text-ink-muted">社労士さんへ渡す勤怠の集計です。締めると、その期間の勤怠は直せなくなります。</span>
+      </PageHeading>
+      <nav aria-label="期間の切り替え" className="flex flex-wrap items-center gap-2">
+        {prev.month >= PAYROLL_FIRST_MONTH && <LinkButton href={payrollUrl(prev.month)}>‹ {navLabel(prev)}</LinkButton>}
+        <span className="px-2 text-lg font-bold tabular-nums">{periodLabel(period)}</span>
+        {next.from <= current.from && <LinkButton href={payrollUrl(next.month)}>{navLabel(next)} ›</LinkButton>}
+        <span className="text-xs text-ink-muted">
+          {formatDateShort(period.from)}〜{formatDateShort(period.to)}
+        </span>
+      </nav>
       {done && <Alert tone="success">{done}</Alert>}
 
-      <div className="flex flex-col gap-1 text-sm">
-        <p className="flex flex-wrap items-center gap-2">
-          <span className="font-bold">状態</span>
-          {statusBadge}
-          {closed && row && (
-            <span className="tabular-nums">
-              {formatDateTime(row.closedAt)} {row.closedByName ?? "—"}（{row.closeCount}回目）
+      <ol className="flex flex-wrap overflow-hidden rounded-lg border border-line bg-surface" aria-label="締めまでの手順">
+        {[
+          ["異常を直す", closed ? "済み" : `要修正 ${counts.fix}件`],
+          ["締める", "勤怠を固定"],
+          ["CSVを出す", "社労士さん用"],
+          ["社労士さんへ送る", "メールで"],
+        ].map(([title, sub], i) => (
+          <li
+            key={title}
+            aria-current={i === step ? "step" : undefined}
+            className={`flex min-w-[180px] flex-1 items-center gap-2 px-4 py-2.5 ${
+              i === step ? "bg-primary text-white" : i < step ? "bg-primary-soft text-primary" : "text-ink-muted"
+            }`}
+          >
+            <span
+              className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                i === step ? "bg-white text-primary" : i < step ? "bg-primary text-white" : "border border-line-strong"
+              }`}
+            >
+              {i < step ? "✓" : i + 1}
             </span>
-          )}
-          {!closed && row?.status === "reopened" && row.reopenedAt && (
-            <span className="break-words">
-              {formatDateShort(row.reopenedAt)} 解除：{row.reopenReason}
+            <span>
+              <span className="block font-bold">{title}</span>
+              <span className="block text-xs opacity-85">{sub}</span>
             </span>
-          )}
-        </p>
-        {closed && row && (
-          <p className="tabular-nums">
-            出力 {row.exportCount}回
-            {row.lastExportedAt && `（最後 ${formatDateTime(row.lastExportedAt)} ${row.lastExportedByName ?? "—"}）`}
-          </p>
-        )}
+          </li>
+        ))}
+      </ol>
+
+      <div className="flex flex-wrap gap-3">
+        <Stat
+          label="対象の人"
+          value={`${formatQuantity(rows.length)}人`}
+          sub={noCode.length > 0 ? `社員番号なし ${noCode.length}人` : "社員番号なし 0人"}
+          tone={noCode.length > 0 ? "warn" : undefined}
+        />
+        <Stat label="総労働の合計" value={time(workedTotal)} sub="" />
+        <Stat
+          label="時間外の合計"
+          value={time(overtimeTotal)}
+          sub={`月 ${formatDuration(OVERTIME_WARNING_MINUTES)} を超えた人 ${heavyCount}人`}
+          tone={heavyCount > 0 ? "warn" : undefined}
+        />
+        <Stat
+          label="締め"
+          value={closed ? "締め済み" : row?.status === "reopened" ? "解除済み" : "まだ"}
+          sub={
+            closed && row
+              ? `${formatDateTime(row.closedAt)} ${row.closedByName ?? "—"}（${row.closeCount}回目）・出力 ${row.exportCount}回`
+              : row?.status === "reopened" && row.reopenedAt
+                ? `${formatDateShort(row.reopenedAt)} 解除：${row.reopenReason ?? ""}`
+                : counts.fix > 0
+                  ? `要修正の異常 ${counts.fix}件を直すと締められます`
+                  : (blocker ?? "締められます")
+          }
+          tone={!closed && counts.fix > 0 ? "danger" : undefined}
+        />
       </div>
 
       {!closed && (
@@ -224,45 +267,49 @@ export default async function PayrollPage({ searchParams }: PageProps<"/admin/pa
         <Alert tone="warning">社員番号が無い従業員がいます（{noCode.join("、")}）。従業員マスタで登録してください。</Alert>
       )}
 
-      <section aria-label="集計" className="flex flex-col gap-2">
-        <h2 className="font-bold">集計{closed && <span className="ml-2 text-sm font-normal text-ink-muted">締めたときの内容</span>}</h2>
-        {broken ? (
-          <Alert tone="error">保存した集計が壊れています。開発者に連絡してください。</Alert>
-        ) : (
-          <SummaryTable rows={rows} />
-        )}
-        <p className="text-sm text-ink-muted">※休出・休日出勤は「会社の休業日（定休日など）の勤務」です。</p>
-        {!closed && <p className="text-sm text-ink-muted">※この集計は締めるまで変わることがあります。</p>}
-        <p className="text-sm text-ink-muted">※全部の列（遅刻・早退の時間、休憩など）はCSVで確かめてください。</p>
-      </section>
+      <section aria-label="集計" className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 font-bold text-white">
+          <span>集計</span>
+          <span className="text-xs font-normal opacity-90">{closed ? "締めたときの内容" : "締めるまで変わることがあります"}</span>
+        </h2>
+        <div className="flex flex-col gap-2 p-5">
+          {broken ? (
+            <Alert tone="error">保存した集計が壊れています。開発者に連絡してください。</Alert>
+          ) : (
+            <SummaryTable rows={rows} />
+          )}
+          <p className="text-sm text-ink-muted">※休出・休日出勤は「会社の休業日（定休日など）の勤務」です。</p>
+          <p className="text-sm text-ink-muted">※全部の列（遅刻・早退の時間、休憩など）はCSVで確かめてください。</p>
 
-      {closed ? (
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            {nextClosed ? (
-              <>
-                <span className={buttonClassName("secondary", "md", "pointer-events-none opacity-50")} aria-disabled="true">
-                  締めを解除する
-                </span>
-                <span className="text-sm text-ink-muted">先に {periodLabel(next)} の締めを解除してください。</span>
-              </>
-            ) : (
-              <LinkButton href={payrollUrl(period.month, "&reopen=1")}>締めを解除する</LinkButton>
+        {closed ? (
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              {nextClosed ? (
+                <>
+                  <span className={buttonClassName("secondary", "md", "pointer-events-none opacity-50")} aria-disabled="true">
+                    締めを解除する
+                  </span>
+                  <span className="text-sm text-ink-muted">先に {periodLabel(next)} の締めを解除してください。</span>
+                </>
+              ) : (
+                <LinkButton href={payrollUrl(period.month, "&reopen=1")}>締めを解除する</LinkButton>
+              )}
+            </div>
+            {!broken && (
+              // EV-05 POST で送る(リンクの先読みで出力の回数が増えないように)。ファイルはその場で作って返す
+              <form method="post" action="/admin/payroll/export">
+                <input type="hidden" name="period_start" value={period.from} />
+                <button type="submit" className={buttonClassName("primary")}>
+                  CSVを出力する
+                </button>
+              </form>
             )}
           </div>
-          {!broken && (
-            // EV-05 POST で送る(リンクの先読みで出力の回数が増えないように)。ファイルはその場で作って返す
-            <form method="post" action="/admin/payroll/export">
-              <input type="hidden" name="period_start" value={period.from} />
-              <button type="submit" className={buttonClassName("primary")}>
-                CSVを出力する
-              </button>
-            </form>
-          )}
+        ) : (
+          <PrepareCloseForm action={prepareCloseAction.bind(null, period.month)} blocker={blocker} />
+        )}
         </div>
-      ) : (
-        <PrepareCloseForm action={prepareCloseAction.bind(null, period.month)} blocker={blocker} />
-      )}
+      </section>
 
       {showClose && (
         <Modal title={`${periodLabel(period)}を締める`} closeHref={payrollUrl(period.month)} size="md">
@@ -315,3 +362,14 @@ export default async function PayrollPage({ searchParams }: PageProps<"/admin/pa
   );
 }
 
+function Stat({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: "warn" | "danger" }) {
+  const box = tone === "danger" ? "border-danger bg-danger-soft" : tone === "warn" ? "border-warning-line bg-warning-soft" : "border-line bg-surface";
+  const ink = tone === "danger" ? "text-danger" : tone === "warn" ? "text-warning" : "";
+  return (
+    <div className={`flex min-w-[200px] flex-1 flex-col gap-0.5 rounded-lg border px-4 py-3 ${box}`}>
+      <span className={`text-xs ${tone ? `font-bold ${ink}` : "text-ink-muted"}`}>{label}</span>
+      <span className={`text-[22px] font-bold tabular-nums ${ink}`}>{value}</span>
+      {sub && <span className="text-xs break-words text-ink-muted">{sub}</span>}
+    </div>
+  );
+}

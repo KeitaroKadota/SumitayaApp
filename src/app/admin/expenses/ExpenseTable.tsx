@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
 import { formatQuantity } from "@/utils/format";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 
 export type ExpenseRow = {
   id: string;
@@ -18,22 +19,22 @@ export type ExpenseRow = {
 
 export function ExpenseTable({ rows }: { rows: ExpenseRow[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className={TABLE_SCROLL_BOX}>
       <table className="w-full text-sm">
-        <thead className="border-b border-line bg-canvas text-left">
+        <thead className="text-left">
           <tr>
-            <th className="px-3 py-2">登録日</th>
-            <th className="px-3 py-2">登録した人</th>
-            <th className="px-3 py-2">支払日</th>
-            <th className="px-3 py-2">支払先</th>
-            <th className="px-3 py-2 text-right">合計（税込・円）</th>
-            <th className="px-3 py-2">科目</th>
-            <th className="px-3 py-2">印</th>
+            <th className={TABLE_HEAD_CELL}>登録日</th>
+            <th className={TABLE_HEAD_CELL}>登録した人</th>
+            <th className={TABLE_HEAD_CELL}>支払日</th>
+            <th className={TABLE_HEAD_CELL}>支払先</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>合計（税込・円）</th>
+            <th className={TABLE_HEAD_CELL}>科目</th>
+            <th className={TABLE_HEAD_CELL}>印</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} className="border-b border-line align-top last:border-b-0">
+            <tr key={r.id} className={`${TABLE_BODY_ROW} align-top`}>
               <td className="px-3 py-2 whitespace-nowrap tabular-nums">{r.confirmedLabel}</td>
               <td className="px-3 py-2 whitespace-nowrap">{r.applicant}</td>
               <td className="px-3 py-2 whitespace-nowrap tabular-nums">{r.spentLabel}</td>
@@ -43,7 +44,9 @@ export function ExpenseTable({ rows }: { rows: ExpenseRow[] }) {
                 </Link>
               </td>
               <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatQuantity(r.total)}</td>
-              <td className="px-3 py-2 whitespace-nowrap">{r.title}</td>
+              <td className="px-3 py-2 whitespace-nowrap">
+                {r.title === "−" ? "−" : <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{r.title}</span>}
+              </td>
               <td className="px-3 py-2">{r.flag && <Badge tone="warning">⚠{r.flag}</Badge>}</td>
             </tr>
           ))}

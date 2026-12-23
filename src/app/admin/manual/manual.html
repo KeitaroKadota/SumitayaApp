@@ -2425,16 +2425,18 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">勤怠の一覧（おおよその配置）</div><div class="body">
-  <span class="title">勤怠の一覧</span>　<span class="btn">シフトへ</span>　<span class="btn">異常へ</span>
-  <div class="box"><span class="mark">1</span>○月（対象期間・締め前／締め済み）　月の切り替え</div>
-  <div class="box"><span class="mark">2</span>表：従業員（所属ごと）× 日付。上段＝予定、下段＝実績。印：漏れ・休・ずれ・範囲外。日数・実働・時間外</div>
-  <div class="box"><span class="mark">3</span>日の詳細：予定 <span class="btn">予定を直す ›</span>／計算／異常 <span class="btn">確認済みにする</span>／打刻 <span class="btn">取り消す</span>／<span class="btn">打刻を追加する</span></div>
+<span class="title">勤怠の一覧</span>　<span class="btn">シフト</span>　<span class="btn">勤怠の異常</span>　<span class="btn">給与CSV</span>
+  <div class="box"><span class="mark">1</span>‹ 前の期間　○月分　次の期間 ›（対象期間・締め前／締め済み）</div>
+  <div class="box"><span class="mark">2</span>数字のタイル：未対応の異常／要修正／時間外が多い人／締め</div>
+  <div class="box"><span class="mark">3</span>藍の帯「月の表」：印の説明と、従業員（所属ごと）× 日付の表。上段＝予定、下段＝実績。印：漏れ・休・ずれ・範囲外。日数・実働・時間外</div>
+  <div class="box"><span class="mark">4</span>日の詳細：予定 <span class="btn">予定を直す ›</span>／計算／異常 <span class="btn">確認済みにする</span>／打刻 <span class="btn">取り消す</span>　<span class="btn">打刻を追加する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
   <tr><td class="n">1</td><td>表示している月と、給与の締めの状態です。</td></tr>
-  <tr><td class="n">2</td><td>漏れ＝打刻漏れ、休＝休憩不足、ずれ＝15分以上のずれ、範囲外＝店舗・工場から離れた打刻 です。</td></tr>
-  <tr><td class="n">3</td><td>マスを押すと開く、その日の詳細です。打刻の時刻・種類・場所・登録した人（本人か修正か）が出ます。</td></tr>
+  <tr><td class="n">2</td><td>未対応の異常（黄）・要修正（赤）の件数、月の時間外が目安を超えた人の数、締めの状態です。</td></tr>
+  <tr><td class="n">3</td><td>漏れ＝打刻漏れ、休＝休憩不足、ずれ＝15分以上のずれ、範囲外＝店舗・工場から離れた打刻 です。表は中で縦に動き、日付の行は上に残ります。</td></tr>
+  <tr><td class="n">4</td><td>マスを押すと開く、その日の詳細です。打刻の時刻・種類・場所・登録した人（本人か修正か）が出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>押し忘れ・間違いを直す</strong>
@@ -2476,16 +2478,20 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">シフト（おおよその配置）</div><div class="body">
-  <span class="title">シフト</span>　<span class="btn">勤怠の一覧へ</span>　<span class="btn">まとめて入力する</span>
-  <div class="box"><span class="mark">1</span>表：従業員 × 日付（予定の合計）。セルを押すと入力</div>
-  <div class="box"><span class="mark">2</span>その日のシフト：区分・開始・終了・休憩（分）・場所・メモ　<span class="btn">保存する</span>　<span class="btn">削除する</span></div>
-  <div class="box"><span class="mark">3</span>シフトをまとめて入力：従業員・期間・曜日ごとの内容　<span class="btn">入力する</span></div>
+<span class="title">シフト</span>　<span class="btn">まとめて入力する</span>　<span class="btn">勤怠の一覧へ</span>
+  <div class="box"><span class="mark">1</span>‹ 前の期間　○月分　次の期間 ›</div>
+  <div class="box"><span class="mark">2</span>数字のタイル：シフトを入れた人（未登録の人）／この期間の予定（日数・時間）／休業日／締め</div>
+  <div class="box"><span class="mark">3</span>藍の帯「月のシフト」：従業員 × 日付（予定の合計）。セルを押すと入力。シフトが無い人は赤で「未登録」</div>
+  <div class="box"><span class="mark">4</span>その日のシフト：区分・開始・終了・休憩（分）・場所・メモ　<span class="btn">保存する</span>　<span class="btn">削除する</span></div>
+  <div class="box"><span class="mark">5</span>シフトをまとめて入力：従業員・期間・曜日ごとの内容　<span class="btn">入力する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>月のシフトの表です。締め済みの期間は見るだけです。</td></tr>
-  <tr><td class="n">2</td><td>1日分の入力です。</td></tr>
-  <tr><td class="n">3</td><td>期間と曜日を決めてまとめて入れます。「休業日（定休日・祝日・臨時休業）は入れない」「すでに入っているシフトも上書きする」を選べます。</td></tr>
+  <tr><td class="n">1</td><td>表示している期間です。</td></tr>
+  <tr><td class="n">2</td><td>シフトを入れ忘れている人がいると、黄色になります。</td></tr>
+  <tr><td class="n">3</td><td>月のシフトの表です。締め済みの期間は見るだけです。</td></tr>
+  <tr><td class="n">4</td><td>1日分の入力です。</td></tr>
+  <tr><td class="n">5</td><td>期間と曜日を決めてまとめて入れます。「休業日（定休日・祝日・臨時休業）は入れない」「すでに入っているシフトも上書きする」を選べます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>1日ずつ入れる</strong>
@@ -2530,14 +2536,18 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">勤怠の異常（おおよその配置）</div><div class="body">
-  <span class="title">勤怠の異常</span>
-  <div class="box"><span class="mark">1</span>状態（未対応・解決・確認済み・すべて）・重さ（要修正・法令・確認）・従業員・月</div>
-  <div class="box"><span class="mark">2</span>一覧（重さ・日付・従業員・内容・状態）</div>
+<span class="title">勤怠の異常</span>　<span class="btn">勤怠の一覧へ</span>　<span class="btn">給与CSV</span>
+  <div class="box"><span class="mark">1</span>数字のタイル：要修正（赤）／法令・確認（黄）／対応済み／対象期間</div>
+  <div class="box"><span class="mark">2</span>藍の帯「異常」：状態のタブ（未対応・解決・確認済み・すべて。件数付き）</div>
+  <div class="box"><span class="mark">3</span>重さの札（すべて・要修正・法令・確認）・従業員・月</div>
+  <div class="box"><span class="mark">4</span>一覧（重さ・日付・従業員・内容・状態）</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みです。初めは未対応だけが出ます。</td></tr>
-  <tr><td class="n">2</td><td>異常の一覧です。押すと勤怠の一覧のその日が開きます。</td></tr>
+  <tr><td class="n">1</td><td>その月の期間の、未対応の異常の件数です。要修正が残っていると締められません。</td></tr>
+  <tr><td class="n">2</td><td>状態で切り替えます。初めは未対応だけが出ます。</td></tr>
+  <tr><td class="n">3</td><td>重さの札を押すと、その重さだけになります。</td></tr>
+  <tr><td class="n">4</td><td>異常の一覧です。押すと勤怠の一覧のその日が開きます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>異常を片付ける</strong>
@@ -2590,16 +2600,18 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">給与CSV（おおよその配置）</div><div class="body">
-  <span class="title">給与CSV</span>　月の切り替え　状態（締め前／締め済み）
-  <div class="box"><span class="mark">1</span>締める前の確認：期間が終わっているか・要修正・法令・確認の件数　<span class="btn">一覧を見る ›</span></div>
-  <div class="box"><span class="mark">2</span>集計（社員番号・氏名・所属・出勤・休出・有給・欠勤・総労働・時間外・深夜・遅刻・備考）</div>
-  <div class="box"><span class="mark">3</span><span class="btn">締める</span>　／締めた後：<span class="btn">CSVを出力する</span>　<span class="btn">締めを解除する</span></div>
+<span class="title">給与CSV</span>　<span class="btn">勤怠の一覧へ</span>　<span class="btn">勤怠の異常</span>　‹ 前　○月分　次 ›
+  <div class="box"><span class="mark">1</span>手順の帯：① 異常を直す → ② 締める → ③ CSVを出す → ④ 社労士さんへ送る（今の段階が藍）</div>
+  <div class="box"><span class="mark">2</span>数字のタイル：対象の人／総労働の合計／時間外の合計／締め</div>
+  <div class="box"><span class="mark">3</span>締める前の確認：期間が終わっているか・要修正・法令・確認の件数　<span class="btn">一覧を見る ›</span></div>
+  <div class="box"><span class="mark">4</span>藍の帯「集計」（社員番号・氏名・所属・出勤・休出・有給・欠勤・総労働・時間外・深夜・遅刻・備考）　<span class="btn">締める</span>　／締めた後：<span class="btn">CSVを出力する</span>　<span class="btn">締めを解除する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>締める前に確かめることです。</td></tr>
-  <tr><td class="n">2</td><td>集計です。休出は「会社の休業日（定休日など）の勤務」です。締めるまで変わることがあります。</td></tr>
-  <tr><td class="n">3</td><td>締めと出力の操作です。</td></tr>
+  <tr><td class="n">1</td><td>締めまでの手順と、今どこにいるかです。</td></tr>
+  <tr><td class="n">2</td><td>集計の合計です。時間外が月の目安を超えた人がいると黄色になります。締めの欄には、締めた日時・人・出力の回数が出ます。</td></tr>
+  <tr><td class="n">3</td><td>締める前に確かめることです（締め済みのときは出ません）。</td></tr>
+  <tr><td class="n">4</td><td>従業員ごとの集計と、締める・出力・解除のボタンです。時間外が目安を超えた人は赤で出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>締めてCSVを出す</strong>
@@ -2637,20 +2649,22 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   登録した経費を月ごとに一覧で見て、CSVに出力します。経費の登録はスマホで行います（<a href="#sp-expenses">経費の登録</a>）。
   <ul>
     <li>支払日の月を切り替えて、登録した経費を見られます。</li>
-    <li>登録した人・勘定科目・「要確認だけ」で絞り込めます。</li>
+    <li>上のタイルで、その月の合計・要確認の件数・いちばん多い科目・領収書のあり／なしが分かります。</li>
+    <li>勘定科目の札・「要確認だけ」・登録した人で絞り込めます。</li>
     <li>一覧には、登録日・登録した人・支払日・支払先・合計（税込）・科目と、「⚠要確認」の印が出ます。</li>
     <li>支払先を押すと、領収書の画像と内容、勘定科目の案の理由（ある場合）、確認が必要な点が開きます（見るだけです）。</li>
     <li>二重に登録した疑いがあるときは、相手の経費を「開く」で見比べられます。</li>
-    <li><span class="btn">CSVを出力する</span> で、表示している月の経費を仕訳の形のCSVで出力できます。</li>
+    <li><span class="btn">CSVを出す（会計用）</span> で、表示している月の経費を仕訳の形のCSVで出力できます。</li>
   </ul>
   <div>使える人：社長だけ</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">経費（おおよその配置）</div><div class="body">
-  <span class="title">経費</span>　<span class="btn">CSVを出力する</span>
-  <div class="box"><span class="mark">1</span>月（支払日）・登録した人・勘定科目・要確認だけ</div>
-  <div class="box"><span class="mark">2</span>一覧（登録日・登録した人・支払日・支払先・合計・科目・印）</div>
-  <div class="box"><span class="mark">3</span>経費の詳細：領収書の画像・内容・確認が必要な点</div>
+<span class="title">経費</span>　<span class="btn">CSVを出す（会計用）</span>　‹ 前の月　○年○月　次の月 ›
+  <div class="box"><span class="mark">1</span>数字のタイル：この月の経費（合計・件数）／要確認／いちばん多い科目／領収書（あり・なし）</div>
+  <div class="box"><span class="mark">2</span>藍の帯「経費の一覧」：勘定科目の札（すべて・科目ごと。件数付き）・要確認だけ・登録した人</div>
+  <div class="box"><span class="mark">3</span>一覧（登録日・登録した人・支払日・支払先・合計・科目・印）</div>
+  <div class="box"><span class="mark">4</span>経費の詳細：領収書の画像・内容・確認が必要な点</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
@@ -2663,7 +2677,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <ol class="steps">
     <li>月と条件を選びます。</li>
     <li>行を押して、領収書と内容を確かめます。</li>
-    <li><span class="btn">CSVを出力する</span> を押します。</li>
+    <li><span class="btn">CSVを出す（会計用）</span> を押します。</li>
   </ol>
 </div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>
@@ -2967,8 +2981,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <ul>
     <li>ホームの打刻で、そのときに押せるボタン（<span class="btn">出勤</span>・<span class="btn">休憩開始</span>・<span class="btn">休憩終了</span>・<span class="btn">退勤</span>）が出ます。</li>
     <li>押すと位置情報を確かめてから記録し、今日の打刻に時刻が出ます。</li>
+    <li>今の状態（未出勤・勤務中・休憩中・退勤済み）と最後の打刻の時刻が、大きく出ます。</li>
     <li>前の日の退勤を押し忘れていると、ホームにお知らせが出ます。</li>
-    <li><span class="btn">自分の勤怠を見る ›</span> で、月ごとの毎日の打刻と、出勤日数・実働・時間外（目安）の合計を見られます。</li>
+    <li><span class="btn">自分の勤怠を見る ›</span> で、月ごとの毎日の打刻と、出勤日数・実働・時間外（目安）の合計（3つの箱）を見られます。異常のある日は赤い枠と「要確認」で出ます。</li>
     <li>前の月・次の月に切り替えて見られます。</li>
   </ul>
   <div>使える人：社長・店舗・工場・経理（勤怠（打刻）の対象の方だけ）</div>
@@ -3051,8 +3066,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen phone"><div class="bar">経費（おおよその配置）</div><div class="body">
-  <div class="box"><span class="mark">1</span><span class="btn">領収書を撮影する</span>　<span class="btn">領収書なしで入力する</span></div>
-  <div class="box"><span class="mark">2</span>この月の経費（⚠要確認・下書き）</div>
+  <div class="box"><span class="mark">1</span><span class="btn">📷 領収書を撮って登録</span>（大きなボタン）　<span class="btn">領収書なしで入力する</span></div>
+  <div class="box"><span class="mark">2</span>‹ ○年○月（その月の合計） ›　この月の経費のカード（日付・支払先・金額・科目。⚠要確認は黄の枠・下書き）</div>
   <div class="box"><span class="mark">3</span>経費の登録：領収書の写真 <span class="btn">撮り直す</span>／確認が必要な点／支払った日・支払先・合計・内訳・登録番号・品目・用途・支払い方・勘定科目　<span class="btn">登録する</span>　<span class="btn">下書きを保存する</span></div>
 </div></div>
 <div class="table-wrap"><table>

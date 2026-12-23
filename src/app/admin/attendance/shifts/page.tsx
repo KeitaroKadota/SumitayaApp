@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { requireAccess } from "@/utils/auth";
 import { listShifts } from "@/utils/attendanceServer";
-import { formatDate, formatDateShort, formatDuration, formatYearMonth } from "@/utils/format";
+import { formatDate, formatDateShort, formatDuration, formatQuantity, formatYearMonth } from "@/utils/format";
 import { addDays, getCalendar } from "@/utils/holidays";
 import { todayJST, weekdayOfDateStr } from "@/utils/jst";
 import { DEPARTMENTS } from "@/utils/masterRules";
@@ -11,7 +11,7 @@ import { Alert } from "@/components/Alert";
 import { EmptyState } from "@/components/EmptyState";
 import { LinkButton } from "@/components/LinkButton";
 import { Modal } from "@/components/Modal";
-import { PeriodNav } from "@/components/PeriodNav";
+import { PageHeading } from "@/components/PageHeading";
 import { bulkShiftAction, deleteShiftAction, saveShiftAction } from "../actions";
 import { loadMonth } from "../attendanceData";
 import { attendanceUrl, parseCellParam, parsePeriodParam, shiftCellText, shiftsUrl } from "../attendanceView";
@@ -79,102 +79,138 @@ export default async function ShiftsPage({ searchParams }: PageProps<"/admin/att
     .map((dept) => ({ dept, rows: data.rows.filter((r) => r.employee.department === dept) }))
     .filter((g) => g.rows.length > 0);
 
+  // タイル(2026-12-23 G03 の見直し 案1): 人ごとの予定の日数、シフトを入れた人、休業日の数
+  const plannedDaysOf = (row: (typeof data.rows)[number]) =>
+    [...row.shiftsByDate.values()].filter(
+      (s) => s.workDate >= period.from && s.workDate <= period.to && (s.kind === "work" || s.kind === "paid_leave_half")
+    ).length;
+  const activeRows = data.rows.filter((r) => r.employee.isActive);
+  const noShift = activeRows.filter((r) => plannedDaysOf(r) === 0);
+  const totalDays = activeRows.reduce((sum, r) => sum + plannedDaysOf(r), 0);
+  const totalMinutes = activeRows.reduce((sum, r) => sum + r.planned.workedMinutes, 0);
+  const closedDays = data.dates.filter((d) => {
+    const cal = data.calendar.get(d);
+    return cal?.isClosed || cal?.kind === "national";
+  }).length;
+  const monthLabel = formatYearMonth(Number(period.month.slice(0, 4)), Number(period.month.slice(5)));
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">シフト</h1>
-        <div className="flex gap-2">
-          <LinkButton href={attendanceUrl(period.month)}>勤怠の一覧へ</LinkButton>
-          {!closed && (
-            <LinkButton href={shiftsUrl(period.month, "&bulk=1")} variant="primary">
-              まとめて入力する
-            </LinkButton>
-          )}
-        </div>
-      </div>
-      <PeriodNav
-        label={formatYearMonth(Number(period.month.slice(0, 4)), Number(period.month.slice(5)))}
-        prev={{ href: shiftsUrl(prev.month), label: navLabel(prev) }}
-        next={{ href: shiftsUrl(next.month), label: navLabel(next) }}
-      />
+      {/* 2026-12-23 G03 の見直し(案1): 見出し・月送り・タイル・藍の帯の月の表。シフトが無い人は赤 */}
+      <PageHeading title="シフト">
+        {!closed && (
+          <LinkButton href={shiftsUrl(period.month, "&bulk=1")} variant="primary">
+            まとめて入力する
+          </LinkButton>
+        )}
+        <LinkButton href={attendanceUrl(period.month)}>勤怠の一覧へ</LinkButton>
+        <span className="text-xs text-ink-muted">曜日ごとの決まった時間を、期間を選んでまとめて入れられます。</span>
+      </PageHeading>
+      <nav aria-label="期間の切り替え" className="flex flex-wrap items-center gap-2">
+        <LinkButton href={shiftsUrl(prev.month)}>‹ {navLabel(prev)}</LinkButton>
+        <span className="px-2 text-lg font-bold tabular-nums">{monthLabel}</span>
+        <LinkButton href={shiftsUrl(next.month)}>{navLabel(next)} ›</LinkButton>
+        <span className="text-xs text-ink-muted">
+          対象期間 {formatDateShort(period.from)}〜{formatDateShort(period.to)}
+        </span>
+      </nav>
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       {closed && <Alert tone="info">この期間は締め済みのため、見るだけです。</Alert>}
 
-      {data.rows.length === 0 ? (
-        <EmptyState message="勤怠の対象の従業員はまだいません。" />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
-          <table className="text-sm">
-            <thead className="bg-canvas">
-              <tr>
-                <th className="sticky left-0 z-10 min-w-32 border-b border-line bg-canvas px-3 py-2 text-left">従業員</th>
-                {data.dates.map((d) => {
-                  const cal = data.calendar.get(d);
-                  const mark = cal?.kind === "national" ? "祝" : cal?.isClosed ? "休" : null;
-                  return (
-                    <th key={d} className="border-b border-l border-line px-1.5 py-2 text-xs whitespace-nowrap">
-                      {Number(d.slice(8))}日（{WEEKDAYS[weekdayOfDateStr(d)]}）{mark && <span className="ml-0.5 font-bold">{mark}</span>}
-                    </th>
-                  );
-                })}
-                <th className="border-b border-l border-line px-3 py-2 text-xs whitespace-nowrap">予定の合計</th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((g) => (
-                <ShiftGroup key={g.dept} label={DEPARTMENTS[g.dept]} span={data.dates.length + 2}>
-                  {g.rows.map((row) => {
-                    const editable = !closed && row.employee.isActive;
-                    const name = `${row.employee.lastName} ${row.employee.firstName}`;
-                    const plannedDays = [...row.shiftsByDate.values()].filter(
-                      (s) => s.workDate >= period.from && s.workDate <= period.to && (s.kind === "work" || s.kind === "paid_leave_half")
-                    ).length;
-                    return (
-                      <tr key={row.employee.id}>
-                        <th className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2 text-left font-normal whitespace-nowrap">
-                          {name}
-                          {!row.employee.isActive && <span className="ml-1 text-xs text-ink-muted">退職</span>}
+      <div className="flex flex-wrap gap-3">
+        <Stat
+          label="シフトを入れた人"
+          value={`${formatQuantity(activeRows.length - noShift.length)}人 / ${formatQuantity(activeRows.length)}人`}
+          sub={noShift.length > 0 ? `未登録: ${noShift.map((r) => r.employee.lastName).join("・")}` : "全員入っています"}
+          warn={noShift.length > 0}
+        />
+        <Stat label="この期間の予定" value={`${formatQuantity(totalDays)}日`} sub={`${formatDuration(totalMinutes)}`} />
+        <Stat label="休業日" value={`${formatQuantity(closedDays)}日`} sub="定休日・祝日・会社の休み" />
+        <Stat label="締め" value={closed ? "締め済み" : "まだ"} sub={closed ? "見るだけです" : "直せます"} />
+      </div>
+
+      <section className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 font-bold text-white">
+          <span>月のシフト</span>
+          <span className="text-xs font-normal opacity-90">セルを押すと、その日のシフトを入力できます</span>
+        </h2>
+        <div className="p-5">
+          {data.rows.length === 0 ? (
+            <EmptyState message="勤怠の対象の従業員はまだいません。" />
+          ) : (
+            <div className="max-h-[640px] overflow-auto rounded-lg border border-line bg-surface">
+              <table className="text-sm">
+                <thead className="sticky top-0 z-20 bg-primary-soft text-primary">
+                  <tr>
+                    <th className="sticky left-0 z-10 min-w-32 border-b border-[#C9D5E8] bg-primary-soft px-3 py-2 text-left">従業員</th>
+                    {data.dates.map((d) => {
+                      const cal = data.calendar.get(d);
+                      const mark = cal?.kind === "national" ? "祝" : cal?.isClosed ? "休" : null;
+                      return (
+                        <th key={d} className="border-b border-l border-line px-1.5 py-2 text-xs whitespace-nowrap">
+                          {Number(d.slice(8))}日（{WEEKDAYS[weekdayOfDateStr(d)]}）{mark && <span className="ml-0.5 font-bold">{mark}</span>}
                         </th>
-                        {data.dates.map((d) => {
-                          const text = shiftCellText(row.shiftsByDate.get(d));
-                          const body = (
-                            <span className="flex min-h-11 min-w-20 items-center px-1.5 py-1 text-xs tabular-nums">{text}</span>
-                          );
-                          return (
-                            <td key={d} className="border-b border-l border-line p-0 align-top">
-                              {editable ? (
-                                <Link
-                                  href={shiftsUrl(period.month, `&cell=${row.employee.id}:${d}`)}
-                                  scroll={false}
-                                  aria-label={`${name}さん ${formatDateShort(d)}のシフト`}
-                                  className="block hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
-                                >
-                                  {body}
-                                </Link>
-                              ) : (
-                                body
+                      );
+                    })}
+                    <th className="border-b border-l border-line px-3 py-2 text-xs whitespace-nowrap">予定の合計</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {groups.map((g) => (
+                    <ShiftGroup key={g.dept} label={DEPARTMENTS[g.dept]} span={data.dates.length + 2}>
+                      {g.rows.map((row) => {
+                        const editable = !closed && row.employee.isActive;
+                        const name = `${row.employee.lastName} ${row.employee.firstName}`;
+                        const plannedDays = plannedDaysOf(row);
+                        const missing = row.employee.isActive && plannedDays === 0;
+                        return (
+                          <tr key={row.employee.id}>
+                            <th className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2 text-left font-normal whitespace-nowrap">
+                              <span className={missing ? "font-bold text-danger" : ""}>{name}</span>
+                              {!row.employee.isActive && <span className="ml-1 text-xs text-ink-muted">退職</span>}
+                              {missing && <span className="ml-1 text-xs font-bold text-danger">未登録</span>}
+                            </th>
+                            {data.dates.map((d) => {
+                              const text = shiftCellText(row.shiftsByDate.get(d));
+                              const body = (
+                                <span className="flex min-h-11 min-w-20 items-center px-1.5 py-1 text-xs tabular-nums">{text}</span>
+                              );
+                              return (
+                                <td key={d} className="border-b border-l border-line p-0 align-top">
+                                  {editable ? (
+                                    <Link
+                                      href={shiftsUrl(period.month, `&cell=${row.employee.id}:${d}`)}
+                                      scroll={false}
+                                      aria-label={`${name}さん ${formatDateShort(d)}のシフト`}
+                                      className="block hover:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary"
+                                    >
+                                      {body}
+                                    </Link>
+                                  ) : (
+                                    body
+                                  )}
+                                </td>
+                              );
+                            })}
+                            <td className="border-b border-l border-line px-3 py-2 text-xs whitespace-nowrap tabular-nums">
+                              <span className="block">
+                                <span className={missing ? "font-bold text-danger" : ""}>{plannedDays}日</span> {formatDuration(row.planned.workedMinutes, "table")}
+                              </span>
+                              {row.planned.overtimeMinutes > 0 && (
+                                <span className="block font-bold text-warning">予定で時間外 {formatDuration(row.planned.overtimeMinutes, "table")}</span>
                               )}
                             </td>
-                          );
-                        })}
-                        <td className="border-b border-l border-line px-3 py-2 text-xs whitespace-nowrap tabular-nums">
-                          <span className="block">
-                            {plannedDays}日 {formatDuration(row.planned.workedMinutes, "table")}
-                          </span>
-                          {row.planned.overtimeMinutes > 0 && (
-                            <span className="block font-bold text-warning">予定で時間外 {formatDuration(row.planned.overtimeMinutes, "table")}</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </ShiftGroup>
-              ))}
-            </tbody>
-          </table>
+                          </tr>
+                        );
+                      })}
+                    </ShiftGroup>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      )}
-      <p className="text-sm text-ink-muted">※セルを押すと、その日のシフトを入力できます。</p>
+      </section>
 
       {cellRow && cell && (
         <Modal
@@ -238,5 +274,15 @@ function ShiftGroup({ label, span, children }: { label: string; span: number; ch
       </tr>
       {children}
     </>
+  );
+}
+
+function Stat({ label, value, sub, warn = false }: { label: string; value: string; sub: string; warn?: boolean }) {
+  return (
+    <div className={`flex min-w-[200px] flex-1 flex-col gap-0.5 rounded-lg border px-4 py-3 ${warn ? "border-warning-line bg-warning-soft" : "border-line bg-surface"}`}>
+      <span className={`text-xs ${warn ? "font-bold text-warning" : "text-ink-muted"}`}>{label}</span>
+      <span className={`text-[22px] font-bold tabular-nums ${warn ? "text-warning" : ""}`}>{value}</span>
+      <span className="text-xs text-ink-muted">{sub}</span>
+    </div>
   );
 }

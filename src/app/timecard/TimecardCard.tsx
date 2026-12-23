@@ -29,23 +29,26 @@ export async function TimecardCard({ employeeId }: { employeeId: string }) {
   const shownDate = state.workDate ?? today;
   const shown = sortValidPunches(punches).filter((p) => p.workDate === shownDate);
   const statusDetail = state.status !== "not_started" && state.lastPunch
-    ? `（${PUNCH_KIND_LABELS[state.lastPunch.kind]} ${formatTime(state.lastPunch.punchedAt)}）`
-    : "";
+    ? `${PUNCH_KIND_LABELS[state.lastPunch.kind]} ${formatTime(state.lastPunch.punchedAt)}`
+    : "まだ打刻していません";
+  // 今の状態の色(2026-12-23 G01 の見直し 案1): 勤務中は藍、休憩中は黄、それ以外は灰
+  const statusTone =
+    state.status === "working" ? "bg-primary-soft text-primary" : state.status === "on_break" ? "bg-warning-soft text-warning" : "bg-canvas text-ink";
   const warnDate = state.unclosedWorkDate && state.unclosedWorkDate !== state.workDate ? state.unclosedWorkDate : null;
 
   return (
     <section aria-labelledby="timecard-heading" className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
-      <h2 id="timecard-heading" className="text-lg font-bold">
+      <h2 id="timecard-heading" className="flex items-center gap-2 text-lg font-bold">
+        <span aria-hidden className="h-6 w-[5px] rounded-sm bg-accent" />
         打刻
       </h2>
-      <div className="flex flex-col gap-1 text-sm">
-        <p className="tabular-nums">
-          {formatDateShort(today)} 今日の予定 {shiftText(shifts.get(today))}
-        </p>
-        <p className="font-bold">
-          状態: {PUNCH_STATUS_LABELS[state.status]}
-          {statusDetail}
-        </p>
+      <p className="text-sm text-ink-muted tabular-nums">
+        {formatDateShort(today)} 今日のシフト {shiftText(shifts.get(today))}
+      </p>
+      {/* 今の状態と時刻を大きく(2026-12-23 G01 の見直し 案1) */}
+      <div className={`flex flex-col items-center gap-1 rounded-lg px-4 py-5 text-center ${statusTone}`} aria-live="polite">
+        <span className="text-3xl font-bold">{PUNCH_STATUS_LABELS[state.status]}</span>
+        <span className="text-xl font-bold tabular-nums">{statusDetail}</span>
       </div>
 
       {warnDate && (
@@ -77,7 +80,7 @@ export async function TimecardCard({ employeeId }: { employeeId: string }) {
       <PunchButtons kinds={state.allowedKinds} reclockIn={state.status === "clocked_out"} />
 
       <p className="text-sm text-ink-muted">
-        打刻のときだけ位置情報を使います。勤務中に位置を記録し続けることはありません。
+        押すと、いまの場所も一緒に記録します（打刻のときだけ。勤務中に位置を記録し続けることはありません）。
       </p>
       <Link href="/timecard" className="inline-flex min-h-11 items-center text-sm font-bold text-primary hover:underline">
         自分の勤怠を見る ›

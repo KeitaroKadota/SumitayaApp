@@ -47,10 +47,14 @@ function DayCard({
       ? "実績なし"
       : `実績 ${day.firstIn !== null ? minutesToHHmm(day.firstIn) : "—"}〜${day.lastOut !== null ? minutesToHHmm(day.lastOut) : ""}`;
   return (
-    <li className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
+    <li className={`flex flex-col gap-2 rounded-lg border bg-surface p-4 ${alerts.length > 0 ? "border-danger" : "border-line"}`}>
       <h2 className="flex items-center gap-2 font-bold tabular-nums">
         {formatDateShort(date)}
         {mark && <Badge tone="neutral">{mark}</Badge>}
+        {alerts.length > 0 && <Badge tone="danger">要確認</Badge>}
+        {!future && day.workedMinutes !== null && day.workedMinutes > 0 && (
+          <span className="ml-auto text-lg">{formatDuration(day.workedMinutes)}</span>
+        )}
       </h2>
       <div className="flex flex-col gap-1 text-sm tabular-nums">
         <p>予定 {shiftText(day.shift)}</p>
@@ -67,7 +71,7 @@ function DayCard({
         )}
       </div>
       {alerts.map((message) => (
-        <p key={message} className="text-sm font-bold text-warning">
+        <p key={message} className="text-sm font-bold text-danger">
           ⚠ {message}
         </p>
       ))}
@@ -106,7 +110,10 @@ export default async function MyTimecardPage({ searchParams }: PageProps<"/timec
         {header}
         <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-5">
           <BackLink href="/" label="ホームへ" />
-          <h1 className="text-xl font-bold">自分の勤怠</h1>
+          <h1 className="flex items-center gap-2 text-xl font-bold">
+          <span aria-hidden className="h-6 w-[5px] rounded-sm bg-accent" />
+          自分の勤怠
+        </h1>
           <Alert tone="info">打刻の対象になっていません。</Alert>
         </main>
       </>
@@ -164,21 +171,32 @@ export default async function MyTimecardPage({ searchParams }: PageProps<"/timec
       {header}
       <main className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-5">
         <BackLink href="/" label="ホームへ" />
-        <h1 className="text-xl font-bold">自分の勤怠</h1>
+        <h1 className="flex items-center gap-2 text-xl font-bold">
+          <span aria-hidden className="h-6 w-[5px] rounded-sm bg-accent" />
+          自分の勤怠
+        </h1>
         <PeriodNav
           label={formatYearMonth(y, m)}
           prev={!hiredMonth || prevMonth >= hiredMonth ? { href: `/timecard?month=${prevMonth}`, label: navLabel(prevMonth) } : null}
           next={nextMonth <= currentMonth ? { href: `/timecard?month=${nextMonth}`, label: navLabel(nextMonth) } : null}
         />
 
-        <section aria-labelledby="summary-heading" className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 text-sm">
+        <section aria-labelledby="summary-heading" className="flex flex-col gap-2 text-sm">
           <h2 id="summary-heading" className="font-bold">
             {month === currentMonth ? "今月の合計" : "この月の合計"}（{formatDateShort(monthStart)}〜{formatDateShort(periodEnd)}）
           </h2>
-          <p className="tabular-nums">
-            出勤 {summary.workDays}日　実働 {formatDuration(summary.workedMinutes)}
-          </p>
-          <p className="tabular-nums">時間外 {formatDuration(summary.overtimeMinutes)} ※目安</p>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ["出勤", `${summary.workDays}日`],
+              ["実働", formatDuration(summary.workedMinutes)],
+              ["時間外", formatDuration(summary.overtimeMinutes)],
+            ].map(([label, value]) => (
+              <div key={label} className="flex flex-col items-center rounded-lg border border-line bg-surface px-2 py-3">
+                <span className="text-xs text-ink-muted">{label}</span>
+                <span className="text-lg font-bold tabular-nums">{value}</span>
+              </div>
+            ))}
+          </div>
           <p className="text-ink-muted">時間外は目安です。確定は月の締めのあとです。</p>
           {summary.undeterminedDays > 0 && (
             <p className="text-ink-muted">打刻が足りない日（{summary.undeterminedDays}日）は、実働・時間外に含めていません。</p>

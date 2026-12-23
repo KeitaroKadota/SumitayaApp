@@ -56,7 +56,7 @@ export function PunchButtons({ kinds, reclockIn }: { kinds: PunchKind[]; reclock
             key={kind}
             variant={kind === "break_start" || kind === "break_end" ? "secondary" : "primary"}
             size="lg"
-            className="min-h-14 w-full"
+            className="min-h-16 w-full text-lg"
             disabled={busy}
             onClick={() => void handlePunch(kind)}
           >

@@ -43,6 +43,8 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
   const done = DONE_MESSAGES[str(params.done)];
   const error = ERROR_MESSAGES[str(params.error)];
 
+  // 月の合計(登録済みのもの。2026-12-23 G01 の見直し 案1)
+  const monthTotal = items.filter((e) => e.status === "confirmed").reduce((sum, e) => sum + e.total, 0);
   const label = (m: string) => formatYearMonth(Number(m.slice(0, 4)), Number(m.slice(5, 7)));
   const hrefOf = (m: string) => (m === thisMonth ? EXPENSES_URL : `${EXPENSES_URL}?month=${m}`);
   const prev = shiftMonth(month, -1);
@@ -55,12 +57,15 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
         <div>
           <BackLink href="/" label="ホームへ" />
         </div>
-        <h1 className="text-xl font-bold">経費</h1>
+        <h1 className="flex items-center gap-2 text-xl font-bold">
+          <span aria-hidden className="h-6 w-[5px] rounded-sm bg-accent" />
+          経費
+        </h1>
         {done && <Alert tone="success">{done}</Alert>}
         {error && <Alert tone="error">{error}</Alert>}
 
-        <LinkButton href={`${EXPENSES_URL}/new`} variant="primary" size="lg" className="w-full">
-          領収書を撮影する
+        <LinkButton href={`${EXPENSES_URL}/new`} variant="primary" size="lg" className="min-h-16 w-full text-lg">
+          <span aria-hidden>📷</span> 領収書を撮って登録
         </LinkButton>
         <form action={createExpenseWithoutReceipt}>
           <button type="submit" className="min-h-11 text-sm font-bold text-primary hover:underline">
@@ -69,7 +74,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
         </form>
 
         <PeriodNav
-          label={label(month)}
+          label={`${label(month)}（${formatYen(monthTotal, "included")}）`}
           prev={{ href: hrefOf(prev), label: label(prev) }}
           next={{ href: hrefOf(next), label: label(next) }}
         />
@@ -82,7 +87,9 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
               <li key={e.id}>
                 <Link
                   href={expenseUrl(e.id)}
-                  className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary"
+                  className={`flex flex-col gap-1 rounded-lg border bg-surface p-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-primary ${
+                    e.status === "confirmed" && e.checkFlags.length > 0 ? "border-warning-line" : "border-line"
+                  }`}
                 >
                   <span className="flex flex-wrap gap-2">
                     <Badge tone={EXPENSE_STATUS_TONES[e.status]}>{EXPENSE_STATUSES[e.status]}</Badge>
@@ -91,13 +98,13 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
                     {/* 印があれば「要確認」(02 G01) */}
                     {e.status === "confirmed" && e.checkFlags.length > 0 && <Badge tone="warning">⚠要確認</Badge>}
                   </span>
-                  <span className="font-bold break-words">
-                    {e.spentOn ? formatDateShort(e.spentOn) : "日付なし"} {e.payeeName ?? "支払先なし"}
+                  <span className="text-sm text-ink-muted tabular-nums">{e.spentOn ? formatDateShort(e.spentOn) : "日付なし"}</span>
+                  <span className="flex items-baseline gap-3">
+                    <span className="min-w-0 flex-1 font-bold break-words">{e.payeeName ?? "支払先なし"}</span>
+                    {e.total > 0 && <span className="shrink-0 text-lg font-bold tabular-nums">{formatYen(e.total, "included")}</span>}
                   </span>
-                  {e.total > 0 && (
-                    <span className="text-sm tabular-nums">
-                      {formatYen(e.total, "included")} {e.accountTitleName ?? ""}
-                    </span>
+                  {e.accountTitleName && (
+                    <span className="self-start rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary">{e.accountTitleName}</span>
                   )}
                 </Link>
               </li>
