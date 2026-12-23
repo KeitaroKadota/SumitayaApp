@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAccess } from "@/utils/auth";
 import { formatDateShort, formatDateTime, formatQuantity, formatYearMonth, formatYen } from "@/utils/format";
 import { todayJST } from "@/utils/jst";
-import { accountLabel, checkMatch, daysBetween, FEE_MAX, MAX_IGNORE_MEMO } from "@/utils/deposits";
+import { accountLabel, checkMatch, daysBetween, FEE_MAX, MAX_IGNORE_MEMO, type Candidate } from "@/utils/deposits";
 import {
   candidatesForDeposits,
   countDepositsByStatus,
@@ -13,6 +13,7 @@ import {
   isUuid,
   listBankAccounts,
   listDeposits,
+  sumMatchedDeposits,
   listOpenInvoiceCustomers,
   listOpenInvoices,
   listSelectableInvoices,
@@ -31,10 +32,11 @@ import { EmptyState } from "@/components/EmptyState";
 import { Field } from "@/components/Field";
 import { LinkButton } from "@/components/LinkButton";
 import { Modal } from "@/components/Modal";
-import { PeriodNav } from "@/components/PeriodNav";
+import { PageHeading } from "@/components/PageHeading";
 import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextInput } from "@/components/TextInput";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { cancelImportAction, ignoreDepositAction, matchDepositAction, removeMatchAction, restoreDepositAction } from "./actions";
 import { BackFields, IgnoreButton, SelectInvoiceForm, type SelectableInvoice } from "./DepositForms";
 import {
@@ -121,7 +123,13 @@ export default async function DepositsPage({ searchParams }: PageProps<"/admin/d
   const invoiceById = new Map(openInvoices.map((i) => [i.id, i]));
   const counts = account ? await countDepositsByStatus(account.id, month) : { unmatched: 0, matched: 0, ignored: 0 };
   const deposits = account && tab !== "invoices" ? await listDeposits(account.id, month, tab) : [];
-  const candidates = tab === "unmatched" ? candidatesForDeposits(deposits, openInvoices) : new Map();
+  // タイル(2026-12-23 案1): 未消込のうち候補のある件数・この月に消し込んだ合計・未入金の請求書(うち期限切れ)
+  const unmatchedDeposits = !account ? [] : tab === "unmatched" ? deposits : await listDeposits(account.id, month, "unmatched");
+  const candidates = candidatesForDeposits(unmatchedDeposits, openInvoices);
+  const withCandidate = unmatchedDeposits.filter((d) => (candidates.get(d.id) ?? []).length > 0).length;
+  const matchedTotal = account ? await sumMatchedDeposits(account.id, month) : 0;
+  const openTotal = openInvoices.reduce((sum, i) => sum + i.total, 0);
+  const overdueInvoices = openInvoices.filter((i) => i.dueOn !== null && i.dueOn < today);
   // 手順5
   const lastImport = account ? await getLastImport(account.id) : null;
 
@@ -139,77 +147,100 @@ export default async function DepositsPage({ searchParams }: PageProps<"/admin/d
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">入金消込</h1>
-        <div className="flex flex-wrap gap-2">
-          <LinkButton href={ACCOUNTS_URL}>口座の設定</LinkButton>
-          <LinkButton href={IMPORT_URL} variant="primary">
-            明細を取り込む
-          </LinkButton>
-        </div>
-      </div>
-      {/* 手順2: 仮の形の表示(常に出す。閉じられない。要件整理 8.2) */}
-      <Alert tone="info">
-        この画面は仮の形です。銀行の明細と請求書の照らし合わせまでを行います。会計ソフト（エプソン 財務会計）への連携は今後の対応です。
-      </Alert>
+      {/* 2026-12-23 G01 の見直し(案1): 見出し・口座と月送り・タイル・件数付きのタブ・表 */}
+      <PageHeading title="入金消込">
+        <LinkButton href={IMPORT_URL} variant="primary">
+          明細を取り込む
+        </LinkButton>
+        <LinkButton href={ACCOUNTS_URL}>口座の設定</LinkButton>
+        <LinkButton href="/admin/invoices">請求書の発行</LinkButton>
+        {/* 手順2: 仮の形の表示(常に出す。閉じられない。要件整理 8.2) */}
+        <span className="text-xs text-ink-muted">
+          仮の形: 銀行の明細と請求書の照らし合わせまで。会計ソフト（エプソン 財務会計）への連携は今後の対応です。
+        </span>
+      </PageHeading>
       {done && <Alert tone="success">{done}</Alert>}
       {error && !selectDeposit && <Alert tone="error">{error}</Alert>}
 
-      <nav aria-label="表示する一覧" className="flex flex-wrap gap-2">
-        {DEPOSITS_TABS.map((t) => {
-          const active = t.key === tab;
-          const n = t.key === "invoices" ? openInvoices.length : counts[t.key];
-          return (
-            <Link
-              key={t.key}
-              href={depositsUrl({ ...base, tab: t.key })}
-              aria-current={active ? "page" : undefined}
-              className={buttonClassName(active ? "primary" : "secondary")}
-            >
-              {t.label}
-              {n > 0 && <Badge tone={t.key === "unmatched" ? "warning" : "neutral"}>{formatQuantity(n)}</Badge>}
-            </Link>
-          );
-        })}
-      </nav>
+      {account && (
+        <div className="flex flex-wrap items-center gap-3">
+          <form method="get" className="flex items-center gap-2">
+            {tab !== "unmatched" && <input type="hidden" name="tab" value={tab} />}
+            {base.month && <input type="hidden" name="month" value={month} />}
+            <label htmlFor="account" className="text-sm text-ink-muted">
+              口座
+            </label>
+            <AutoSubmitSelect id="account" name="account" defaultValue={account.id} className="w-72">
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {accountLabel(a)}
+                </option>
+              ))}
+            </AutoSubmitSelect>
+          </form>
+          <nav aria-label="月の切り替え" className="flex flex-wrap items-center gap-2">
+            <LinkButton href={depositsUrl({ ...base, month: monthQuery(prevMonth) })}>‹ 前の月</LinkButton>
+            <span className="px-2 text-lg font-bold tabular-nums">{monthLabel(month)}（入金日）</span>
+            <LinkButton href={depositsUrl({ ...base, month: monthQuery(nextMonth) })}>次の月 ›</LinkButton>
+            {base.month && <LinkButton href={depositsUrl({ ...base, month: undefined })}>今月</LinkButton>}
+          </nav>
+        </div>
+      )}
 
-      {tab === "invoices" ? (
-        <UnpaidInvoices invoices={openInvoices} today={today} />
-      ) : !account ? (
-        <EmptyState
-          message="消込の対象の口座がありません。口座の設定で登録してください。"
-          action={
-            <LinkButton href={ACCOUNTS_URL} variant="primary">
-              口座の設定
-            </LinkButton>
-          }
+      <div className="flex flex-wrap gap-3">
+        <Stat
+          label="未消込の入金"
+          value={`${formatQuantity(counts.unmatched)}件`}
+          sub={counts.unmatched > 0 ? `うち候補あり ${formatQuantity(withCandidate)}件` : "ありません"}
+          warn={counts.unmatched > 0}
         />
-      ) : (
-        <>
-          <div className="flex flex-wrap items-end gap-4">
-            <form method="get" className="flex items-end gap-2">
-              {tab !== "unmatched" && <input type="hidden" name="tab" value={tab} />}
-              {base.month && <input type="hidden" name="month" value={month} />}
-              <Field id="account" label="口座">
-                <AutoSubmitSelect id="account" name="account" defaultValue={account.id} className="w-72">
-                  {accounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {accountLabel(a)}
-                    </option>
-                  ))}
-                </AutoSubmitSelect>
-              </Field>
-            </form>
-            <div className="w-72">
-              <PeriodNav
-                label={`${monthLabel(month)}（入金日）`}
-                prev={{ href: depositsUrl({ ...base, month: monthQuery(prevMonth) }), label: monthLabel(prevMonth) }}
-                next={{ href: depositsUrl({ ...base, month: monthQuery(nextMonth) }), label: monthLabel(nextMonth) }}
-              />
-            </div>
-          </div>
+        <Stat label={`消込済み（${monthLabel(month)}）`} value={`${formatQuantity(counts.matched)}件`} sub={`${formatQuantity(matchedTotal)}円`} />
+        <Stat label={`対象外（${monthLabel(month)}）`} value={`${formatQuantity(counts.ignored)}件`} sub="利息・カード売上など" />
+        <Stat
+          label="未入金の請求書"
+          value={`${formatQuantity(openInvoices.length)}件`}
+          sub={`${formatQuantity(openTotal)}円${overdueInvoices.length > 0 ? `・うち期限切れ ${formatQuantity(overdueInvoices.length)}件` : ""}`}
+          warn={overdueInvoices.length > 0}
+        />
+      </div>
 
-          {deposits.length === 0 ? (
+      <section className="overflow-hidden rounded-lg border border-line bg-surface">
+        <h2 className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 font-bold text-white">
+          <span>入金</span>
+          <span className="text-xs font-normal opacity-90">{tab === "invoices" ? "お支払期限の古い順" : "入金日の新しい順"}</span>
+        </h2>
+        <nav className="flex flex-wrap gap-1 border-b border-line px-3" aria-label="表示する一覧">
+          {DEPOSITS_TABS.map((t) => {
+            const current = t.key === tab;
+            const n = t.key === "invoices" ? openInvoices.length : counts[t.key];
+            return (
+              <Link
+                key={t.key}
+                href={depositsUrl({ ...base, tab: t.key })}
+                aria-current={current ? "page" : undefined}
+                className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-[3px] px-3.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  current ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"
+                }`}
+              >
+                {t.label}
+                <span className="text-xs font-normal">{formatQuantity(n)}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="flex flex-col gap-3 p-5">
+          {tab === "invoices" ? (
+            <UnpaidInvoices invoices={openInvoices} today={today} />
+          ) : !account ? (
+            <EmptyState
+              message="消込の対象の口座がありません。口座の設定で登録してください。"
+              action={
+                <LinkButton href={ACCOUNTS_URL} variant="primary">
+                  口座の設定
+                </LinkButton>
+              }
+            />
+          ) : deposits.length === 0 ? (
             <EmptyState message="この口座・月の入金はありません。" />
           ) : tab === "unmatched" ? (
             <UnmatchedTable deposits={deposits} candidates={candidates} invoiceById={invoiceById} back={back} />
@@ -219,24 +250,24 @@ export default async function DepositsPage({ searchParams }: PageProps<"/admin/d
             <IgnoredTable deposits={deposits} back={back} />
           )}
 
-          {lastImport && (
+          {account && lastImport && (
             <form action={cancelImportAction} className="flex flex-wrap items-center gap-3 text-sm text-ink-muted">
               <input type="hidden" name="batch_id" value={lastImport.batchId} />
               <BackFields {...back} />
               <span>
-                取り込み: {formatDateTime(lastImport.appliedAt)} {lastImport.byName ?? ""}（{account.bankName} {formatQuantity(lastImport.rowCount)}件）
+                最後の取り込み: {formatDateTime(lastImport.appliedAt)} {lastImport.byName ?? ""}（{account.bankName} {formatQuantity(lastImport.rowCount)}件）
               </span>
               <ConfirmSubmitButton
                 variant="secondary"
                 pendingText="取消中…"
                 confirmMessage={`この取り込み（${lastImport.rowCount}件）を取り消してよいですか？取り込んだ明細が消えます。`}
               >
-                取り込みを取り消す
+                この取り込みを取り消す
               </ConfirmSubmitButton>
             </form>
           )}
-        </>
-      )}
+        </div>
+      </section>
 
       {selectDeposit && account && (
         <Modal title="請求書を選んで消込" closeHref={depositsUrl(base)}>
@@ -257,6 +288,29 @@ export default async function DepositsPage({ searchParams }: PageProps<"/admin/d
 
 type Back = { tab: string; account: string; month: string };
 
+function Stat({ label, value, sub, warn = false }: { label: string; value: string; sub: string; warn?: boolean }) {
+  return (
+    <div className={`flex min-w-[200px] flex-1 flex-col gap-0.5 rounded-lg border px-4 py-3 ${warn ? "border-warning-line bg-warning-soft" : "border-line bg-surface"}`}>
+      <span className={`text-xs ${warn ? "font-bold text-warning" : "text-ink-muted"}`}>{label}</span>
+      <span className={`text-[22px] font-bold tabular-nums ${warn ? "text-warning" : ""}`}>{value}</span>
+      <span className="text-xs text-ink-muted">{sub}</span>
+    </div>
+  );
+}
+
+// 候補が合った理由の札(合った: 緑の ✓、合わない: 灰の −)
+function ReasonTag({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded px-1.5 py-px text-[11px] whitespace-nowrap ${
+        ok ? "bg-[#E3F2EA] font-bold text-[#1F7A4D]" : "bg-[#EEEDEA] text-ink-muted"
+      }`}
+    >
+      {ok ? "✓" : "−"} {children}
+    </span>
+  );
+}
+
 const payerOf = (d: Deposit) => d.payerName ?? d.description ?? "−";
 
 function UnmatchedTable({
@@ -266,20 +320,20 @@ function UnmatchedTable({
   back,
 }: {
   deposits: Deposit[];
-  candidates: Map<string, { invoiceId: string; fee: number }[]>;
+  candidates: Map<string, Candidate[]>;
   invoiceById: Map<string, OpenInvoice>;
   back: Back;
 }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className={TABLE_SCROLL_BOX}>
       <table className="w-full text-sm">
-        <thead className="border-b border-line bg-canvas text-left">
+        <thead className="text-left">
           <tr>
-            <th className="px-3 py-2">入金日</th>
-            <th className="px-3 py-2">振込名義</th>
-            <th className="px-3 py-2 text-right">入金額（円）</th>
-            <th className="px-3 py-2">候補の請求書</th>
-            <th className="px-3 py-2">操作</th>
+            <th className={TABLE_HEAD_CELL}>入金日</th>
+            <th className={TABLE_HEAD_CELL}>振込名義</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>入金額（円）</th>
+            <th className={TABLE_HEAD_CELL}>候補の請求書</th>
+            <th className={TABLE_HEAD_CELL}>操作</th>
           </tr>
         </thead>
         <tbody>
@@ -289,7 +343,7 @@ function UnmatchedTable({
             const inv = top ? invoiceById.get(top.invoiceId) : undefined;
             const selectHref = depositsUrl({ tab: "unmatched", account: back.account, month: back.month, select: d.id });
             return (
-              <tr key={d.id} className="border-b border-line align-top last:border-b-0">
+              <tr key={d.id} className={`${TABLE_BODY_ROW} align-top`}>
                 <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatDateShort(d.transactionOn)}</td>
                 <td className="px-3 py-2 break-words">{payerOf(d)}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatQuantity(d.deposit)}</td>
@@ -306,7 +360,12 @@ function UnmatchedTable({
                         {formatYen(inv.total, "included")}
                         {top.fee > 0 && <span className="ml-1">（差 {formatYen(top.fee)}＝手数料）</span>}
                       </p>
-                      {list.length > 1 && <p className="text-xs text-ink-muted">ほかに候補 {list.length - 1}件</p>}
+                      {/* 合った理由の札(2026-12-23 案1) */}
+                      <p className="flex flex-wrap items-center gap-1">
+                        <ReasonTag ok>{top.fee > 0 ? "金額（手数料の範囲）" : "金額"}</ReasonTag>
+                        <ReasonTag ok={top.nameMatched}>振込名義</ReasonTag>
+                        {list.length > 1 && <span className="text-xs text-ink-muted">ほかに候補 {list.length - 1}件</span>}
+                      </p>
                     </div>
                   ) : (
                     <span className="text-ink-muted">候補なし</span>
@@ -348,22 +407,22 @@ function UnmatchedTable({
 
 function MatchedTable({ deposits, back }: { deposits: Deposit[]; back: Back }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className={TABLE_SCROLL_BOX}>
       <table className="w-full text-sm">
-        <thead className="border-b border-line bg-canvas text-left">
+        <thead className="text-left">
           <tr>
-            <th className="px-3 py-2">入金日</th>
-            <th className="px-3 py-2">振込名義</th>
-            <th className="px-3 py-2 text-right">入金額（円）</th>
-            <th className="px-3 py-2">請求書</th>
-            <th className="px-3 py-2 text-right">手数料（円）</th>
-            <th className="px-3 py-2">消し込んだ人</th>
-            <th className="px-3 py-2">操作</th>
+            <th className={TABLE_HEAD_CELL}>入金日</th>
+            <th className={TABLE_HEAD_CELL}>振込名義</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>入金額（円）</th>
+            <th className={TABLE_HEAD_CELL}>請求書</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>手数料（円）</th>
+            <th className={TABLE_HEAD_CELL}>消し込んだ人</th>
+            <th className={TABLE_HEAD_CELL}>操作</th>
           </tr>
         </thead>
         <tbody>
           {deposits.map((d) => (
-            <tr key={d.id} className="border-b border-line align-top last:border-b-0">
+            <tr key={d.id} className={`${TABLE_BODY_ROW} align-top`}>
               <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatDateShort(d.transactionOn)}</td>
               <td className="px-3 py-2 break-words">{payerOf(d)}</td>
               <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatQuantity(d.deposit)}</td>
@@ -403,20 +462,20 @@ function MatchedTable({ deposits, back }: { deposits: Deposit[]; back: Back }) {
 
 function IgnoredTable({ deposits, back }: { deposits: Deposit[]; back: Back }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className={TABLE_SCROLL_BOX}>
       <table className="w-full text-sm">
-        <thead className="border-b border-line bg-canvas text-left">
+        <thead className="text-left">
           <tr>
-            <th className="px-3 py-2">入金日</th>
-            <th className="px-3 py-2">振込名義</th>
-            <th className="px-3 py-2 text-right">入金額（円）</th>
-            <th className="px-3 py-2">理由</th>
-            <th className="px-3 py-2">操作</th>
+            <th className={TABLE_HEAD_CELL}>入金日</th>
+            <th className={TABLE_HEAD_CELL}>振込名義</th>
+            <th className={`${TABLE_HEAD_CELL} text-right`}>入金額（円）</th>
+            <th className={TABLE_HEAD_CELL}>理由</th>
+            <th className={TABLE_HEAD_CELL}>操作</th>
           </tr>
         </thead>
         <tbody>
           {deposits.map((d) => (
-            <tr key={d.id} className="border-b border-line align-top last:border-b-0">
+            <tr key={d.id} className={`${TABLE_BODY_ROW} align-top`}>
               <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatDateShort(d.transactionOn)}</td>
               <td className="px-3 py-2 break-words">{payerOf(d)}</td>
               <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">{formatQuantity(d.deposit)}</td>
@@ -444,15 +503,15 @@ function UnpaidInvoices({ invoices, today }: { invoices: OpenInvoice[]; today: s
   const total = invoices.reduce((sum, i) => sum + i.total, 0);
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <div className={TABLE_SCROLL_BOX}>
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-canvas text-left">
+          <thead className="text-left">
             <tr>
-              <th className="px-3 py-2">番号</th>
-              <th className="px-3 py-2">取引先</th>
-              <th className="px-3 py-2 text-right">ご請求額（税込・円）</th>
-              <th className="px-3 py-2">お支払期限</th>
-              <th className="px-3 py-2">状態</th>
+              <th className={TABLE_HEAD_CELL}>番号</th>
+              <th className={TABLE_HEAD_CELL}>取引先</th>
+              <th className={`${TABLE_HEAD_CELL} text-right`}>ご請求額（税込・円）</th>
+              <th className={TABLE_HEAD_CELL}>お支払期限</th>
+              <th className={TABLE_HEAD_CELL}>状態</th>
             </tr>
           </thead>
           <tbody>
@@ -460,7 +519,7 @@ function UnpaidInvoices({ invoices, today }: { invoices: OpenInvoice[]; today: s
               // 【仮】期限切れは「期限の日 < 今日」(E-05 の一覧と同じ。00_仮決め一覧 E-06-仮-12)
               const overdue = i.dueOn !== null && i.dueOn < today;
               return (
-                <tr key={i.id} className="border-b border-line last:border-b-0">
+                <tr key={i.id} className={TABLE_BODY_ROW}>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">
                     <Link href={invoiceUrl(i.id)} className="font-bold text-primary hover:underline">
                       {i.invoiceNo}
@@ -533,8 +592,8 @@ async function SelectInvoices({
   return (
     <div className="flex flex-col gap-3">
       {error && <Alert tone="error">{error}</Alert>}
-      <p className="text-sm tabular-nums">
-        入金 {formatDateShort(deposit.transactionOn)} {payerOf(deposit)} <span className="font-bold">{formatYen(deposit.deposit)}</span>（{accountText}）
+      <p className="rounded-md bg-primary-soft px-3.5 py-2.5 text-sm tabular-nums">
+        入金 {formatDateShort(deposit.transactionOn)} {payerOf(deposit)} <span className="text-base font-bold">{formatYen(deposit.deposit)}</span>（{accountText}）
       </p>
       <form method="get" action={DEPOSITS_URL} className="flex flex-wrap items-end gap-2">
         {base.tab && base.tab !== "unmatched" && <input type="hidden" name="tab" value={base.tab} />}

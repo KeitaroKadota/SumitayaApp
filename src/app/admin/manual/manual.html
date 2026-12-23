@@ -2338,28 +2338,31 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <ul>
     <li><span class="btn">口座の設定</span> で、消込に使う銀行口座（口座番号は下4けただけ）とCSVの形を登録・編集できます。</li>
     <li><span class="btn">明細を取り込む</span> で、ネットバンキングのCSV（表計算ソフトで開けるファイル）を確認してから登録します。同じ明細は二重に入りません。</li>
-    <li>一覧は未消込・消込済み・対象外・未入金の請求書で切り替え、口座・月で絞り込めます。</li>
-    <li>未消込の入金ごとに、金額と振込名義から候補の請求書が最大3件出ます。正しければ <span class="btn">消込する</span> を押します。</li>
+    <li>上に、選んだ口座・月の数字（未消込の入金・消込済み・対象外・未入金の請求書）が出ます。未消込の入金や、お支払期限が過ぎた請求書があると黄色になります。</li>
+    <li>一覧は件数付きのタブ（未消込・消込済み・対象外・未入金の請求書）で切り替えます。口座は選ぶ欄で、月は <span class="btn">前の月</span>・<span class="btn">次の月</span> で切り替えます。</li>
+    <li>未消込の入金ごとに、金額と振込名義から候補の請求書が最大3件出ます。候補には、合った理由（「✓ 金額」「✓ 振込名義」）の札が付きます。正しければ <span class="btn">消込する</span> を押します。</li>
     <li>候補が違うときは <span class="btn">ほかを選ぶ</span>（候補が無いときは <span class="btn">請求書を選ぶ</span>）で請求書を選んで消し込めます。</li>
     <li>請求書と関係のない入金（利息など）は、理由を選んで <span class="btn">対象外にする</span> を押します。</li>
     <li>間違えた消込は <span class="btn">外す</span>、対象外を戻すときは <span class="btn">未消込に戻す</span> で元に戻せます。</li>
-    <li>最後の取り込みは <span class="btn">取り込みを取り消す</span> で取り消せます（消込済みの明細があるときはできません）。</li>
+    <li>最後の取り込みは <span class="btn">この取り込みを取り消す</span> で取り消せます（消込済みの明細があるときはできません）。</li>
   </ul>
   <div>使える人：社長・経理</div>
   <div>自動で行われること：取り込んだ入金ごとに、決まりにしたがって候補の請求書を出します（AIは使いません）。消し込みは自動では行わず、人が「消込する」を押して確定します。</div>
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">入金消込（おおよその配置）</div><div class="body">
-  <span class="title">入金消込</span>　<span class="btn">口座の設定</span>　<span class="btn">明細を取り込む</span>
-  <div class="box"><span class="mark">1</span>表示する一覧（未消込・消込済み・対象外・未入金の請求書）・口座・月</div>
-  <div class="box"><span class="mark">2</span>未消込：入金日・振込名義・入金額・候補の請求書　<span class="btn">消込する</span> <span class="btn">ほかを選ぶ</span> <span class="btn">対象外にする</span></div>
-  <div class="box"><span class="mark">3</span><span class="btn">取り込みを取り消す</span></div>
+  <span class="title">入金消込</span>　<span class="btn">明細を取り込む</span>　<span class="btn">口座の設定</span>　<span class="btn">請求書の発行</span>
+  <div class="box"><span class="mark">1</span>口座・月（<span class="btn">前の月</span> <span class="btn">次の月</span>）</div>
+  <div class="box"><span class="mark">2</span>数字：未消込の入金／消込済み／対象外／未入金の請求書</div>
+  <div class="box"><span class="mark">3</span>タブ（未消込・消込済み・対象外・未入金の請求書）と表：入金日・振込名義・入金額・候補の請求書（合った理由の札）　<span class="btn">消込する</span> <span class="btn">ほかを選ぶ</span> <span class="btn">対象外にする</span></div>
+  <div class="box"><span class="mark">4</span>最後の取り込み　<span class="btn">この取り込みを取り消す</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>一覧の切り替えです。</td></tr>
-  <tr><td class="n">2</td><td>まだ照らし合わせていない入金と、候補の請求書（最大3件）です。</td></tr>
-  <tr><td class="n">3</td><td>最後の取り込みを取り消します（消込済みの明細があるときは取り消せません）。</td></tr>
+  <tr><td class="n">1</td><td>見る口座と月（入金日の月）を選びます。</td></tr>
+  <tr><td class="n">2</td><td>選んだ口座・月の数字です。未消込の入金や、期限切れの請求書があると黄色になります。</td></tr>
+  <tr><td class="n">3</td><td>一覧です。未消込のタブでは、候補の請求書（最大3件）と、合った理由（金額・振込名義）が出ます。</td></tr>
+  <tr><td class="n">4</td><td>最後の取り込みを取り消します（消込済みの明細があるときは取り消せません）。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>はじめに口座を登録する</strong>

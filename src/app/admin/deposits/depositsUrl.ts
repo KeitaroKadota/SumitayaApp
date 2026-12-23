@@ -6,7 +6,7 @@ export const DEPOSITS_URL = "/admin/deposits";
 // 入金のタブ(未消込・消込済み・対象外)と、未入金の請求書のタブ
 export type DepositsTab = MatchStatus | "invoices";
 export const DEPOSITS_TABS: { key: DepositsTab; label: string }[] = [
-  { key: "unmatched", label: "入金 未消込" },
+  { key: "unmatched", label: "未消込" },
   { key: "matched", label: "消込済み" },
   { key: "ignored", label: "対象外" },
   { key: "invoices", label: "未入金の請求書" },

@@ -396,6 +396,17 @@ export const countDepositsByStatus = async (accountId: string, month: string): P
   return counts;
 };
 
+// G01 のタイル(2026-12-23 案1): その口座・月に消し込んだ入金の合計(円)
+export const sumMatchedDeposits = async (accountId: string, month: string): Promise<number> => {
+  const [from, to] = monthRange(month);
+  const [row] = await query(
+    (sql) => sql<{ total: number }[]>`
+      select coalesce(sum(deposit), 0)::int as total from bank_transactions
+      where deposit > 0 and match_status = 'matched' and bank_account_id = ${accountId} and transaction_on between ${from} and ${to}`
+  );
+  return row?.total ?? 0;
+};
+
 // 左メニューの件数のバッジ(未消込の入金。すべての口座・月)
 export const countUnmatchedDeposits = async (): Promise<number> => {
   const [row] = await query(

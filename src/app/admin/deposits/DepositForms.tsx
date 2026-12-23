@@ -7,6 +7,7 @@ import { Field } from "@/components/Field";
 import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextInput } from "@/components/TextInput";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { LinkButton } from "@/components/LinkButton";
 import { formatQuantity, formatYen } from "@/utils/format";
 import { IGNORE_REASONS, MAX_IGNORE_MEMO } from "@/utils/deposits";
@@ -119,23 +120,23 @@ export function SelectInvoiceForm({
       {invoices.length === 0 ? (
         <p className="text-sm text-ink-muted">選べる請求書がありません（発行済み・未入金で、入金日より前に発行したものを出します）。</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div className={TABLE_SCROLL_BOX}>
           <table className="w-full text-sm">
-            <thead className="border-b border-line bg-canvas text-left">
+            <thead className="text-left">
               <tr>
-                <th className="px-3 py-2">
+                <th className={TABLE_HEAD_CELL}>
                   <span className="sr-only">選ぶ</span>
                 </th>
-                <th className="px-3 py-2">番号</th>
-                <th className="px-3 py-2">取引先</th>
-                <th className="px-3 py-2 text-right">ご請求額（税込・円）</th>
-                <th className="px-3 py-2">期限</th>
-                <th className="px-3 py-2 text-right">差（円）</th>
+                <th className={TABLE_HEAD_CELL}>番号</th>
+                <th className={TABLE_HEAD_CELL}>取引先</th>
+                <th className={`${TABLE_HEAD_CELL} text-right`}>ご請求額（税込・円）</th>
+                <th className={TABLE_HEAD_CELL}>期限</th>
+                <th className={`${TABLE_HEAD_CELL} text-right`}>差（円）</th>
               </tr>
             </thead>
             <tbody>
               {invoices.map((i) => (
-                <tr key={i.id} className={`border-b border-line align-top last:border-b-0 ${i.selectable ? "" : "text-ink-muted"}`}>
+                <tr key={i.id} className={`${TABLE_BODY_ROW} align-top ${i.selectable ? "" : "text-ink-muted"}`}>
                   <td className="px-3 py-2">
                     <input
                       type="radio"
