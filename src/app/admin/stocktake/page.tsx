@@ -148,7 +148,7 @@ export default async function StocktakeAdminPage({ searchParams }: PageProps<"/a
                 </div>
                 <div className={TABLE_SCROLL_BOX}>
                   <table className="w-full text-sm">
-                    <thead className="text-left">
+                    <thead className="text-left whitespace-nowrap">
                       <tr>
                         <th className={TABLE_HEAD_CELL}>商品コード</th>
                         <th className={TABLE_HEAD_CELL}>商品名・選ばれた理由</th>
@@ -158,7 +158,7 @@ export default async function StocktakeAdminPage({ searchParams }: PageProps<"/a
                         <th className={`${TABLE_HEAD_CELL} text-right`}>実数</th>
                         <th className={`${TABLE_HEAD_CELL} text-right`}>差</th>
                         <th className={TABLE_HEAD_CELL}>状態</th>
-                        <th className={TABLE_HEAD_CELL}>数えた人・日時・メモ</th>
+                        <th className={TABLE_HEAD_CELL}>数えた人・日時</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -180,12 +180,12 @@ export default async function StocktakeAdminPage({ searchParams }: PageProps<"/a
                           <td className={`px-3 py-2 text-right tabular-nums ${r.difference ? "font-bold text-danger" : ""}`}>
                             {r.difference === null ? "" : signed(r.difference)}
                           </td>
-                          <td className="px-3 py-2">
+                          <td className="px-3 py-2 whitespace-nowrap">
                             <Badge tone={r.status === "adjusted" ? "warning" : r.status === "matched" ? "success" : "neutral"}>
                               {STOCKTAKE_STATUS_LABELS[r.status]}
                             </Badge>
                           </td>
-                          <td className="px-3 py-2 text-xs">
+                          <td className="min-w-32 px-3 py-2 text-xs">
                             {r.countedByName ?? ""}
                             {r.countedAt ? ` ${formatDateTime(r.countedAt)}` : ""}
                             {r.note ? <div className="text-ink-muted">{r.note}</div> : null}
