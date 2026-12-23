@@ -11,6 +11,7 @@ import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
+import { NumberedBand } from "@/components/NumberedBand";
 import type { FormState } from "@/utils/formState";
 import {
   TEMPLATE_CATEGORIES,
@@ -51,9 +52,12 @@ export function TemplateForm({
   };
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    // 2026-12-23 G03 の見直し(案1): 2列。左に ① 種類・用途・名前 ② 本文、右に差し込み欄と使われ方。［保存する］は下に固定
+    <form action={formAction} className="flex flex-col gap-4">
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
-      <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+      <NumberedBand n={1} title="種類・用途・名前">
         <div className="grid gap-4 md:grid-cols-[12rem_18rem]">
           <Field id="category" label="種類" required error={e.category}>
             <Select
@@ -126,19 +130,32 @@ export function TemplateForm({
             aria-describedby={fieldDescribedBy("subject", { description: SUBJECT_DESCRIPTION, error: e.subject })}
           />
         </Field>
+        <div className="flex flex-col gap-1">
+          <Checkbox name="is_active" value="1" label="使う" defaultChecked={(v.is_active ?? "") === "1"} />
+          {e.is_active && <p className="text-sm text-danger">⚠ {e.is_active}</p>}
+        </div>
+      </NumberedBand>
+      <NumberedBand n={2} title="本文">
         <Field id="body" label="本文" required description={BODY_DESCRIPTION} error={e.body}>
           <TextArea
             id="body"
             name="body"
             required
-            rows={14}
+            rows={18}
             defaultValue={v.body ?? ""}
             invalid={!!e.body}
             aria-describedby={fieldDescribedBy("body", { description: BODY_DESCRIPTION, error: e.body })}
           />
         </Field>
-        <div className="flex flex-col gap-2">
-          <p className="text-sm font-bold">差し込み欄（押すと本文に入ります）</p>
+      </NumberedBand>
+      </div>
+      <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 lg:max-w-[360px]">
+        <section className="overflow-hidden rounded-lg border border-line bg-surface">
+          <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+            <span>差し込み欄</span>
+            <span className="text-xs font-normal opacity-90">押すと本文に入ります</span>
+          </h2>
+          <div className="flex flex-col gap-2 p-4 text-sm">
           <div className="flex flex-wrap gap-2">
             {placeholders.map((p) => (
               <Button key={p} variant="secondary" onClick={() => insert(p)}>
@@ -146,14 +163,21 @@ export function TemplateForm({
               </Button>
             ))}
           </div>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Checkbox name="is_active" value="1" label="使う" defaultChecked={(v.is_active ?? "") === "1"} />
-          {e.is_active && <p className="text-sm text-danger">⚠ {e.is_active}</p>}
-        </div>
-      </section>
+            <p className="text-xs text-ink-muted">返信文の案を作るときに、お客様の名前や注文の中身に置き換わります。{category ? "" : "種類を選ぶと、その種類で使える差し込み欄が出ます。"}</p>
+          </div>
+        </section>
+        <section className="overflow-hidden rounded-lg border border-line bg-surface">
+          <h2 className="bg-primary px-4 py-2.5 font-bold text-white">ひな形の使われ方</h2>
+          <div className="flex flex-col gap-2 p-4 text-sm">
+            <p>問い合わせの詳細で［ひな形で案を作る］を押すと、種類と用途に合うひな形から返信文の案ができます。</p>
+            <p>［AIで返信文の案を作る］でも、AIはひな形を元に書き、【決まり】〜【ここまで】の文は変えません。</p>
+            <p className="text-ink-muted">「使う」を外したひな形は、案を作るときに使われません。</p>
+          </div>
+        </section>
+      </aside>
+      </div>
 
-      <div className="flex justify-end">
+      <div className="sticky bottom-0 z-10 flex justify-end rounded-lg border border-line-strong bg-surface p-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
         <SubmitButton pendingText="保存中…">保存する</SubmitButton>
       </div>
     </form>

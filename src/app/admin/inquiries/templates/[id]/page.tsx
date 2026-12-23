@@ -4,6 +4,7 @@ import { Alert } from "@/components/Alert";
 import { BackLink } from "@/components/LinkButton";
 import { saveReplyTemplate } from "../actions";
 import { TemplateForm } from "../TemplateForm";
+import { TemplateHeading } from "../TemplateHeading";
 
 // D-02 G03 返信のひな形の編集(03 EV-07)
 export default async function ReplyTemplateEditPage({ params }: PageProps<"/admin/inquiries/templates/[id]">) {
@@ -24,10 +25,7 @@ export default async function ReplyTemplateEditPage({ params }: PageProps<"/admi
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/inquiries/templates" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">ひな形の編集</h1>
+      <TemplateHeading title="ひな形の編集" />
       <TemplateForm
         key={template.id}
         action={saveReplyTemplate.bind(null, template.id)}
