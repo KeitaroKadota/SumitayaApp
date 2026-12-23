@@ -4,7 +4,7 @@ import type { ReturnStatus } from "@/utils/returnRules";
 
 export const RETURN_STATUS_TONES: Record<ReturnStatus, BadgeTone> = {
   waiting_item: "warning",
-  item_arrived: "neutral",
+  item_arrived: "success",
   rejected: "danger",
   cancelled: "neutral",
 };

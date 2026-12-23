@@ -291,7 +291,8 @@ export const insertReturnRequest = async (input: NewReturnInput, year: number, b
 
 // ---- EV-07 一覧(G02) ----
 
-export type ReturnListFilter = { status: ReturnStatus | "all"; q: string };
+// requestType は依頼(返品・交換)の絞り込み。空ならすべて(2026-12-23 G02 の見直し 案1)
+export type ReturnListFilter = { status: ReturnStatus | "all"; requestType: RequestType | ""; q: string };
 
 export type ReturnListItem = {
   id: string;
@@ -329,16 +330,9 @@ export const listReturnRequests = async (
   filter: ReturnListFilter,
   page: number
 ): Promise<{ total: number; items: ReturnListItem[] }> => {
-  const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
   const where = (sql: Sql): SqlFragment => sql`
-    true
-    ${filter.status === "all" ? sql`` : sql`and r.status = ${filter.status}`}
-    ${
-      like
-        ? sql`and (r.return_number ilike ${like} or r.order_number ilike ${like} or r.customer_name ilike ${like}
-                   or o.shop_order_no ilike ${like} or o.crossmall_order_no ilike ${like})`
-        : sql``
-    }`;
+    ${returnBaseWhere(sql, filter)}
+    ${filter.status === "all" ? sql`` : sql`and r.status = ${filter.status}`}`;
   const [{ total }] = await query(
     (sql) => sql<{ total: number }[]>`
       select count(*)::int as total from return_requests r left join orders o on o.id = r.order_id where ${where(sql)}`
@@ -348,7 +342,7 @@ export const listReturnRequests = async (
       select r.id, r.return_number, r.created_at, r.customer_name, r.channel, r.request_type, r.status, ${ITEMS_JSON(sql)} as items
       from return_requests r left join orders o on o.id = r.order_id
       where ${where(sql)}
-      order by r.created_at desc, r.id
+      order by ${filter.status === "waiting_item" ? sql`r.created_at asc` : sql`r.created_at desc`}, r.id
       limit ${RETURN_PAGE_SIZE} offset ${(page - 1) * RETURN_PAGE_SIZE}`
   );
   return {
@@ -364,6 +358,64 @@ export const listReturnRequests = async (
       itemsText: itemsTextOf(r.items),
     })),
   };
+};
+
+// 状態以外の絞り込み(依頼・検索)。一覧とタブの件数で同じ条件を使う。orders o を left join している前提
+const returnBaseWhere = (sql: Sql, filter: Pick<ReturnListFilter, "requestType" | "q">): SqlFragment => {
+  const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
+  return sql`
+    true
+    ${filter.requestType ? sql`and r.request_type = ${filter.requestType}` : sql``}
+    ${
+      like
+        ? sql`and (r.return_number ilike ${like} or r.order_number ilike ${like} or r.customer_name ilike ${like}
+                   or o.shop_order_no ilike ${like} or o.crossmall_order_no ilike ${like})`
+        : sql``
+    }`;
+};
+
+// 状態のタブの件数(依頼・検索の絞り込みは効かせる)
+export const countReturnsByStatus = async (filter: Pick<ReturnListFilter, "requestType" | "q">): Promise<Record<ReturnStatus, number>> => {
+  const rows = await query(
+    (sql) => sql<{ status: ReturnStatus; n: number }[]>`
+      select r.status, count(*)::int as n from return_requests r left join orders o on o.id = r.order_id
+      where ${returnBaseWhere(sql, filter)}
+      group by r.status`
+  );
+  const out: Record<ReturnStatus, number> = { waiting_item: 0, item_arrived: 0, rejected: 0, cancelled: 0 };
+  for (const r of rows) if (r.status in out) out[r.status] = r.n;
+  return out;
+};
+
+// 【仮】返送待ちが何日たったら目立たせるか(受付の日から数える。2026-12-23 G02 の見直し 案1)
+export const RETURN_WAIT_WARN_DAYS = 7;
+
+// 一覧のタイル(絞り込みに関係なく全体の数。月は日本時間)。
+// 今月のお断り・取消は、その状態で今月に更新されたもの
+export type ReturnOverview = {
+  waiting: number;
+  waitingOld: number;
+  monthArrived: number;
+  monthReturn: number;
+  monthExchange: number;
+  monthClosed: number;
+};
+
+export const getReturnOverview = async (today: string): Promise<ReturnOverview> => {
+  const [r] = await query(
+    (sql) => sql<ReturnOverview[]>`
+      with m as (select date_trunc('month', now() at time zone 'Asia/Tokyo') as start)
+      select
+        count(*) filter (where status = 'waiting_item')::int as waiting,
+        count(*) filter (where status = 'waiting_item'
+          and (created_at at time zone 'Asia/Tokyo')::date <= ${today}::date - ${RETURN_WAIT_WARN_DAYS}::int)::int as "waitingOld",
+        count(*) filter (where item_arrived_at at time zone 'Asia/Tokyo' >= (select start from m))::int as "monthArrived",
+        count(*) filter (where request_type = 'return' and created_at at time zone 'Asia/Tokyo' >= (select start from m))::int as "monthReturn",
+        count(*) filter (where request_type = 'exchange' and created_at at time zone 'Asia/Tokyo' >= (select start from m))::int as "monthExchange",
+        count(*) filter (where status in ('rejected', 'cancelled') and updated_at at time zone 'Asia/Tokyo' >= (select start from m))::int as "monthClosed"
+      from return_requests`
+  );
+  return r ?? { waiting: 0, waitingOld: 0, monthArrived: 0, monthReturn: 0, monthExchange: 0, monthClosed: 0 };
 };
 
 // ---- EV-07 詳細(G03) ----
