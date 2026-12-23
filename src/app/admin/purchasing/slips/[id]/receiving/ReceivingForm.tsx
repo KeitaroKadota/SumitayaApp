@@ -7,6 +7,7 @@ import { Alert } from "@/components/Alert";
 import { Badge, type BadgeTone } from "@/components/Badge";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { Field, fieldDescribedBy } from "@/components/Field";
+import { NumberedBand } from "@/components/NumberedBand";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
@@ -39,12 +40,18 @@ export function ReceivingForm({
   version,
   readOnly,
   hasPurchaseOrder,
+  summary,
+  extraActions,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   rows: ReceivingRow[];
   version: string;
   readOnly: boolean;
   hasPurchaseOrder: boolean;
+  // 下の操作の帯の左に出す文(「分納 1行・単価差 1行」など。2026-12-23 G02 の見直し 案2)
+  summary?: string;
+  // 下の操作の帯に足すボタン(読み取りを直す。外のフォームを form で送る)
+  extraActions?: React.ReactNode;
 }) {
   const initialValues: Record<string, string> = {};
   for (const r of rows) if (r.id && r.input) initialValues[`qty_${r.id}`] = r.defaultQty;
@@ -56,9 +63,10 @@ export function ReceivingForm({
     <form action={formAction} className="flex flex-col gap-3">
       <input type="hidden" name="version" value={version} />
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+      <NumberedBand n={2} title="明細の照合" right={`${rows.length}行`}>
+      <div className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full text-sm">
-          <thead className="border-b border-line bg-canvas text-left">
+          <thead className="border-b border-[#C9D5E8] bg-primary-soft text-left whitespace-nowrap text-primary">
             <tr>
               <th className="px-2 py-2">No</th>
               <th className="px-2 py-2">商品</th>
@@ -75,7 +83,12 @@ export function ReceivingForm({
               const name = r.id ? `qty_${r.id}` : "";
               const err = r.id ? e[name] : undefined;
               return (
-                <tr key={r.id ?? `open-${i}`} className="border-b border-line align-top last:border-b-0">
+                <tr
+                  key={r.id ?? `open-${i}`}
+                  className={`border-b border-line align-top last:border-b-0 ${
+                    r.resultTone === "warning" || r.resultTone === "danger" ? "bg-warning-soft" : i % 2 ? "bg-[#F4F4F3]" : ""
+                  }`}
+                >
                   <td className="px-2 py-2 tabular-nums">{r.lineNo ?? ""}</td>
                   <td className="px-2 py-2">{r.name}</td>
                   <td className="px-2 py-2 text-right tabular-nums whitespace-nowrap">
@@ -115,9 +128,12 @@ export function ReceivingForm({
           </tbody>
         </table>
       </div>
+      <p className="text-xs text-ink-muted">単価は自社の単位あたり・税抜です。黄色の行は、発注と合わない明細です。</p>
+      </NumberedBand>
 
       {!readOnly && (
         <>
+          <NumberedBand n={3} title="検収">
           <Field
             id="note"
             label="判断の理由"
@@ -136,7 +152,12 @@ export function ReceivingForm({
               })}
             />
           </Field>
-          <div className="flex flex-wrap justify-end gap-2">
+          </NumberedBand>
+          {/* 操作の帯(画面の下に固定) */}
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+            {summary && <span className="text-sm font-bold text-warning">{summary}</span>}
+            <span className="ml-auto flex flex-wrap gap-2">
+            {extraActions}
             <ConfirmSubmitButton
               variant="secondary"
               name="intent"
@@ -149,6 +170,7 @@ export function ReceivingForm({
             <SubmitButton variant="primary" pendingText="検収中…" disabled={!hasPurchaseOrder}>
               この内容で検収する
             </SubmitButton>
+            </span>
           </div>
         </>
       )}

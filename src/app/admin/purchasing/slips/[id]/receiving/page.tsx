@@ -24,10 +24,11 @@ import {
 import { getSignedUrls } from "@/utils/storage";
 import { Alert } from "@/components/Alert";
 import { AutoSubmitSelect } from "@/components/AutoSubmitSelect";
-import { Badge, type BadgeTone } from "@/components/Badge";
+import type { BadgeTone } from "@/components/Badge";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { Field } from "@/components/Field";
-import { BackLink } from "@/components/LinkButton";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { NumberedBand } from "@/components/NumberedBand";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextArea";
 import { SlipPagesViewer } from "../SlipPagesViewer";
@@ -187,77 +188,102 @@ export default async function ReceivingPage({
 
   const cancelable = accepted && !slip.receivedInvoiceId && isWithinCancelWindow(slip.acceptedAt);
 
+  // 下の操作の帯に出す「分納 1行・単価差 1行」(一致・在庫にしない・未照合・未納は数えない)
+  const SKIP = new Set<string>(["✓一致", MATCH_RESULTS.non_stock, "未照合", "未納（発注残）"]);
+  const diffCounts = new Map<string, number>();
+  for (const r of rows) if (!SKIP.has(r.resultLabel)) diffCounts.set(r.resultLabel, (diffCounts.get(r.resultLabel) ?? 0) + 1);
+  const summary = [...diffCounts].map(([k, n]) => `${k} ${n}行`).join("・");
+
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href={RECEIVING_URL} label="検収の一覧へ" />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">照合の結果・検収</h1>
-        <Badge tone={accepted ? "success" : "warning"}>
-          {accepted ? `検収済み${slip.matchStatus ? `（${MATCH_STATUSES[slip.matchStatus]}）` : ""}` : "要確認"}
-        </Badge>
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold">照合の結果・検収</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton href={RECEIVING_URL}>検収へ</LinkButton>
+          <LinkButton href={slipUrl(slip.id)}>納品書の確認へ</LinkButton>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span
+            className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${
+              accepted ? "bg-success-soft text-success" : slip.status === "confirmed" ? "bg-primary-soft text-primary" : "bg-[#FCEDEA] text-danger"
+            }`}
+          >
+            {accepted ? `検収済み${slip.matchStatus ? `（${MATCH_STATUSES[slip.matchStatus]}）` : ""}` : slip.status === "confirmed" ? "照合待ち" : "要確認"}
+          </span>
+          <span className="text-ink-muted">
+            {slip.supplierName ?? "（仕入先不明）"}・伝票 {slip.slipNo ?? "—"}・納品日 {slip.deliveryDate ? formatDate(slip.deliveryDate) : "—"}・合計{" "}
+            {slip.total === null ? "—" : `${formatQuantity(slip.total)}円`}（明細の金額は{slip.taxIncluded ? "税込" : "税抜"}）
+          </span>
+        </div>
       </div>
 
       {done && <Alert tone="success">{done}</Alert>}
       {learned > 0 && <Alert tone="success">品番の対応表に{learned}件足しました。次から自動で選ばれます。</Alert>}
       {error && <Alert tone="error">{error}</Alert>}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-2">
-          <h2 className="font-bold">納品書の画像</h2>
-          <SlipPagesViewer pages={pages} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        {/* 左: 納品書の画像(大きい画面では、右をスクロールしてもついてくる) */}
+        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+          <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+            <span>納品書の画像</span>
+            <span className="text-xs font-normal opacity-90">{pages.length}ページ</span>
+          </h2>
+          <div className="flex min-h-0 flex-col gap-2 overflow-auto p-4">
+            <SlipPagesViewer pages={pages} />
+          </div>
         </section>
 
-        <section className="flex min-w-0 flex-col gap-3">
-          <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface p-4 text-sm">
-            <p>
-              仕入先 <span className="font-bold">{slip.supplierName ?? "（不明）"}</span>
-              <span className="ml-3">伝票 {slip.slipNo ?? "—"}</span>
-              <span className="ml-3">納品日 {slip.deliveryDate ? formatDate(slip.deliveryDate) : "—"}</span>
-            </p>
-            <p className="text-ink-muted">
-              合計 {slip.total === null ? "—" : `${formatQuantity(slip.total)}円`}（明細の金額は{slip.taxIncluded ? "税込" : "税抜"}。単価は自社の単位あたり・税抜）
-            </p>
-          </div>
-
-          {/* EV-05 発注を選び直す */}
-          {!accepted ? (
-            <div className="flex flex-col gap-2">
-              <form action={choosePurchaseOrder.bind(null, slip.id)} className="flex flex-wrap items-end gap-2">
-                <Field id="purchase_order_id" label="発注">
-                  <AutoSubmitSelect
-                    id="purchase_order_id"
-                    name="purchase_order_id"
-                    defaultValue={slip.purchaseOrderId ?? ""}
-                    className="w-96 max-w-full"
-                  >
-                    <option value="" disabled>
-                      {poOptions.length === 0 ? "（同じ仕入先の発注済みの発注がありません）" : "発注を選んでください"}
-                    </option>
-                    {poOptions.map((o) => (
-                      <option key={o.id} value={o.id} disabled={!o.open}>
-                        {o.orderNo}（{o.orderDate ? `${formatDateShort(o.orderDate)}発注` : "発注日なし"}
-                        {o.expectedDate ? `・予定 ${formatDateShort(o.expectedDate)}` : ""}）{o.open ? "" : "（検収できない状態）"}
-                      </option>
-                    ))}
-                  </AutoSubmitSelect>
-                </Field>
-              </form>
-              <form action={rematchSlip.bind(null, slip.id)}>
-                <SubmitButton variant="secondary" pendingText="照合中…">
-                  照合し直す
-                </SubmitButton>
-              </form>
-            </div>
-          ) : (
-            <p className="text-sm">発注 {slip.purchaseOrderNo ?? "なし（発注なしで検収）"}</p>
-          )}
-
+        {/* 右: 理由・① 発注・② 明細の照合・③ 検収(下に固定の操作の帯) */}
+        <div className="flex min-w-0 flex-col gap-3.5">
           {!accepted && slip.reviewReasons.length > 0 && (
-            <Alert tone="warning">理由: {slip.reviewReasons.join("／")}</Alert>
+            <section className="rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
+              <p className="font-bold">理由</p>
+              <ul className="list-disc pl-5">
+                {slip.reviewReasons.map((r) => (
+                  <li key={r}>{r}</li>
+                ))}
+              </ul>
+            </section>
           )}
           {!accepted && slip.acceptNote && <p className="text-sm text-ink-muted">メモ: {slip.acceptNote}</p>}
+
+          {/* EV-05 発注を選び直す */}
+          <NumberedBand n={1} title="発注">
+            {!accepted ? (
+              <div className="flex flex-wrap items-end gap-2">
+                <form action={choosePurchaseOrder.bind(null, slip.id)}>
+                  <Field id="purchase_order_id" label="発注">
+                    <AutoSubmitSelect
+                      id="purchase_order_id"
+                      name="purchase_order_id"
+                      defaultValue={slip.purchaseOrderId ?? ""}
+                      className="w-96 max-w-full"
+                    >
+                      <option value="" disabled>
+                        {poOptions.length === 0 ? "（同じ仕入先の発注済みの発注がありません）" : "発注を選んでください"}
+                      </option>
+                      {poOptions.map((o) => (
+                        <option key={o.id} value={o.id} disabled={!o.open}>
+                          {o.orderNo}（{o.orderDate ? `${formatDateShort(o.orderDate)}発注` : "発注日なし"}
+                          {o.expectedDate ? `・予定 ${formatDateShort(o.expectedDate)}` : ""}）{o.open ? "" : "（検収できない状態）"}
+                        </option>
+                      ))}
+                    </AutoSubmitSelect>
+                  </Field>
+                </form>
+                <form action={rematchSlip.bind(null, slip.id)}>
+                  <SubmitButton variant="secondary" pendingText="照合中…">
+                    照合し直す
+                  </SubmitButton>
+                </form>
+              </div>
+            ) : (
+              <p className="text-sm">発注 {slip.purchaseOrderNo ?? "なし（発注なしで検収）"}</p>
+            )}
+          </NumberedBand>
 
           <ReceivingForm
             key={slip.version}
@@ -266,50 +292,59 @@ export default async function ReceivingPage({
             version={slip.version}
             readOnly={accepted}
             hasPurchaseOrder={Boolean(slip.purchaseOrderId)}
+            summary={summary}
+            extraActions={
+              !accepted && (
+                // EV-07 読み取りを直す(C-01 の確定の取消をして C-01 G03 へ)
+                <ConfirmSubmitButton
+                  form="fix-reading"
+                  variant="secondary"
+                  confirmMessage="納品書の確定を取り消して、読み取りの確認の画面に戻ります。よいですか？"
+                  pendingText="取消中…"
+                >
+                  読み取りを直す
+                </ConfirmSubmitButton>
+              )
+            }
           />
-
-          {/* EV-07 読み取りを直す(C-01 の確定の取消をして C-01 G03 へ) */}
-          {!accepted && (
-            <form action={fixReading.bind(null, slip.id)}>
-              <input type="hidden" name="version" value={slip.version} />
-              <ConfirmSubmitButton
-                variant="secondary"
-                confirmMessage="納品書の確定を取り消して、読み取りの確認の画面に戻ります。よいですか？"
-                pendingText="取消中…"
-              >
-                読み取りを直す
-              </ConfirmSubmitButton>
-            </form>
-          )}
 
           {/* 検収済みのとき: 検収した人・日時・理由と、EV-08 検収を取り消す */}
           {accepted && (
-            <div className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 text-sm">
-              <p>
-                検収: {slip.acceptedByName ?? "自動"}・{slip.acceptedAt ? formatDateTime(slip.acceptedAt) : "—"}
-              </p>
-              {slip.acceptNote && <p>理由: {slip.acceptNote}</p>}
-              {slip.receivedInvoiceId ? (
-                <p className="text-ink-muted">請求書と結び付いているため、検収を取り消せません（E-04 で外してください）。</p>
-              ) : !cancelable ? (
-                <p className="text-ink-muted">検収から{RECEIVING_RULES.cancelableDays}日を過ぎたため、検収を取り消せません。</p>
-              ) : (
-                <form action={cancelReceiving.bind(null, slip.id)} className="flex flex-col gap-2">
-                  <input type="hidden" name="version" value={slip.version} />
-                  <Field id="cancel_reason" label="取消の理由" required>
-                    <TextArea id="cancel_reason" name="cancel_reason" maxLength={RECEIVING_RULES.noteMax} required />
-                  </Field>
-                  <div className="flex justify-end">
-                    <ConfirmSubmitButton confirmMessage="検収を取り消して、発注の入荷済みの数を元に戻します。よいですか？" pendingText="取消中…">
-                      検収を取り消す
-                    </ConfirmSubmitButton>
-                  </div>
-                </form>
-              )}
-            </div>
+            <NumberedBand n={3} title="検収">
+              <div className="flex flex-col gap-3 text-sm">
+                <p>
+                  検収: {slip.acceptedByName ?? "自動"}・{slip.acceptedAt ? formatDateTime(slip.acceptedAt) : "—"}
+                </p>
+                {slip.acceptNote && <p>理由: {slip.acceptNote}</p>}
+                {slip.receivedInvoiceId ? (
+                  <p className="text-ink-muted">請求書と結び付いているため、検収を取り消せません（E-04 で外してください）。</p>
+                ) : !cancelable ? (
+                  <p className="text-ink-muted">検収から{RECEIVING_RULES.cancelableDays}日を過ぎたため、検収を取り消せません。</p>
+                ) : (
+                  <form action={cancelReceiving.bind(null, slip.id)} className="flex flex-col gap-2">
+                    <input type="hidden" name="version" value={slip.version} />
+                    <Field id="cancel_reason" label="取消の理由" required>
+                      <TextArea id="cancel_reason" name="cancel_reason" maxLength={RECEIVING_RULES.noteMax} required />
+                    </Field>
+                    <div className="flex justify-end">
+                      <ConfirmSubmitButton confirmMessage="検収を取り消して、発注の入荷済みの数を元に戻します。よいですか？" pendingText="取消中…">
+                        検収を取り消す
+                      </ConfirmSubmitButton>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </NumberedBand>
           )}
-        </section>
+        </div>
       </div>
+
+      {/* EV-07 のフォーム(ボタンは操作の帯にあり、form で送る) */}
+      {!accepted && (
+        <form id="fix-reading" action={fixReading.bind(null, slip.id)} className="hidden">
+          <input type="hidden" name="version" value={slip.version} />
+        </form>
+      )}
     </div>
   );
 }

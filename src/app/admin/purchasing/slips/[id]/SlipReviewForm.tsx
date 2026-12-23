@@ -10,6 +10,7 @@ import { useFormStatus } from "react-dom";
 import { Alert } from "@/components/Alert";
 import { Button, buttonClassName } from "@/components/Button";
 import { Field } from "@/components/Field";
+import { NumberedBand } from "@/components/NumberedBand";
 import { RadioGroup } from "@/components/RadioGroup";
 import { Select } from "@/components/Select";
 import { TextArea } from "@/components/TextArea";
@@ -67,22 +68,6 @@ const LINE_FIELDS: Record<string, string> = {
   amount: "amount",
   product: "product",
 };
-
-// 番号付きの藍の帯のカード(2026-12-23 G03 の見直し 案2)
-function Band({ n, title, right, children }: { n: number; title: string; right?: string; children: React.ReactNode }) {
-  return (
-    <section className="overflow-hidden rounded-lg border border-line bg-surface">
-      <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
-        <span className="flex items-center gap-2">
-          <span className="inline-flex size-[22px] items-center justify-center rounded-full bg-white text-xs text-primary">{n}</span>
-          {title}
-        </span>
-        {right && <span className="text-xs font-normal opacity-90">{right}</span>}
-      </h2>
-      <div className="flex flex-col gap-3 p-4">{children}</div>
-    </section>
-  );
-}
 
 const num = (v: string) => parseSlipAmount(v).value;
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
@@ -297,7 +282,7 @@ export function SlipReviewForm({
         </Alert>
       )}
 
-      <Band n={1} title="仕入先・伝票">
+      <NumberedBand n={1} title="仕入先・伝票">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field id="s_supplier_id" label="仕入先" error={e.supplier_id}>
           <Select
@@ -333,9 +318,9 @@ export function SlipReviewForm({
         onChange={(v) => set("tax_included", v)}
         disabled={readOnly}
       />
-      </Band>
+      </NumberedBand>
 
-      <Band n={2} title="明細" right={`${lines.length}行`}>
+      <NumberedBand n={2} title="明細" right={`${lines.length}行`}>
         {lineErrors.length > 0 && (
           <ul className="text-sm text-danger">
             {lineErrors.map(([k, msg]) => (
@@ -441,9 +426,9 @@ export function SlipReviewForm({
             </Button>
           </div>
         )}
-      </Band>
+      </NumberedBand>
 
-      <Band n={3} title="合計・計算">
+      <NumberedBand n={3} title="合計・計算">
       <div className="grid gap-3 sm:grid-cols-3">
         {text("subtotal", "小計（税抜・円）", { numeric: true })}
         {text("tax", "税（円）", { numeric: true })}
@@ -473,7 +458,7 @@ export function SlipReviewForm({
           disabled={readOnly}
         />
       </Field>
-      </Band>
+      </NumberedBand>
 
       {/* 操作の帯(画面の下に固定。いつでも保存・確定を押せる) */}
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">

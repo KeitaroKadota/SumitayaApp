@@ -489,13 +489,19 @@ export const getLinkedPoLines = async (purchaseOrderId: string | null): Promise<
 // ---- EV-09 検収の一覧(G01) ----
 
 // review: 要確認(照合待ち・要確認) / accepted: 検収済み / all: すべて(確かめ中・取消は出さない)
-export type ReceivingView = "review" | "accepted" | "all";
-export const isReceivingView = (v: string): v is ReceivingView => v === "review" || v === "accepted" || v === "all";
+// review: 要確認(needs_review)・waiting: 照合待ち(confirmed)・accepted: 検収済み・all: すべて(2026-12-23 G01 の見直し 案2 で 要確認 と 照合待ち を分けた)
+export type ReceivingView = "review" | "waiting" | "accepted" | "all";
+export const isReceivingView = (v: string): v is ReceivingView => v === "review" || v === "waiting" || v === "accepted" || v === "all";
+const VIEW_STATUSES: Record<ReceivingView, SlipStatus[]> = {
+  review: ["needs_review"],
+  waiting: ["confirmed"],
+  accepted: ["accepted"],
+  all: ["confirmed", "needs_review", "accepted"],
+};
 export type ReceivingFilter = { view: ReceivingView; supplierId: string; from: string; to: string };
 
 export const listReceiving = async (filter: ReceivingFilter, page: number): Promise<{ total: number; items: ReceivingSlip[] }> => {
-  const statuses: SlipStatus[] =
-    filter.view === "review" ? ["confirmed", "needs_review"] : filter.view === "accepted" ? ["accepted"] : ["confirmed", "needs_review", "accepted"];
+  const statuses = VIEW_STATUSES[filter.view];
   const where = (sql: SqlLike) => sql`
     where d.status = any(${statuses}::text[])
       ${filter.supplierId ? sql`and d.supplier_id = ${filter.supplierId}` : sql``}
@@ -509,6 +515,35 @@ export const listReceiving = async (filter: ReceivingFilter, page: number): Prom
       limit ${RECEIVING_RULES.pageSize} offset ${(page - 1) * RECEIVING_RULES.pageSize}`
   );
   return { total: count?.n ?? 0, items: rows.map(toSlip) };
+};
+
+// タブの件数(仕入先・納品日の条件をかけて、表示ごとに数える。2026-12-23 G01 の見直し 案2)
+export const countReceivingViews = async (filter: Omit<ReceivingFilter, "view">): Promise<Record<ReceivingView, number>> => {
+  const rows = await query(
+    (sql) => sql<{ status: SlipStatus; n: number }[]>`
+      select d.status, count(*)::int as n from delivery_slips d
+      where d.status in (confirmed, needs_review, accepted)
+        ${filter.supplierId ? sql`and d.supplier_id = ${filter.supplierId}` : sql``}
+        ${filter.from ? sql`and d.delivery_date >= ${filter.from}` : sql``}
+        ${filter.to ? sql`and d.delivery_date <= ${filter.to}` : sql``}
+      group by d.status`
+  );
+  const by = (st: SlipStatus) => rows.find((r) => r.status === st)?.n ?? 0;
+  const out = { review: by("needs_review"), waiting: by("confirmed"), accepted: by("accepted"), all: 0 };
+  out.all = out.review + out.waiting + out.accepted;
+  return out;
+};
+
+// 要確認の理由の種類ごとの件数(理由の文の括弧の前で分ける。例「分納（明細2: 残り2）」→「分納」。2026-12-23 G01 の見直し 案2)
+export const countReviewReasons = async (): Promise<{ label: string; count: number }[]> => {
+  const rows = await query(
+    (sql) => sql<{ label: string; n: number }[]>`
+      select split_part(r, （, 1) as label, count(*)::int as n
+      from delivery_slips d cross join lateral jsonb_array_elements_text(coalesce(d.review_reasons, []::jsonb)) as r
+      where d.status = needs_review
+      group by 1 order by 2 desc, 1`
+  );
+  return rows.map((r) => ({ label: r.label, count: r.n }));
 };
 
 // 要確認の件数と、今月(日本時間)の検収の件数を match_status ごとに(EV-09 手順3)

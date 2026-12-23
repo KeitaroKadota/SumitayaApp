@@ -1664,9 +1664,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   確定した納品書と発注を照らし合わせ、数と単価を確かめて「検収」（届いた品物を受け入れること）をする画面です。要確認になった納品書を片付けるときに使います。
   <ul>
-    <li>表示（要確認・検収済み・すべて）・仕入先・納品日で絞り込めます。初めは要確認だけが出ます。</li>
-    <li>要確認の件数と、今月の検収の件数（自動・確認して検収・発注なし）が見られます。</li>
-    <li>納品書を開くと、画像と並べて、明細ごとの届いた数・発注残・単価・発注単価・結果を確かめられます。</li>
+    <li>表示のタブ（要確認・照合待ち・検収済み・すべて。件数付き）と、仕入先・納品日で絞り込めます。初めは要確認だけが出ます。</li>
+    <li>上に要確認・照合待ち・今月の検収の件数が出ます。右には、要確認の理由ごとの件数と、今月の検収の内訳（自動・確認して検収・発注なし）が出ます。</li>
+    <li>納品書を開くと、画像と並べて、明細ごとの届いた数・発注残・単価・発注単価・結果を確かめられます。発注と合わない明細は黄色です。画像は、右をスクロールしても見えたままです。</li>
     <li>照らし合わせる発注を選んで <span class="btn">照合し直す</span> を押せます。</li>
     <li>受け入れる数を確かめて <span class="btn">この内容で検収する</span> を押します。発注が無い仕入れは <span class="btn">発注なしで検収する</span> を押します。</li>
     <li>読み取りに間違いがあるときは <span class="btn">読み取りを直す</span> で <a href="#s-slips">納品書</a> の確認に戻れます。</li>
@@ -1678,9 +1678,12 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">検収（おおよその配置）</div><div class="body">
   <span class="title">検収</span>
-  <div class="box"><span class="mark">1</span>表示（要確認・検収済み・すべて）・仕入先・納品日　<span class="btn">検索</span></div>
-  <div class="box"><span class="mark">2</span>一覧（納品日・仕入先・伝票番号・合計・理由・状態）</div>
-  <div class="box"><span class="mark">3</span>照合の結果・検収：発注を選ぶ <span class="btn">照合し直す</span>／明細（届いた・発注残・単価・発注単価・受け入れる・結果）／判断の理由　<span class="btn">この内容で検収する</span>　<span class="btn">発注なしで検収する</span></div>
+  <div class="box"><span class="mark">1</span>要確認・照合待ち・今月の検収の件数／表示のタブ（要確認・照合待ち・検収済み・すべて）・仕入先・納品日　<span class="btn">検索</span></div>
+  <div class="cols">
+    <div class="box"><span class="mark">2</span>一覧（納品日・仕入先・伝票番号・合計・理由・状態）</div>
+    <div class="box">CROSS MALL の注意／要確認の理由／今月の検収</div>
+  </div>
+  <div class="box"><span class="mark">3</span>照合の結果・検収（左に画像）：① 発注 <span class="btn">照合し直す</span>／② 明細の照合（届いた・発注残・単価・発注単価・受け入れる・結果）／③ 検収（判断の理由）／下に固定の帯　<span class="btn">読み取りを直す</span>　<span class="btn">発注なしで検収する</span>　<span class="btn">この内容で検収する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
