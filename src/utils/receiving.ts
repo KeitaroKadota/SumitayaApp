@@ -522,7 +522,7 @@ export const countReceivingViews = async (filter: Omit<ReceivingFilter, "view">)
   const rows = await query(
     (sql) => sql<{ status: SlipStatus; n: number }[]>`
       select d.status, count(*)::int as n from delivery_slips d
-      where d.status in (confirmed, needs_review, accepted)
+      where d.status in ('confirmed', 'needs_review', 'accepted')
         ${filter.supplierId ? sql`and d.supplier_id = ${filter.supplierId}` : sql``}
         ${filter.from ? sql`and d.delivery_date >= ${filter.from}` : sql``}
         ${filter.to ? sql`and d.delivery_date <= ${filter.to}` : sql``}
@@ -538,9 +538,9 @@ export const countReceivingViews = async (filter: Omit<ReceivingFilter, "view">)
 export const countReviewReasons = async (): Promise<{ label: string; count: number }[]> => {
   const rows = await query(
     (sql) => sql<{ label: string; n: number }[]>`
-      select split_part(r, （, 1) as label, count(*)::int as n
-      from delivery_slips d cross join lateral jsonb_array_elements_text(coalesce(d.review_reasons, []::jsonb)) as r
-      where d.status = needs_review
+      select split_part(r, '（', 1) as label, count(*)::int as n
+      from delivery_slips d cross join lateral jsonb_array_elements_text(coalesce(d.review_reasons, '[]'::jsonb)) as r
+      where d.status = 'needs_review'
       group by 1 order by 2 desc, 1`
   );
   return rows.map((r) => ({ label: r.label, count: r.n }));

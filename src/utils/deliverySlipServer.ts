@@ -246,7 +246,7 @@ export const getSlipMonthSummary = async (today: string): Promise<SlipMonthSumma
     (sql) => sql<{ name: string | null; n: number; total: number }[]>`
       select coalesce(s.name, d.supplier_name_read) as name, count(*)::int as n, coalesce(sum(d.total), 0)::float8 as total
       from delivery_slips d left join suppliers s on s.id = d.supplier_id
-      where d.delivery_date >= ${monthStart}::date and d.delivery_date <= ${today}::date and d.status not in (cancelled, draft)
+      where d.delivery_date >= ${monthStart}::date and d.delivery_date <= ${today}::date and d.status not in ('cancelled', 'draft')
       group by 1 order by 3 desc`
   );
   return {
@@ -603,7 +603,7 @@ export const getItemCodeOverview = async (): Promise<ItemCodeOverview> => {
         (select count(distinct c.supplier_id)::int from supplier_item_codes c join suppliers s on s.id = c.supplier_id where s.is_active) as "suppliersWith",
         (select count(*)::int from suppliers where is_active) as "suppliersAll",
         (select count(*)::int from delivery_slip_lines l join delivery_slips d on d.id = l.slip_id
-          where d.status = draft and l.product_id is null and not l.is_non_stock) as "unselectedLines"`
+          where d.status = 'draft' and l.product_id is null and not l.is_non_stock) as "unselectedLines"`
   );
   return r ?? { total: 0, active: 0, suppliersWith: 0, suppliersAll: 0, unselectedLines: 0 };
 };
@@ -617,7 +617,7 @@ export const listItemCodeSuppliers = async (q: string): Promise<ItemCodeSupplier
       select s.id, s.name,
         (select count(*)::int from supplier_item_codes c where c.supplier_id = s.id) as count,
         (select count(*)::int from delivery_slip_lines l join delivery_slips d on d.id = l.slip_id
-          where d.supplier_id = s.id and d.status = draft and l.product_id is null and not l.is_non_stock) as unselected
+          where d.supplier_id = s.id and d.status = 'draft' and l.product_id is null and not l.is_non_stock) as unselected
       from suppliers s
       where s.is_active ${like ? sql`and (s.name ilike ${like} or s.name_kana ilike ${like})` : sql``}
       order by s.name_kana nulls last, s.name`
