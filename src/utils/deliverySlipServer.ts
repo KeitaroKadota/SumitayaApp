@@ -222,6 +222,40 @@ export const listSlips = async (filter: SlipFilter, page: number): Promise<{ tot
   return { total: count?.n ?? 0, items: rows.map(toSlip) };
 };
 
+// 状態ごとの件数(一覧のタブ。仕入先・納品日の条件は効かせ、状態の条件は外して数える。2026-12-23 G01 の見直し)
+export const countSlipsByStatus = async (filter: Omit<SlipFilter, "status">): Promise<Record<SlipStatus, number>> => {
+  const rows = await query(
+    (sql) => sql<{ status: SlipStatus; n: number }[]>`
+      select d.status, count(*)::int as n from delivery_slips d
+      where true
+        ${filter.supplierId ? sql`and d.supplier_id = ${filter.supplierId}` : sql``}
+        ${filter.from ? sql`and d.delivery_date >= ${filter.from}` : sql``}
+        ${filter.to ? sql`and d.delivery_date <= ${filter.to}` : sql``}
+      group by d.status`
+  );
+  const out: Record<SlipStatus, number> = { draft: 0, confirmed: 0, needs_review: 0, accepted: 0, cancelled: 0 };
+  for (const r of rows) out[r.status] = r.n;
+  return out;
+};
+
+// 今月の仕入(納品日が今月で、取消・確かめ中を除く。合計と仕入先ごと。2026-12-23 G01 の見直し)
+export type SlipMonthSummary = { count: number; total: number; bySupplier: { name: string; count: number; total: number }[] };
+export const getSlipMonthSummary = async (today: string): Promise<SlipMonthSummary> => {
+  const monthStart = `${today.slice(0, 7)}-01`;
+  const rows = await query(
+    (sql) => sql<{ name: string | null; n: number; total: number }[]>`
+      select coalesce(s.name, d.supplier_name_read) as name, count(*)::int as n, coalesce(sum(d.total), 0)::float8 as total
+      from delivery_slips d left join suppliers s on s.id = d.supplier_id
+      where d.delivery_date >= ${monthStart}::date and d.delivery_date <= ${today}::date and d.status not in (cancelled, draft)
+      group by 1 order by 3 desc`
+  );
+  return {
+    count: rows.reduce((a, r) => a + r.n, 0),
+    total: rows.reduce((a, r) => a + r.total, 0),
+    bySupplier: rows.map((r) => ({ name: r.name ?? "（不明）", count: r.n, total: r.total })),
+  };
+};
+
 // ---- CH-03 同じファイルの二重の登録 ----
 
 // 同じ指紋のファイル(duplicateOf)が使われている納品書の納品日(無ければ上げた日)の文
