@@ -17,8 +17,8 @@ export function LinePanel({
   status: LineLinkStatus;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">LINE通知</h2>
+    <section className="flex flex-col gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 pb-5">
+      <h2 className="-mx-5 bg-primary px-5 py-3 font-bold text-white">LINE通知</h2>
       <p className="text-sm">
         <span className="text-ink-muted">状態</span>{" "}
         {status.linked

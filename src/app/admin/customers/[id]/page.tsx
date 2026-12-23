@@ -1,6 +1,8 @@
 import { requireAccess } from "@/utils/auth";
 import { Alert } from "@/components/Alert";
-import { BackLink } from "@/components/LinkButton";
+import { Badge } from "@/components/Badge";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveCustomer, setCustomerActiveAction } from "../actions";
 import { getCustomer } from "../customerData";
 import { CustomerForm } from "../CustomerForm";
@@ -35,13 +37,11 @@ export default async function CustomerDetailPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/customers" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">
-        {customer.name} {customer.honorific}
-        {!customer.isActive && <span className="ml-2 text-base text-ink-muted">（取引終了）</span>}
-      </h1>
+      {/* 2026-12-23 マスタの見直し: 見出し・番号付きの藍の帯・下に固定の操作の帯 */}
+      <PageHeading title={`${customer.name} ${customer.honorific}`}>
+        <LinkButton href="/admin/customers">一覧へ</LinkButton>
+        {customer.isActive ? <Badge tone="success">取引中</Badge> : <Badge tone="neutral">取引終了</Badge>}
+      </PageHeading>
       {saved && <Alert tone="success">{saved}</Alert>}
 
       <CustomerForm

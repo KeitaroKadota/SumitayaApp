@@ -14,6 +14,8 @@ import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
 import type { FormState } from "@/utils/formState";
 import { CUSTOMER_TYPES, HONORIFICS } from "@/utils/masterRules";
+import { STICKY_ACTION_BAR } from "@/components/MasterParts";
+import { NumberedBand } from "@/components/NumberedBand";
 
 const HONORIFIC_OPTIONS = HONORIFICS.map((h) => ({ value: h, label: h }));
 
@@ -48,9 +50,9 @@ export function CustomerForm({
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="flex flex-col gap-4">
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
-      <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+      <NumberedBand n={1} title="基本・連絡先">
         <div className="grid gap-4 md:grid-cols-3">
           {text("customer_code", "コード")}
           {text("name", "名前", { required: true })}
@@ -85,8 +87,8 @@ export function CustomerForm({
           {text("postal_code", "郵便番号")}
           {text("address", "住所")}
         </div>
-
-        <h2 className="border-t border-line pt-4 text-lg font-bold">請求（E-05・E-06）</h2>
+      </NumberedBand>
+      <NumberedBand n={2} title="請求（E-05・E-06）">
         <ClosingPaymentFields values={v} error={e.closing_day} paymentLabel="支払期限" />
         {text("payer_name_kana", "振込名義（カナ）", {
           description: "銀行の明細に出る名義。複数あるときは「、」で区切ります。保存のときに全角カタカナにそろえます。",
@@ -94,9 +96,10 @@ export function CustomerForm({
         <Field id="note" label="メモ" error={e.note}>
           <TextArea id="note" name="note" defaultValue={v.note ?? ""} invalid={!!e.note} />
         </Field>
-      </section>
+      </NumberedBand>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 下に固定の操作の帯(2026-12-23 マスタの見直し) */}
+      <div className={STICKY_ACTION_BAR}>
         <div>
           {activeFormId && (
             <button

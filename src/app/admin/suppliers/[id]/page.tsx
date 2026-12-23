@@ -1,6 +1,8 @@
 import { requireAccess } from "@/utils/auth";
 import { Alert } from "@/components/Alert";
-import { BackLink } from "@/components/LinkButton";
+import { Badge } from "@/components/Badge";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveSupplier, setSupplierActiveAction } from "../actions";
 import { countProductsUsingSupplier, getSupplier } from "../supplierData";
 import { SupplierForm } from "../SupplierForm";
@@ -42,13 +44,11 @@ export default async function SupplierDetailPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/suppliers" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">
-        {supplier.name}
-        {!supplier.isActive && <span className="ml-2 text-base text-ink-muted">（取引終了）</span>}
-      </h1>
+      {/* 2026-12-23 マスタの見直し: 見出し・番号付きの藍の帯・下に固定の操作の帯 */}
+      <PageHeading title={supplier.name}>
+        <LinkButton href="/admin/suppliers">一覧へ</LinkButton>
+        {supplier.isActive ? <Badge tone="success">取引中</Badge> : <Badge tone="neutral">取引終了</Badge>}
+      </PageHeading>
       {saved && <Alert tone="success">{saved}</Alert>}
       {query.warn === "transfer_to" && <Alert tone="warning">振込先が空です。</Alert>}
 

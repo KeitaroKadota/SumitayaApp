@@ -26,8 +26,8 @@ export function HolidayAddForm({ action }: { action: (prev: FormState, formData:
   const e = state.errors;
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">休業日の追加</h2>
+    <form action={formAction} className="flex flex-col gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 pb-5">
+      <h2 className="-mx-5 bg-primary px-5 py-3 font-bold text-white">休業日の追加</h2>
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
       <div className="flex flex-wrap items-start gap-4">
         <Field id="holiday_date" label="日付" required error={e.date}>

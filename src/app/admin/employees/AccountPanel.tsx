@@ -29,8 +29,8 @@ export async function AccountPanel({ employee, children }: { employee: AccountPa
   const status = !employee.hasPassword ? "未発行" : employee.mustChangePassword ? "初期パスワードのまま" : "設定済み";
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">アカウント</h2>
+    <section className="flex flex-col gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 pb-5">
+      <h2 className="-mx-5 bg-primary px-5 py-3 font-bold text-white">アカウント</h2>
       {children}
       <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-sm">
         <dt className="text-ink-muted">状態</dt>

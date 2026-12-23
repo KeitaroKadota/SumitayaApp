@@ -14,6 +14,8 @@ import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
 import type { FormState } from "@/utils/formState";
 import { PRODUCT_CATEGORIES, TAX_RATES } from "@/utils/masterRules";
+import { STICKY_ACTION_BAR } from "@/components/MasterParts";
+import { NumberedBand } from "@/components/NumberedBand";
 
 type SupplierOption = { id: string; name: string; leadTimeDays: number | null; isActive: boolean };
 
@@ -30,7 +32,6 @@ export function ProductForm({
   suppliers,
   isActive,
   activeFormId,
-  children,
 }: {
   mode: "new" | "edit";
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
@@ -39,8 +40,6 @@ export function ProductForm({
   isActive: boolean;
   // 使用中止・使用中に戻すのフォームの id(編集のときだけ)
   activeFormId?: string;
-  // 分析の結果(表示だけ)
-  children?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, { errors: {}, formError: null, values: initialValues });
   const v = state.values;
@@ -82,10 +81,10 @@ export function ProductForm({
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-6">
+    <form action={formAction} className="flex flex-col gap-4">
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
 
-      <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+      <NumberedBand n={1} title="基本・仕入先・価格">
         <div className="grid gap-4 md:grid-cols-2">
           {mode === "new" ? (
             text("product_code", "商品コード", { required: true, placeholder: "例: HP-001-L" })
@@ -157,8 +156,8 @@ export function ProductForm({
           defaultValue={v.tax_rate ?? "10"}
           error={e.tax_rate}
         />
-
-        <h2 className="border-t border-line pt-4 text-lg font-bold">発注（A-03 で使う）</h2>
+      </NumberedBand>
+      <NumberedBand n={2} title="発注（A-03 で使う）">
         <div className="grid gap-4 md:grid-cols-3">
           {number("order_lot", "発注の単位", "枚")}
           {number("min_order_qty", "最低の発注数", "枚")}
@@ -168,10 +167,10 @@ export function ProductForm({
           <TextArea id="note" name="note" defaultValue={v.note ?? ""} invalid={!!e.note} />
         </Field>
 
-        {children}
-      </section>
+      </NumberedBand>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* 下に固定の操作の帯(2026-12-23 マスタの見直し) */}
+      <div className={STICKY_ACTION_BAR}>
         <div>
           {activeFormId &&
             (isActive ? (

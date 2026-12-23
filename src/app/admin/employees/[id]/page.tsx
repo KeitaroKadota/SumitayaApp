@@ -6,7 +6,10 @@ import { getLineLinkStatus } from "@/utils/lineAccount";
 import { LINE_TEST_MESSAGES, isLineTestResult } from "@/utils/lineTest";
 import { countOpenTasksOfEmployee } from "@/utils/tasks";
 import { Alert } from "@/components/Alert";
-import { BackLink } from "@/components/LinkButton";
+import { Badge } from "@/components/Badge";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { TwoColumn } from "@/components/MasterParts";
+import { PageHeading } from "@/components/PageHeading";
 import { AccountPanel } from "../AccountPanel";
 import { ACCOUNT_DONE_MESSAGES } from "../accountMessages";
 import { reinstateEmployeeAction, retireEmployeeAction, saveEmployee } from "../actions";
@@ -55,12 +58,14 @@ export default async function EmployeeDetailPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/employees" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">
-        {employee.lastName} {employee.firstName}（{DEPARTMENTS[employee.department]}・{employee.isActive ? "在籍中" : "退職"}）
-      </h1>
+      {/* 2026-12-23 マスタの見直し: 左に入力とアカウント、右の脇に LINE通知・在籍 */}
+      <PageHeading title={`${employee.lastName} ${employee.firstName}`}>
+        <LinkButton href="/admin/employees">一覧へ</LinkButton>
+        <span className="flex items-center gap-2 text-sm">
+          {DEPARTMENTS[employee.department]}
+          {employee.isActive ? <Badge tone="success">在籍中</Badge> : <Badge tone="neutral">退職</Badge>}
+        </span>
+      </PageHeading>
 
       {query.created === "1" && <Alert tone="success">登録しました。初期パスワードは下のアカウント欄で発行してください。</Alert>}
       {saved && <Alert tone="success">{saved}</Alert>}
@@ -72,64 +77,72 @@ export default async function EmployeeDetailPage({ params, searchParams }: PageP
       )}
       {readOnly && <Alert tone="info">退職者は編集できません。編集するときは「在籍に戻す」を押してください。</Alert>}
 
-      <EmployeeForm
-        key={employee.id}
-        mode="edit"
-        action={saveEmployee.bind(null, employee.id)}
-        readOnly={readOnly}
-        locations={locations}
-        initialValues={{
-          employee_code: employee.employeeCode,
-          last_name: employee.lastName,
-          first_name: employee.firstName,
-          last_name_kana: employee.lastNameKana ?? "",
-          first_name_kana: employee.firstNameKana ?? "",
-          department: employee.department,
-          employment_type: employee.employmentType,
-          email: employee.email ?? "",
-          hired_on: employee.hiredOn ?? "",
-          uses_timecard: employee.usesTimecard ? "1" : "0",
-          home_location_id: employee.homeLocationId ?? "",
-          note: employee.note ?? "",
-          login_id: employee.loginId ?? "",
-          roles: employee.roles.join(","),
-        }}
-        accountSlot={
-          // アカウント欄(CMN-01 G07)は社長(accounts)だけに出す。employees も社長だけの機能なので、通常は必ず出る
-          canAccess(me.roles, "accounts") ? (
-            <AccountPanel
-              employee={{
-                id: employee.id,
-                lastName: employee.lastName,
-                firstName: employee.firstName,
-                email: employee.email,
-                loginId: employee.loginId,
-                hasPassword: employee.hasPassword,
-                mustChangePassword: employee.mustChangePassword,
-                lockedUntil: employee.lockedUntil,
-                lastLoginAt: employee.lastLoginAt,
-                isActive: employee.isActive,
-              }}
-            >
-              {accountFields}
-            </AccountPanel>
-          ) : (
-            <section className="rounded-lg border border-line bg-surface p-5">{accountFields}</section>
-          )
+      <TwoColumn
+        main={
+          <EmployeeForm
+            key={employee.id}
+            mode="edit"
+            action={saveEmployee.bind(null, employee.id)}
+            readOnly={readOnly}
+            locations={locations}
+            initialValues={{
+              employee_code: employee.employeeCode,
+              last_name: employee.lastName,
+              first_name: employee.firstName,
+              last_name_kana: employee.lastNameKana ?? "",
+              first_name_kana: employee.firstNameKana ?? "",
+              department: employee.department,
+              employment_type: employee.employmentType,
+              email: employee.email ?? "",
+              hired_on: employee.hiredOn ?? "",
+              uses_timecard: employee.usesTimecard ? "1" : "0",
+              home_location_id: employee.homeLocationId ?? "",
+              note: employee.note ?? "",
+              login_id: employee.loginId ?? "",
+              roles: employee.roles.join(","),
+            }}
+            accountSlot={
+              // アカウント欄(CMN-01 G07)は社長(accounts)だけに出す。employees も社長だけの機能なので、通常は必ず出る
+              canAccess(me.roles, "accounts") ? (
+                <AccountPanel
+                  employee={{
+                    id: employee.id,
+                    lastName: employee.lastName,
+                    firstName: employee.firstName,
+                    email: employee.email,
+                    loginId: employee.loginId,
+                    hasPassword: employee.hasPassword,
+                    mustChangePassword: employee.mustChangePassword,
+                    lockedUntil: employee.lockedUntil,
+                    lastLoginAt: employee.lastLoginAt,
+                    isActive: employee.isActive,
+                  }}
+                >
+                  {accountFields}
+                </AccountPanel>
+              ) : (
+                <section className="rounded-lg border border-line bg-surface p-5">{accountFields}</section>
+              )
+            }
+          />
+
         }
-      />
+        aside={
+          <>
+            {/* LINE通知欄(CMN-03 EV-13・EV-14。状態・テスト送信・連携の解除) */}
+            {lineStatus && (
+              <LinePanel employeeId={employee.id} name={`${employee.lastName} ${employee.firstName}`} status={lineStatus} />
+            )}
 
-      {/* LINE通知欄(CMN-03 EV-13・EV-14。状態・テスト送信・連携の解除) */}
-      {lineStatus && (
-        <LinePanel employeeId={employee.id} name={`${employee.lastName} ${employee.firstName}`} status={lineStatus} />
-      )}
-
-      <RetireSection
-        isActive={employee.isActive}
-        retiredOnLabel={employee.retiredOn ? formatDate(employee.retiredOn) : null}
-        openTaskCount={openTaskCount}
-        retireAction={retireEmployeeAction.bind(null, employee.id)}
-        reinstateAction={reinstateEmployeeAction.bind(null, employee.id)}
+            <RetireSection
+              isActive={employee.isActive}
+              retiredOnLabel={employee.retiredOn ? formatDate(employee.retiredOn) : null}
+              openTaskCount={openTaskCount}
+              retireAction={retireEmployeeAction.bind(null, employee.id)}
+              reinstateAction={reinstateEmployeeAction.bind(null, employee.id)}
+            />
+          </>
+        }
       />
     </div>
   );

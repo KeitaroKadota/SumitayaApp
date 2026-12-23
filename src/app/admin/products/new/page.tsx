@@ -1,5 +1,6 @@
 import { requireAccess } from "@/utils/auth";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveProduct } from "../actions";
 import { listSupplierOptions } from "../productData";
 import { ProductForm } from "../ProductForm";
@@ -20,10 +21,9 @@ export default async function NewProductPage({ searchParams }: PageProps<"/admin
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/products" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">商品の新規登録</h1>
+      <PageHeading title="商品の新規登録">
+        <LinkButton href="/admin/products">一覧へ</LinkButton>
+      </PageHeading>
       <ProductForm
         mode="new"
         action={saveProduct.bind(null, null)}

@@ -10,6 +10,7 @@ import { Field, fieldDescribedBy } from "@/components/Field";
 import { RadioGroup } from "@/components/RadioGroup";
 import { Select } from "@/components/Select";
 import { SubmitButton } from "@/components/SubmitButton";
+import { STICKY_ACTION_BAR } from "@/components/MasterParts";
 import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
 import { Badge } from "@/components/Badge";
@@ -126,12 +127,13 @@ export function EmployeeForm({
 
   return (
     <EmployeeFormContext.Provider value={{ state, roles, setRoles, readOnly }}>
-      <form action={formAction} className="flex flex-col gap-6">
+      <form action={formAction} className="flex flex-col gap-4">
         {state.formError && <Alert tone="error">{state.formError}</Alert>}
 
-        <fieldset disabled={readOnly} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
+        {/* 2026-12-23 マスタの見直し: 藍の帯の見出し・下に固定の操作の帯 */}
+        <fieldset disabled={readOnly} className="flex flex-col gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 pb-5">
           <legend className="sr-only">基本情報</legend>
-          <h2 className="text-lg font-bold">基本情報</h2>
+          <h2 className="-mx-5 bg-primary px-5 py-3 font-bold text-white">基本情報</h2>
           <div className="grid gap-4 md:grid-cols-3">
             <Field id="employee_code" label="社員番号" required error={e.employee_code}>
               <TextInput
@@ -271,7 +273,7 @@ export function EmployeeForm({
         {accountSlot}
 
         {!readOnly && (
-          <div className="flex justify-end">
+          <div className={`${STICKY_ACTION_BAR} justify-end`}>
             <SubmitButton pendingText={mode === "new" ? "登録中…" : "保存中…"}>
               {mode === "new" ? "登録する" : "保存する"}
             </SubmitButton>

@@ -24,8 +24,8 @@ export function AliasSection({
   const e = state.errors;
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">読み替えのコード（レジ・モールで違うコード）</h2>
+    <section className="flex flex-col gap-4 overflow-hidden rounded-lg border border-line bg-surface px-5 pb-5">
+      <h2 className="-mx-5 bg-primary px-5 py-3 font-bold text-white">読み替えのコード（レジ・モールで違うコード）</h2>
       {aliases.length === 0 ? (
         <p className="text-sm text-ink-muted">読み替えのコードはまだありません。</p>
       ) : (

@@ -21,23 +21,45 @@ export type ProductListItem = {
   isActive: boolean;
 };
 
-// EV-07: 検索・分類・使用中止も表示・ページ。並び順は商品コード順、1ページ50件
+// 一覧の上のタイルと状態のタブの件数(2026-12-23 マスタの見直し)。絞り込みに左右されない全体の数
+export type ProductOverview = { active: number; inactive: number; noSupplier: number; lastUpdatedAt: Date | null };
+export const getProductOverview = async (): Promise<ProductOverview> => {
+  const rows = await query(
+    (sql) => sql<{ active: number; inactive: number; no_supplier: number; last_updated_at: Date | null }[]>`
+      select count(*) filter (where is_active)::int as active,
+             count(*) filter (where not is_active)::int as inactive,
+             count(*) filter (where is_active and main_supplier_id is null and not is_in_house)::int as no_supplier,
+             max(updated_at) as last_updated_at
+      from products`
+  );
+  const r = rows[0];
+  return {
+    active: r?.active ?? 0,
+    inactive: r?.inactive ?? 0,
+    noSupplier: r?.no_supplier ?? 0,
+    lastUpdatedAt: r?.last_updated_at ?? null,
+  };
+};
+
+export type ProductStatusFilter = "active" | "inactive" | "all";
+
+// EV-07: 検索・分類・状態(使用中・使用中止・すべて)・ページ。並び順は商品コード順、1ページ50件
 export const listProducts = async ({
   q,
   category,
-  includeInactive,
+  status,
   page,
 }: {
   q: string;
   category: string;
-  includeInactive: boolean;
+  status: ProductStatusFilter;
   page: number;
 }): Promise<{ total: number; items: ProductListItem[] }> => {
   const like = q ? `%${escapeLike(q)}%` : null;
   const offset = (page - 1) * PRODUCT_PAGE_SIZE;
   const where = (sql: Sql) => sql`
     where true
-      ${includeInactive ? sql`` : sql`and p.is_active`}
+      ${status === "active" ? sql`and p.is_active` : status === "inactive" ? sql`and not p.is_active` : sql``}
       ${category ? sql`and p.category_code = ${category}` : sql``}
       ${
         like

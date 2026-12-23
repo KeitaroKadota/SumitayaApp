@@ -1,5 +1,6 @@
 import { requireAccess } from "@/utils/auth";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveSupplier } from "../actions";
 import { SupplierForm } from "../SupplierForm";
 
@@ -9,10 +10,9 @@ export default async function NewSupplierPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/suppliers" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">仕入先の新規登録</h1>
+      <PageHeading title="仕入先の新規登録">
+        <LinkButton href="/admin/suppliers">一覧へ</LinkButton>
+      </PageHeading>
       <SupplierForm mode="new" action={saveSupplier.bind(null, null)} initialValues={{}} isActive />
     </div>
   );

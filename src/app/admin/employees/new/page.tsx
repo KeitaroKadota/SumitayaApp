@@ -1,5 +1,6 @@
 import { requireAccess } from "@/utils/auth";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { DEFAULT_ROLE_BY_DEPARTMENT } from "@/utils/masterRules";
 import { createEmployee } from "../actions";
 import { listWorkLocations } from "../employeeData";
@@ -15,10 +16,9 @@ export default async function NewEmployeePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/employees" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">従業員の新規登録</h1>
+      <PageHeading title="従業員の新規登録">
+        <LinkButton href="/admin/employees">一覧へ</LinkButton>
+      </PageHeading>
       <EmployeeForm
         mode="new"
         action={createEmployee}

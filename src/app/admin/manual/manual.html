@@ -2698,7 +2698,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   従業員の情報と、ログインのアカウントを管理する画面です。新しい方が入ったとき・辞めたとき・権限を変えるときに使います。
   <ul>
-    <li>従業員の一覧（社員番号・氏名・所属・雇用形態・権限・打刻・ログイン・LINE通知の状態）を見られます。「在籍中だけ表示」を外すと退職した方も出ます。</li>
+    <li>従業員の一覧（社員番号・氏名・所属・雇用形態・権限・打刻・ログイン・LINE通知の状態）を見られます。上の「在籍中・退職・すべて」のタブで切り替え、所属の札で絞り込めます。</li>
     <li><span class="btn">＋ 新規登録</span> で、氏名・所属・雇用形態・メール・入社日・ログインID・権限・勤怠（打刻）の対象・主な勤務場所を登録します。</li>
     <li>登録した内容は、開いて直し <span class="btn">保存する</span> を押します。</li>
     <li><span class="btn">初期パスワードを発行</span> で初期パスワードを作ります。メールアドレスがあればメールで送り、無ければ画面に表示します。</li>
@@ -2710,7 +2710,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">従業員（おおよその配置）</div><div class="body">
-  <span class="title">従業員</span>　<span class="btn">＋ 新規登録</span>　在籍中だけ表示
+  <span class="title">従業員</span>　<span class="btn">＋ 新規登録</span>
+  <div class="box">数字のタイル：在籍（所属ごとの人数）／打刻の対象／ログインがまだの人（黄）／LINE通知が未連携（黄）</div>
+  <div class="box">藍の帯「従業員の一覧」：在籍中・退職・すべてのタブ（人数付き）と、所属の札（すべて・店舗・工場・事務）</div>
   <div class="box"><span class="mark">1</span>一覧（社員番号・氏名・所属・雇用形態・権限・打刻・ログイン・LINE通知）</div>
   <div class="box"><span class="mark">2</span>基本情報・権限・勤怠（打刻）の対象・主な勤務場所　<span class="btn">保存する</span></div>
   <div class="box"><span class="mark">3</span>アカウント：状態・最終ログイン　<span class="btn">初期パスワードを発行</span>　<span class="btn">再設定リンクを送る</span></div>
@@ -2757,7 +2759,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   商品（サイズ・色ごとの品）を登録・管理する画面です。CROSS MALL のCSVでまとめて登録でき、1件ずつ直すこともできます。
   <ul>
-    <li>商品コード・品番・商品名・JANコードで探し、分類で絞り込めます。「使用中止も表示」で扱わなくなった商品も出せます。</li>
+    <li>商品コード・品番・商品名・JANコードで探し、分類の札で絞り込めます。「使用中・使用中止・すべて」のタブで、扱わなくなった商品も出せます。</li>
     <li><span class="btn">CSVで取り込む</span> で CROSS MALL の在庫CSV・商品マスタCSVを読み込み、<span class="btn">内容を確認する</span> で追加・更新・エラーを確かめてから登録します。</li>
     <li><span class="btn">ひな形CSVを出力する</span> で、自社の形で入れるときの見本のCSV（表計算ソフトで開けるファイル）を出せます。</li>
     <li><span class="btn">＋ 新規登録</span> で1件ずつ登録し、開いて原価・売価・税率・仕入先・発注の単位・最低の発注数・届くまでの日数などを直せます。</li>
@@ -2770,8 +2772,10 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">商品（おおよその配置）</div><div class="body">
-  <span class="title">商品</span>　<span class="btn">ひな形CSVを出力する</span>　<span class="btn">CSVで取り込む</span>　<span class="btn">＋ 新規登録</span>
-  <div class="box"><span class="mark">1</span>検索（商品コード・品番・商品名・JAN）・分類・使用中止も表示　<span class="btn">検索する</span></div>
+  <span class="title">商品</span>　<span class="btn">＋ 新規登録</span>　<span class="btn">CSVで取り込む</span>　<span class="btn">ひな形CSV</span>
+  <div class="box">数字のタイル：使用中の商品（使用中止の数）／仕入先が未設定（黄）／最後の更新</div>
+  <div class="box">藍の帯「商品の一覧」：使用中・使用中止・すべてのタブ（件数付き）と、分類の札</div>
+  <div class="box"><span class="mark">1</span>検索（商品コード・品番・商品名・JAN）・分類の札　<span class="btn">検索する</span></div>
   <div class="box"><span class="mark">2</span>一覧（商品コード・商品名・サイズ・色・売価・主な仕入先）</div>
   <div class="box"><span class="mark">3</span>商品の詳細：基本・原価・売価・税率・発注（発注の単位・最低の発注数・届くまでの日数）／読み替えのコード <span class="btn">追加する</span>／分析の結果（表示だけ）</div>
 </div></div>
@@ -2815,7 +2819,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   仕入先の情報を登録・管理する画面です。新しい仕入先と取引を始めるときや、連絡先・支払の条件が変わったときに使います。
   <ul>
-    <li>コード・名前・ふりがな・別名で探せます。「取引をやめた仕入先も表示」で取引を終えた仕入先も出せます。</li>
+    <li>コード・名前・ふりがな・別名で探せます。「取引中・取引終了・すべて」のタブで、取引を終えた仕入先も出せます。</li>
     <li><span class="btn">＋ 新規登録</span> で、名前・ふりがな・別名・担当者・電話・FAX・メール・住所を登録します。</li>
     <li>発注方法と、届くまでの日数を登録します。</li>
     <li>締め日・支払日・支払方法・振込先・登録番号（インボイスの番号）を登録します。</li>
@@ -2827,7 +2831,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">仕入先（おおよその配置）</div><div class="body">
   <span class="title">仕入先</span>　<span class="btn">＋ 新規登録</span>
-  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな・別名）・取引をやめた仕入先も表示　<span class="btn">検索する</span></div>
+  <div class="box">数字のタイル：取引中／締めて払う（都度払いの数）／発注方法が未設定（黄）／取引終了</div>
+  <div class="box">藍の帯「仕入先の一覧」：取引中・取引終了・すべてのタブ（件数付き）</div>
+  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな・別名）　<span class="btn">検索する</span></div>
   <div class="box"><span class="mark">2</span>一覧（コード・名前・電話・発注方法・届くまで（日）・締め/支払）</div>
   <div class="box"><span class="mark">3</span>編集：基本・別名／発注（発注方法・届くまでの日数）／支払（締め・支払方法・振込先・登録番号）／読み取りの注意　<span class="btn">保存する</span>　<span class="btn">取引をやめる</span></div>
 </div></div>
@@ -2861,7 +2867,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   請求書を出す相手（町内会・団体など）を登録・管理する画面です。新しい取引先に請求書を出す前に登録します。
   <ul>
-    <li>コード・名前・ふりがなで探せます。「取引をやめた取引先も表示」で取引を終えた取引先も出せます。</li>
+    <li>コード・名前・ふりがなで探せます。「取引中・取引終了・すべて」のタブで、取引を終えた取引先も出せます。種別の札でも絞り込めます。</li>
     <li><span class="btn">＋ 新規登録</span> で、名前・ふりがな・敬称・種別・担当者・電話・メール・住所を登録します。</li>
     <li>締め日と支払期限を登録します。</li>
     <li>「振込名義（カナ）」に銀行の明細に出る名義を登録します。保存のときに全角カタカナにそろえます。</li>
@@ -2872,7 +2878,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">取引先（おおよその配置）</div><div class="body">
   <span class="title">取引先</span>　<span class="btn">＋ 新規登録</span>
-  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな）・取引をやめた取引先も表示　<span class="btn">検索する</span></div>
+  <div class="box">数字のタイル：取引中（種別ごとの数）／締めて請求（都度の数）／取引終了</div>
+  <div class="box">藍の帯「取引先の一覧」：取引中・取引終了・すべてのタブ（件数付き）と、種別の札</div>
+  <div class="box"><span class="mark">1</span>検索（コード・名前・ふりがな）　<span class="btn">検索する</span></div>
   <div class="box"><span class="mark">2</span>一覧（コード・名前・種別・担当者・電話・締め/支払期限）</div>
   <div class="box"><span class="mark">3</span>編集：名前・敬称・連絡先・住所／請求（支払期限・振込名義（カナ））　<span class="btn">保存する</span>　<span class="btn">取引をやめる</span></div>
 </div></div>
@@ -2914,7 +2922,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">祝日・休業日（おおよその配置）</div><div class="body">
-  <span class="title">祝日・休業日</span>　年の切り替え　<span class="btn">この年の休日を作る</span>
+  <span class="title">祝日・休業日</span>　<span class="btn">この年の休日を作る</span>　‹ 前の年　○年　次の年 ›
+  <div class="box">数字のタイル：祝日（営業する日）／定休日（臨時営業）／臨時休業／店が休みの日</div>
+  <div class="box">藍の帯「○年の休日」：月の札（件数付き）と一覧。右の脇に休業日の追加</div>
   <div class="box"><span class="mark">1</span>休業日の追加：日付・名前・種類（臨時休業／臨時営業）　<span class="btn">追加する</span></div>
   <div class="box"><span class="mark">2</span>一覧（日付・名前・種別・店は（休み／営業））　<span class="btn">変更する</span>　<span class="btn">削除する</span></div>
 </div></div>
