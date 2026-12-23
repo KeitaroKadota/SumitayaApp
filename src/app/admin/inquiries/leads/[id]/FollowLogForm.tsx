@@ -24,7 +24,7 @@ export function FollowLogForm({
   return (
     <form action={formAction} className="flex flex-col gap-3">
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="flex flex-wrap items-start gap-3">
         <Field id="log_followed_on" label="連絡した日" required error={e.followed_on}>
           <TextInput
             id="log_followed_on"
@@ -34,20 +34,8 @@ export function FollowLogForm({
             max={today}
             defaultValue={v.followed_on}
             invalid={!!e.followed_on}
-            className="w-44"
+            className="w-40"
             aria-describedby={fieldDescribedBy("log_followed_on", { error: e.followed_on })}
-          />
-        </Field>
-        <Field id="log_note" label="内容" required error={e.note}>
-          <TextInput
-            id="log_note"
-            name="note"
-            required
-            maxLength={LEAD_RULES.noteMax}
-            defaultValue={v.note}
-            invalid={!!e.note}
-            className="w-96 max-w-full"
-            aria-describedby={fieldDescribedBy("log_note", { error: e.note })}
           />
         </Field>
         <Field id="log_next_follow_on" label="次のフォロー日（任意）" error={e.next_follow_on}>
@@ -57,13 +45,25 @@ export function FollowLogForm({
             type="date"
             defaultValue={v.next_follow_on}
             invalid={!!e.next_follow_on}
-            className="w-44"
+            className="w-40"
             aria-describedby={fieldDescribedBy("log_next_follow_on", { error: e.next_follow_on })}
           />
         </Field>
       </div>
+      <Field id="log_note" label="内容" required error={e.note}>
+        <TextInput
+          id="log_note"
+          name="note"
+          required
+          maxLength={LEAD_RULES.noteMax}
+          defaultValue={v.note}
+          invalid={!!e.note}
+          className="w-full"
+          aria-describedby={fieldDescribedBy("log_note", { error: e.note })}
+        />
+      </Field>
       <div>
-        <SubmitButton pendingText="記録中…">記録を足す</SubmitButton>
+        <SubmitButton pendingText="記録中…">フォローの記録を足す</SubmitButton>
       </div>
     </form>
   );

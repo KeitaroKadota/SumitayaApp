@@ -395,6 +395,39 @@ export const listLeads = async (f: LeadListFilter): Promise<{ total: number; row
   });
 };
 
+// 状態のタブの件数(見込み度・団体名の絞り込みは効かせる。2026-12-23 G01 の見直し 案1)
+export const countLeadsByStatus = async (rank: LeadRank | "", q: string): Promise<Record<LeadStatus, number>> => {
+  const ranks: string[] = rank ? [rank] : [...LEAD_RANKS];
+  const like = q ? `%${escapeLike(q)}%` : null;
+  const rows = await query(
+    (sql) => sql<{ status: LeadStatus; n: number }[]>`
+      select l.status, count(*)::int as n from leads l
+      where l.rank = any(${ranks}::text[]) ${like ? sql`and l.organization_name ilike ${like}` : sql``}
+      group by l.status`
+  );
+  const out: Record<LeadStatus, number> = { active: 0, dormant: 0, closed: 0 };
+  for (const r of rows) if (isLeadStatus(r.status)) out[r.status] = r.n;
+  return out;
+};
+
+// 一覧のタイル(絞り込みに関係なく全体の数)。今年の受注は、受注の案件がある団体の数(年は日本時間)
+export type LeadOverview = { due: number; active: number; activeA: number; dormant: number; wonThisYear: number };
+
+export const getLeadOverview = async (today: string): Promise<LeadOverview> => {
+  const [r] = await query(
+    (sql) => sql<LeadOverview[]>`
+      select
+        (select count(*)::int from leads where status in ('active', 'dormant') and next_follow_on <= ${today}::date) as due,
+        (select count(*)::int from leads where status = 'active') as active,
+        (select count(*)::int from leads where status = 'active' and rank = 'A') as "activeA",
+        (select count(*)::int from leads where status = 'dormant') as dormant,
+        (select count(distinct lead_id)::int from custom_quotes
+          where status = 'won' and lead_id is not null
+            and date_trunc('year', won_at at time zone 'Asia/Tokyo') = date_trunc('year', now() at time zone 'Asia/Tokyo')) as "wonThisYear"`
+  );
+  return r ?? { due: 0, active: 0, activeA: 0, dormant: 0, wonThisYear: 0 };
+};
+
 // ---- EV-03 詳細 ----
 
 export type LeadDetail = {

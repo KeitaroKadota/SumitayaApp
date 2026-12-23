@@ -40,8 +40,7 @@ export function LeadForm({
   );
 
   return (
-    <form action={formAction} className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="text-lg font-bold">基本の情報</h2>
+    <form action={formAction} className="flex flex-col gap-4">
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
       <div className="flex flex-wrap gap-4">
         {text("organization_name", "団体名", r.nameMax, { required: true, className: "w-72" })}
@@ -88,8 +87,8 @@ export function LeadForm({
       <p className="text-xs text-ink-muted">
         ※ 地域に「浜松」が入っていると、見込み度に浜松市内の点が付きます（地域が空のときは、電話が053で始まるかで見ます）。
       </p>
-      <div>
-        <SubmitButton pendingText="保存中…">保存</SubmitButton>
+      <div className="flex justify-end">
+        <SubmitButton pendingText="保存中…">保存する</SubmitButton>
       </div>
     </form>
   );

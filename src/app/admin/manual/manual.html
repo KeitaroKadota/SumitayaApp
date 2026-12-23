@@ -2051,11 +2051,12 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   特注の案件から団体ごとに自動で載る見込み顧客を見て、フォロー（連絡）の記録を残す画面です。見込み度（A・B・C）が付き、次のフォロー日の朝に担当の方へタスクが届きます。
   <ul>
-    <li>状態（初めは「追いかける・来年まで休む」）・見込み度で絞り込み、団体名で検索できます。</li>
+    <li>上の数字で、今日・期限切れのフォローの件数、追いかける・来年まで休むの件数、今年の受注の団体の数が分かります。</li>
+    <li>状態のタブ（初めは「追いかける・休む」）と、見込み度の札（すべて・A・B・C）で絞り込み、団体名で検索できます。</li>
     <li>一覧で、次のフォローが期限切れ・今日のものが分かります。</li>
-    <li>団体名を押すと、基本の情報・見込み度の内訳・案件・フォローの記録が見られます。</li>
-    <li>団体名・ご担当・連絡先・地域・状態・次のフォロー日・メモを直して <span class="btn">保存</span> できます。</li>
-    <li>連絡したら <span class="btn">記録を足す</span> で、連絡した日・内容・次のフォロー日を残せます。</li>
+    <li>団体名を押すと、団体の情報・フォローの記録・見込み度の内訳・つながっている特注の案件が見られます。</li>
+    <li>団体名・ご担当・連絡先・地域・状態・次のフォロー日・メモを直して <span class="btn">保存する</span> を押せます。</li>
+    <li>連絡したら <span class="btn">フォローの記録を足す</span> で、連絡した日・内容・次のフォロー日を残せます。</li>
     <li><span class="btn">特注の案件から取り込み直す</span> で、<a href="#s-custom">特注</a> の案件の内容をすぐに反映できます。</li>
   </ul>
   <div>使える人：社長・店舗</div>
@@ -2063,23 +2064,25 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">見込み顧客（おおよその配置）</div><div class="body">
-  <span class="title">見込み顧客</span>　<span class="btn">特注の案件から取り込み直す</span>
-  <div class="box"><span class="mark">1</span>状態・見込み度　<span class="btn">表示</span></div>
-  <div class="box"><span class="mark">2</span>一覧（団体名・地域・見込み度・案件・最新の案件の状態・次のフォロー・状態・担当）</div>
-  <div class="box"><span class="mark">3</span>詳細：基本の情報 <span class="btn">保存</span>／見込み度の内訳／案件／フォローの記録 <span class="btn">記録を足す</span></div>
+  <span class="title">見込み顧客</span><br><span class="btn">特注へ</span> <span class="btn">特注の案件から取り込み直す</span>
+  <div class="box"><span class="mark">1</span>数字（今日・期限切れのフォロー／追いかける／来年まで休む／今年の受注）</div>
+  <div class="box"><span class="mark">2</span>状態のタブ・見込み度の札・団体名で探す　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">3</span>一覧（団体名・地域・見込み度・案件・最新の案件・次のフォロー・状態・担当）</div>
+  <div class="box"><span class="mark">4</span>詳細：左に ① 団体の情報 <span class="btn">保存する</span>／右に ② フォローの記録 <span class="btn">フォローの記録を足す</span> と見込み度の内訳／下に案件</div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
-  <tr><td class="n">2</td><td>見込み顧客の一覧です。フォローの期限切れ・今日のものが分かります。</td></tr>
-  <tr><td class="n">3</td><td>団体名を押すと開く詳細です。</td></tr>
+  <tr><td class="n">1</td><td>全体の数です。今日・期限切れのフォローが1件以上あると黄色になります。</td></tr>
+  <tr><td class="n">2</td><td>絞り込みです。タブの数字は、その状態の件数です。</td></tr>
+  <tr><td class="n">3</td><td>見込み顧客の一覧です（次のフォロー日が近い順）。フォローの期限切れ・今日のものが分かります。</td></tr>
+  <tr><td class="n">4</td><td>団体名を押すと開く詳細です。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>フォローする</strong>
   <ol class="steps">
     <li>フォローのタスクが届いたら、団体名を押して詳細を開きます。</li>
-    <li>連絡したら、連絡した日・内容・次のフォロー日（任意）を入れて <span class="btn">記録を足す</span> を押します。フォローのタスクは自動で完了になります。</li>
-    <li>ご担当・連絡先・地域・状態・次のフォロー日を直したときは <span class="btn">保存</span> を押します。</li>
+    <li>連絡したら、連絡した日・内容・次のフォロー日（任意）を入れて <span class="btn">フォローの記録を足す</span> を押します。フォローのタスクは自動で完了になります。</li>
+    <li>ご担当・連絡先・地域・状態・次のフォロー日を直したときは <span class="btn">保存する</span> を押します。</li>
   </ol>
 </div>
 <div class="card logic"><strong>しくみ（見込み度の付け方）</strong>
