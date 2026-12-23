@@ -9,8 +9,8 @@ import { TextInput } from "@/components/TextInput";
 import { SLIP_LIMITS } from "@/utils/deliverySlipRules";
 import type { FormState } from "@/utils/formState";
 
-// 列の幅(見出しの行は page.tsx に同じ値で書く)
-const ITEM_CODE_GRID = "grid grid-cols-[8rem_minmax(8rem,1fr)_minmax(10rem,1fr)_5rem_4rem_6rem] items-start gap-2";
+// 列の幅(見出しの行の page.tsx でも使う)
+export const ITEM_CODE_GRID = "grid grid-cols-[8rem_minmax(8rem,1fr)_minmax(10rem,1fr)_5rem_4rem_6rem] items-start gap-2";
 
 export function ItemCodeForm({
   action,
@@ -37,7 +37,7 @@ export function ItemCodeForm({
   const errorList = [...new Set(Object.values(e))];
 
   return (
-    <form action={formAction} className="flex flex-col gap-1 border-b border-line py-2 last:border-b-0">
+    <form action={formAction} className="flex flex-col gap-1 px-3 py-2">
       <input type="hidden" name="supplier_id" value={supplierId} />
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <div className={ITEM_CODE_GRID}>

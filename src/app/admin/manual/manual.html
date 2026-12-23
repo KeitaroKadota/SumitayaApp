@@ -1615,7 +1615,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   仕入先の品番と、自社の商品コードの対応を登録する画面です。納品書の読み取りで、自社の商品を自動で選ばせたいときに使います。
   <ul>
-    <li>仕入先を選んで <span class="btn">表示</span> を押すと、その仕入先の対応の一覧が出ます。品番・品名でも探せます。</li>
+    <li>上に、対応の数・対応のある仕入先・自社の商品が未選択の明細（確かめ中の納品書の中）の数が出ます。</li>
+    <li>左の仕入先の一覧（「対応あり」と「すべて」を切り替え、名前で探せます）で仕入先を押すと、右にその仕入先の対応が出ます。品番・品名でも探せます。「未選択」の札は、自社の商品をまだ選んでいない明細の数です。</li>
+    <li>右の表は「使用中」と「停止」のタブで切り替えます。</li>
     <li>仕入先の品番・仕入先の品名・自社の商品・入数・使用を確かめられます。</li>
     <li>＋対応を足すの行に入れて <span class="btn">足す</span> を押すと、新しい対応を登録できます。</li>
     <li>行を直して <span class="btn">保存</span> を押すと、変更できます。使わなくなった対応は「使用」のチェックを外します。</li>
@@ -1628,18 +1630,20 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">仕入先の品番の対応表（おおよその配置）</div><div class="body">
   <span class="title">仕入先の品番の対応表</span>
-  <div class="box"><span class="mark">1</span>仕入先・検索（品番・品名）　<span class="btn">表示</span></div>
-  <div class="box"><span class="mark">2</span>一覧（仕入先の品番・仕入先の品名・自社の商品・入数・使用）<span class="btn">保存</span>　<span class="btn">＋対応を足す</span></div>
+  <div class="cols">
+    <div class="box"><span class="mark">1</span>仕入先の一覧（探す・対応あり／すべて・件数・未選択）</div>
+    <div class="box"><span class="mark">2</span>使用中／停止のタブ・品番・品名で探す<br>一覧（仕入先の品番・仕入先の品名・自社の商品・入数・使用）<span class="btn">保存</span><br>＋ 対応を足す <span class="btn">足す</span></div>
+  </div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>仕入先を選ぶと、その仕入先の対応が出ます。</td></tr>
+  <tr><td class="n">1</td><td>仕入先を押すと、右にその仕入先の対応が出ます。</td></tr>
   <tr><td class="n">2</td><td>対応の一覧です。「入数」は、伝票の1単位が自社の何個にあたるかです（1箱＝10枚なら10）。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>対応を足す</strong>
   <ol class="steps">
-    <li>仕入先を選んで <span class="btn">表示</span> を押します。</li>
+    <li>左の仕入先の一覧で、仕入先を押します。</li>
     <li><span class="btn">＋対応を足す</span> を押し、仕入先の品番・品名・自社の商品コード・入数を入れて <span class="btn">足す</span> を押します。</li>
     <li>直すときは行を直して <span class="btn">保存</span> を押します。使わなくなった対応は「使用」のチェックを外します。</li>
   </ol>

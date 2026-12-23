@@ -592,6 +592,38 @@ export type ItemCodeRow = {
   isActive: boolean;
 };
 
+// 品番の対応表の数字(タイル。2026-12-23 G04 の見直し 案2)
+export type ItemCodeOverview = { total: number; active: number; suppliersWith: number; suppliersAll: number; unselectedLines: number };
+export const getItemCodeOverview = async (): Promise<ItemCodeOverview> => {
+  const [r] = await query(
+    (sql) => sql<ItemCodeOverview[]>`
+      select
+        (select count(*)::int from supplier_item_codes) as total,
+        (select count(*)::int from supplier_item_codes where is_active) as active,
+        (select count(distinct c.supplier_id)::int from supplier_item_codes c join suppliers s on s.id = c.supplier_id where s.is_active) as "suppliersWith",
+        (select count(*)::int from suppliers where is_active) as "suppliersAll",
+        (select count(*)::int from delivery_slip_lines l join delivery_slips d on d.id = l.slip_id
+          where d.status = draft and l.product_id is null and not l.is_non_stock) as "unselectedLines"`
+  );
+  return r ?? { total: 0, active: 0, suppliersWith: 0, suppliersAll: 0, unselectedLines: 0 };
+};
+
+// 左の仕入先の一覧(使用中の仕入先。対応の件数と、確かめ中の納品書で自社の商品が未選択の行の数。2026-12-23 G04 の見直し 案2)
+export type ItemCodeSupplier = { id: string; name: string; count: number; unselected: number };
+export const listItemCodeSuppliers = async (q: string): Promise<ItemCodeSupplier[]> => {
+  const like = q ? `%${q.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%` : null;
+  return query(
+    (sql) => sql<ItemCodeSupplier[]>`
+      select s.id, s.name,
+        (select count(*)::int from supplier_item_codes c where c.supplier_id = s.id) as count,
+        (select count(*)::int from delivery_slip_lines l join delivery_slips d on d.id = l.slip_id
+          where d.supplier_id = s.id and d.status = draft and l.product_id is null and not l.is_non_stock) as unselected
+      from suppliers s
+      where s.is_active ${like ? sql`and (s.name ilike ${like} or s.name_kana ilike ${like})` : sql``}
+      order by s.name_kana nulls last, s.name`
+  );
+};
+
 // その仕入先の対応を品番の順に(検索は品番・品名の部分一致)
 export const listItemCodes = async (supplierId: string, q: string): Promise<ItemCodeRow[]> => {
   if (!isUuid(supplierId)) return [];
