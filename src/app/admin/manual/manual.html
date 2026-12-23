@@ -1441,7 +1441,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   このシステムの在庫の数に足し引きした記録（在庫の増減）を見る画面です。入荷や調整の記録を確かめたり、間違えた記録を取り消したりするときに使います。
   <ul>
     <li>仕入れの入荷・完成品の受け入れ・返品の入荷・返品（戻せない）・棚卸の差・手での調整の記録を一覧で見られます。</li>
-    <li>期間・種類・商品（商品コード・商品名）で絞り込めます。</li>
+    <li>期間・種類・商品（商品コード・商品名）で絞り込めます。種類は色の札で、増えた数は緑、減った数は赤で出ます。</li>
+    <li>ここで登録した増減は、アプリの在庫に足し引きするだけです。<strong>CROSS MALL の在庫は、今までどおり CROSS MALL の画面で入力してください</strong>（次に在庫を取り込むと、CROSS MALL の数に置き換わります）。</li>
     <li>日付・商品・数・元・理由・登録者・日時を確かめられます。</li>
     <li><span class="btn">増減を登録する</span> で、スマホの <a href="#sp-movements">在庫の増減</a> と同じ登録の画面が開きます。</li>
     <li>間違えた記録は、取消の理由を入れて <span class="btn">取消</span> を押すと、在庫の数が元に戻ります（登録から30日以内）。</li>
@@ -1451,13 +1452,14 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">在庫の増減（おおよその配置）</div><div class="body">
-  <span class="title">在庫の増減</span>　<span class="btn">増減を登録する</span>
-  <div class="box"><span class="mark">1</span>期間（から・まで）・種類・商品　<span class="btn">検索</span></div>
+  <span class="title">在庫の増減</span><br><span class="btn">増減を登録する</span> <span class="btn">在庫の一覧へ</span> <span class="btn">循環棚卸へ</span>
+  <div class="box">入った数／出した数／返品（戻せない）／記録の件数（件数のタイル）　｜　右: CROSS MALL にも入れてください・種類ごと・登録のしかた</div>
+  <div class="box"><span class="mark">1</span>種類のタブ（件数付き）・期間（から・まで）・商品　<span class="btn">検索</span></div>
   <div class="box"><span class="mark">2</span>一覧（日付・商品・種類・数・元・理由・登録者・日時）<span class="btn">取消</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みの条件です。</td></tr>
+  <tr><td class="n">1</td><td>絞り込みの条件です。種類はタブで選びます（右の「種類ごと」を押しても選べます）。上のタイルと右の棒は、期間・商品の条件で数えた数です。</td></tr>
   <tr><td class="n">2</td><td>記録の一覧です。「（自動の検収）」は自動で検収された入荷です。在庫が未取り込みの商品の記録は、在庫の数には足していません。</td></tr>
 </table></div>
 <h3>使い方</h3>

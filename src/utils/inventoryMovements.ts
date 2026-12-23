@@ -394,6 +394,29 @@ export type MovementRow = {
   cancellable: boolean;
 };
 
+// G02 のタイル・タブ・種類ごとの棒(2026-12-23 G02 の見直し)。期間・商品の条件で、種類ごとに数える(種類の条件は使わない)
+export type MovementTypeSummary = { count: number; cancelled: number; quantity: number; noteQuantity: number };
+export const summarizeMovements = async (f: MovementFilter): Promise<Record<MovementType, MovementTypeSummary>> => {
+  const like = f.q ? `%${escapeLike(f.q)}%` : null;
+  const rows = await query(
+    (sql) => sql<{ movement_type: MovementType; count: number; cancelled: number; quantity: number; note_quantity: number }[]>`
+      select m.movement_type,
+             count(*) filter (where m.cancelled_at is null)::int as count,
+             count(*) filter (where m.cancelled_at is not null)::int as cancelled,
+             coalesce(sum(m.quantity) filter (where m.cancelled_at is null), 0)::int as quantity,
+             coalesce(sum(m.note_quantity) filter (where m.cancelled_at is null), 0)::int as note_quantity
+      from inventory_movements m join products p on p.id = m.product_id
+      where m.occurred_on between ${f.from}::date and ${f.to}::date
+        ${like ? sql`and (p.product_code ilike ${like} or p.name ilike ${like})` : sql``}
+      group by m.movement_type`
+  );
+  const out = Object.fromEntries(
+    (Object.keys(MOVEMENT_TYPES) as MovementType[]).map((k) => [k, { count: 0, cancelled: 0, quantity: 0, noteQuantity: 0 }])
+  ) as Record<MovementType, MovementTypeSummary>;
+  for (const r of rows) out[r.movement_type] = { count: r.count, cancelled: r.cancelled, quantity: r.quantity, noteQuantity: r.note_quantity };
+  return out;
+};
+
 export const listMovements = async (f: MovementFilter): Promise<MovementRow[]> => {
   const like = f.q ? `%${escapeLike(f.q)}%` : null;
   const rows = await query(
