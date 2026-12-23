@@ -11,6 +11,7 @@ import { Alert } from "@/components/Alert";
 import { Button, buttonClassName } from "@/components/Button";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { Field, fieldDescribedBy } from "@/components/Field";
+import { NumberedBand } from "@/components/NumberedBand";
 import { RadioGroup } from "@/components/RadioGroup";
 import { Select } from "@/components/Select";
 import { TextArea } from "@/components/TextArea";
@@ -32,6 +33,8 @@ import {
   parseUnitPriceInput,
   productDescription,
   productUnitPrice,
+  bankTextOf,
+  postalTransferTextOf,
   type CompanySettings,
   type PriceBasis,
   type Rounding,
@@ -367,132 +370,130 @@ export function InvoiceForm({
 
   return (
     <div className="flex flex-col gap-4">
+      {/* 2026-12-23 G02 の見直し(案2): 左に入力(① 宛先・件名 ② 日付 ③ 明細 ④ 備考)、右に請求書の見本。操作は下に固定 */}
       <form action={formAction} className="flex flex-col gap-4">
         <input type="hidden" name="version" value={currentVersion} />
         <input type="hidden" name="line_count" value={lines.length} />
         {state.formError && <Alert tone="error">{state.formError}</Alert>}
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          {/* 宛先 */}
-          <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
-            <h2 className="font-bold">宛先</h2>
-            <Field id="iv_customer_q" label="取引先を名前で絞り込む">
-              <TextInput
-                id="iv_customer_q"
-                value={customerQuery}
-                onChange={(ev) => setCustomerQuery(ev.currentTarget.value)}
-                placeholder="例: 町内会"
-              />
-            </Field>
-            <Field id="iv_customer_id" label="取引先" required error={e.customer_id}>
-              <Select
-                id="iv_customer_id"
-                name="customer_id"
-                value={vals.customer_id ?? ""}
-                onChange={(ev) => chooseCustomer(ev.currentTarget.value)}
-                invalid={!!e.customer_id}
-              >
-                <option value="">（選んでください）</option>
-                {shownCustomers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.isActive ? "" : "（取引停止）"}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            {customer && (
-              <div className="text-sm text-ink-muted">
-                {customer.postalCode && <p>〒{customer.postalCode}</p>}
-                {customer.address && <p className="break-words">{customer.address}</p>}
-                <p>
-                  {customer.contactName ? `ご担当 ${customer.contactName}様　` : ""}敬称 {customer.honorific}
-                </p>
-              </div>
-            )}
-            <Field id="iv_subject" label="件名" error={e.subject}>
-              <TextInput
-                id="iv_subject"
-                name="subject"
-                value={vals.subject ?? ""}
-                onChange={(ev) => set("subject", ev.currentTarget.value)}
-                maxLength={INVOICE_LIMITS.subject}
-                invalid={!!e.subject}
-                placeholder="例: 秋祭り 法被一式"
-              />
-            </Field>
-            {/* お届け先(ひな形の欄。空なら印刷に出さない。E-05 01 の 11章) */}
-            <fieldset className="flex flex-col gap-3 border-t border-line pt-3">
-              <legend className="text-sm font-bold">お届け先（空でよい）</legend>
-              {SHIP_TO_FIELDS.map(([name, label, max]) => (
-                <Field key={name} id={`iv_${name}`} label={label} error={e[name]}>
+        <div className="flex flex-wrap items-start gap-4">
+          <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+            <NumberedBand n={1} title="宛先・件名">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field id="iv_customer_q" label="取引先を名前で絞り込む">
                   <TextInput
-                    id={`iv_${name}`}
-                    name={name}
-                    value={vals[name] ?? ""}
-                    onChange={(ev) => set(name, ev.currentTarget.value)}
-                    maxLength={max}
-                    invalid={!!e[name]}
+                    id="iv_customer_q"
+                    value={customerQuery}
+                    onChange={(ev) => setCustomerQuery(ev.currentTarget.value)}
+                    placeholder="例: 町内会"
                   />
                 </Field>
-              ))}
-            </fieldset>
-          </section>
+                <Field id="iv_customer_id" label="取引先" required error={e.customer_id}>
+                  <Select
+                    id="iv_customer_id"
+                    name="customer_id"
+                    value={vals.customer_id ?? ""}
+                    onChange={(ev) => chooseCustomer(ev.currentTarget.value)}
+                    invalid={!!e.customer_id}
+                  >
+                    <option value="">（選んでください）</option>
+                    {shownCustomers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                        {c.isActive ? "" : "（取引停止）"}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </div>
+              {customer && (
+                <div className="text-sm text-ink-muted">
+                  {customer.postalCode && <p>〒{customer.postalCode}</p>}
+                  {customer.address && <p className="break-words">{customer.address}</p>}
+                  <p>
+                    {customer.contactName ? `ご担当 ${customer.contactName}様　` : ""}敬称 {customer.honorific}
+                  </p>
+                </div>
+              )}
+              <Field id="iv_subject" label="件名" error={e.subject}>
+                <TextInput
+                  id="iv_subject"
+                  name="subject"
+                  value={vals.subject ?? ""}
+                  onChange={(ev) => set("subject", ev.currentTarget.value)}
+                  maxLength={INVOICE_LIMITS.subject}
+                  invalid={!!e.subject}
+                  placeholder="例: 秋祭り 法被一式"
+                />
+              </Field>
+              {/* お届け先(ひな形の欄。空なら印刷に出さない。E-05 01 の 11章) */}
+              <details className="rounded-md border border-line p-3" open={SHIP_TO_FIELDS.some(([name]) => Boolean(vals[name]))}>
+                <summary className="cursor-pointer text-sm font-bold">お届け先（空でよい）</summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {SHIP_TO_FIELDS.map(([name, label, max]) => (
+                    <Field key={name} id={`iv_${name}`} label={label} error={e[name]}>
+                      <TextInput
+                        id={`iv_${name}`}
+                        name={name}
+                        value={vals[name] ?? ""}
+                        onChange={(ev) => set(name, ev.currentTarget.value)}
+                        maxLength={max}
+                        invalid={!!e[name]}
+                      />
+                    </Field>
+                  ))}
+                </div>
+              </details>
+            </NumberedBand>
 
-          {/* 日付 */}
-          <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4">
-            <h2 className="font-bold">日付</h2>
-            {dateField("issued_on", "発行日", true)}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {dateField("period_start", "取引期間（開始）")}
-              {dateField("period_end", "取引期間（終わり）")}
-            </div>
-            {dateField("due_on", "お支払期限")}
-            {customer && (
-              <p className="text-xs text-ink-muted">
-                （取引先の条件: {formatClosingAndPayment(customer.closingDay, customer.paymentMonthOffset, customer.paymentDay)}）
-              </p>
-            )}
-          </section>
-        </div>
+            <NumberedBand n={2} title="日付・単価の入力">
+              <div className="grid gap-3 sm:grid-cols-2">
+                {dateField("issued_on", "発行日", true)}
+                {dateField("due_on", "お支払期限")}
+                {dateField("period_start", "取引期間（開始）")}
+                {dateField("period_end", "取引期間（終わり）")}
+              </div>
+              {customer && (
+                <p className="text-xs text-ink-muted">
+                  （取引先の条件: {formatClosingAndPayment(customer.closingDay, customer.paymentMonthOffset, customer.paymentDay)}）
+                </p>
+              )}
+              <RadioGroup
+                name="price_basis"
+                label="単価の入力"
+                options={Object.entries(PRICE_BASES).map(([value, label]) => ({ value, label }))}
+                value={basis}
+                onChange={(v) => set("price_basis", v)}
+                error={e.price_basis}
+              />
+            </NumberedBand>
 
-        <RadioGroup
-          name="price_basis"
-          label="単価の入力"
-          options={Object.entries(PRICE_BASES).map(([value, label]) => ({ value, label }))}
-          value={basis}
-          onChange={(v) => set("price_basis", v)}
-          error={e.price_basis}
-        />
-
-        {/* 明細 */}
-        <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-          <h2 className="font-bold">明細</h2>
-          {lineErrors.length > 0 && (
-            <ul className="text-sm text-danger">
-              {lineErrors.map(([k, msg]) => (
-                <li key={k}>⚠ {msg}</li>
-              ))}
-            </ul>
-          )}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] text-sm">
-              <thead className="border-b border-line bg-canvas text-left">
-                <tr>
-                  <th className="px-1 py-2">日付</th>
-                  <th className="px-1 py-2">品名</th>
-                  <th className="px-1 py-2">摘要</th>
-                  <th className="px-1 py-2 text-right">数量</th>
-                  <th className="px-1 py-2">単位</th>
-                  <th className="px-1 py-2 text-right">{priceHeader}</th>
-                  <th className="px-1 py-2 text-right">{amountHeader}</th>
-                  <th className="px-1 py-2">税率</th>
-                  <th className="px-1 py-2">
-                    <span className="sr-only">行を外す</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
+            <NumberedBand n={3} title="明細" right={`${lines.length}行`}>
+              {lineErrors.length > 0 && (
+                <ul className="text-sm text-danger">
+                  {lineErrors.map(([k, msg]) => (
+                    <li key={k}>⚠ {msg}</li>
+                  ))}
+                </ul>
+              )}
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[52rem] text-sm">
+                  <thead className="border-b border-line bg-primary-soft text-left text-primary">
+                    <tr>
+                      <th className="px-1 py-2">日付</th>
+                      <th className="px-1 py-2">品名</th>
+                      <th className="px-1 py-2">摘要</th>
+                      <th className="px-1 py-2 text-right">数量</th>
+                      <th className="px-1 py-2">単位</th>
+                      <th className="px-1 py-2 text-right">{priceHeader}</th>
+                      <th className="px-1 py-2 text-right">{amountHeader}</th>
+                      <th className="px-1 py-2">税率</th>
+                      <th className="px-1 py-2">
+                        <span className="sr-only">行を外す</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
                 {lines.map((l, i) => {
                   const q = parseQuantityInput(l.qty);
                   const p = parseUnitPriceInput(l.price);
@@ -554,81 +555,101 @@ export function InvoiceForm({
                   );
                 })}
               </tbody>
-            </table>
-          </div>
-          {lines.length < INVOICE_LIMITS.lines && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" onClick={() => setLines((prev) => [...prev, emptyLine(prev.length)])}>
-                行を足す
-              </Button>
-              <Button variant="secondary" onClick={() => setPicking(true)}>
-                商品から選ぶ
-              </Button>
-            </div>
-          )}
-          {laterWarning && <Alert tone="warning">{LATER_TRANSACTION_WARNING}</Alert>}
-        </section>
+                </table>
+              </div>
+              {lines.length < INVOICE_LIMITS.lines && (
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => setLines((prev) => [...prev, emptyLine(prev.length)])}>
+                    行を足す
+                  </Button>
+                  <Button variant="secondary" onClick={() => setPicking(true)}>
+                    商品から選ぶ
+                  </Button>
+                </div>
+              )}
+              {laterWarning && <Alert tone="warning">{LATER_TRANSACTION_WARNING}</Alert>}
+              <div aria-live="polite">
+                <TotalsBox totals={totals} basis={basis} title="合計（計算）" />
+              </div>
+            </NumberedBand>
 
-        {/* 合計(計算) */}
-        <div aria-live="polite">
-          <TotalsBox totals={totals} basis={basis} title="合計（計算）" />
+            <NumberedBand n={4} title="備考">
+              <Field id="iv_note" label="備考" error={e.note}>
+                <TextArea
+                  id="iv_note"
+                  name="note"
+                  value={vals.note ?? ""}
+                  onChange={(ev) => set("note", ev.currentTarget.value)}
+                  maxLength={INVOICE_LIMITS.note}
+                  invalid={!!e.note}
+                />
+              </Field>
+            </NumberedBand>
+          </div>
+
+          <aside className="flex min-w-0 flex-[1_1_360px] flex-col gap-2 lg:sticky lg:top-4 lg:max-w-[440px]">
+            <InvoicePreview
+              company={company}
+              addressee={customer ? `${customer.name} ${customer.honorific}` : "（取引先を選んでください）"}
+              subject={vals.subject ?? ""}
+              issuedOn={vals.issued_on ?? ""}
+              dueOn={vals.due_on ?? ""}
+              note={vals.note ?? ""}
+              lines={lines.map((l) => {
+                const q = parseQuantityInput(l.qty);
+                const p = parseUnitPriceInput(l.price);
+                return { key: l.key, desc: l.desc, qty: l.qty, unit: l.unit, amount: calcLineAmount(typeof q === "number" ? q : null, typeof p === "number" ? p : null) };
+              })}
+              totals={totals}
+              basis={basis}
+            />
+            <p className="text-xs text-ink-muted">印刷の見た目のおおよそです。細かいところは「印刷して確認する」で確かめてください。</p>
+          </aside>
         </div>
 
-        <Field id="iv_note" label="備考" error={e.note}>
-          <TextArea
-            id="iv_note"
-            name="note"
-            value={vals.note ?? ""}
-            onChange={(ev) => set("note", ev.currentTarget.value)}
-            maxLength={INVOICE_LIMITS.note}
-            invalid={!!e.note}
-          />
-        </Field>
-
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            {deleteAction && (
-              <ConfirmSubmitButton form="invoice-delete" confirmMessage="この下書きを削除してよいですか？削除すると元に戻せません。" pendingText="削除中…">
-                削除する
-              </ConfirmSubmitButton>
-            )}
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <div className="flex flex-wrap justify-end gap-2">
-              <IntentButton
-                intent="print"
-                variant="secondary"
-                pendingText="保存中…"
-                onClick={() => {
-                  printWindow.current = window.open("", "_blank");
-                }}
-              >
-                印刷して確認する
-              </IntentButton>
-              <IntentButton intent="save" variant="secondary" pendingText="保存中…">
-                保存する
-              </IntentButton>
-              <ConfirmSubmitButton
-                name="intent"
-                value="issue"
-                variant="primary"
-                disabled={blockers.length > 0}
-                confirmMessage="請求書を発行してよいですか？発行すると請求書番号が付き、内容を直せなくなります。"
-                pendingText="発行中…"
-              >
-                発行する
-              </ConfirmSubmitButton>
+        {/* 操作は下に固定の帯 */}
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+          {deleteAction && (
+            <ConfirmSubmitButton form="invoice-delete" confirmMessage="この下書きを削除してよいですか？削除すると元に戻せません。" pendingText="削除中…">
+              削除する
+            </ConfirmSubmitButton>
+          )}
+          {blockers.length > 0 ? (
+            <div className="min-w-0 flex-1 text-sm text-danger">
+              <p className="font-bold">⚠ 発行するには、次を直してください（{blockers.length}件）</p>
+              <ul className="list-disc pl-5 text-ink-muted">
+                {blockers.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
             </div>
-            {blockers.length > 0 && (
-              <div className="max-w-xl text-sm text-ink-muted">
-                <p>発行するには、次を直してください（{blockers.length}件）:</p>
-                <ul className="list-disc pl-5">
-                  {blockers.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          ) : (
+            <div className="flex-1" />
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <IntentButton
+              intent="print"
+              variant="secondary"
+              pendingText="保存中…"
+              onClick={() => {
+                printWindow.current = window.open("", "_blank");
+              }}
+            >
+              印刷して確認する
+            </IntentButton>
+            <IntentButton intent="save" variant="secondary" pendingText="保存中…">
+              保存する
+            </IntentButton>
+            <ConfirmSubmitButton
+              name="intent"
+              value="issue"
+              variant="primary"
+              disabled={blockers.length > 0}
+              confirmMessage="請求書を発行してよいですか？発行すると請求書番号が付き、内容を直せなくなります。"
+              pendingText="発行中…"
+            >
+              発行する
+            </ConfirmSubmitButton>
           </div>
         </div>
       </form>
@@ -636,5 +657,101 @@ export function InvoiceForm({
       {deleteAction && <form id="invoice-delete" action={deleteAction} className="hidden" />}
       {picking && <ProductPicker onPick={pickProduct} onClose={() => setPicking(false)} />}
     </div>
+  );
+}
+
+// 右の請求書の見本(2026-12-23 G02 の見直し 案2)。入力中の値で作る、印刷の見た目のおおよそ。「下書き」の透かし入り
+function InvoicePreview({
+  company,
+  addressee,
+  subject,
+  issuedOn,
+  dueOn,
+  note,
+  lines,
+  totals,
+  basis,
+}: {
+  company: CompanySettings | null;
+  addressee: string;
+  subject: string;
+  issuedOn: string;
+  dueOn: string;
+  note: string;
+  lines: { key: string; desc: string; qty: string; unit: string; amount: number }[];
+  totals: ReturnType<typeof calcInvoiceTotals>;
+  basis: PriceBasis;
+}) {
+  const ymd = (d: string) => (d ? d.replace(/-/g, "/") : "−");
+  const bank = bankTextOf(company);
+  const postal = postalTransferTextOf(company);
+  const shown = lines.filter((l) => l.desc || l.amount);
+  return (
+    <section aria-label="請求書の見本" className="relative overflow-hidden rounded-lg border border-line-strong bg-white p-5 text-xs leading-relaxed text-ink shadow-sm">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <span className="-rotate-[20deg] text-7xl font-bold text-accent/10">下書き</span>
+      </div>
+      <h2 className="text-center text-lg font-bold tracking-[0.4em]">ご請求書</h2>
+      <div className="mt-3 flex justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-bold break-words">{addressee}</p>
+          {subject && <p className="break-words">件名: {subject}</p>}
+        </div>
+        <div className="shrink-0 text-right">
+          <p>発行日 {ymd(issuedOn)}</p>
+          <p className="font-bold">{company?.companyName ?? "（自社の情報がありません）"}</p>
+          <p>登録番号 {company?.registrationNo ?? "（未登録）"}</p>
+        </div>
+      </div>
+      <p className="mt-3 border border-ink px-2 py-1 text-sm font-bold tabular-nums">ご請求額　{formatQuantity(totals.total)}円（税込）</p>
+      <table className="mt-3 w-full border-collapse tabular-nums">
+        <thead>
+          <tr className="border-y border-ink text-left">
+            <th className="py-0.5 font-bold">品名</th>
+            <th className="py-0.5 text-right font-bold">数量</th>
+            <th className="py-0.5 text-right font-bold">金額（{PRICE_BASES[basis]}）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {shown.length === 0 ? (
+            <tr>
+              <td colSpan={3} className="py-1 text-ink-muted">
+                （明細を入れると、ここに出ます）
+              </td>
+            </tr>
+          ) : (
+            shown.map((l) => (
+              <tr key={l.key} className="border-b border-line">
+                <td className="py-0.5 break-words">{l.desc || "（品名なし）"}</td>
+                <td className="py-0.5 text-right whitespace-nowrap">
+                  {l.qty}
+                  {l.unit}
+                </td>
+                <td className="py-0.5 text-right whitespace-nowrap">{formatQuantity(l.amount)}</td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+      <div className="mt-2 flex flex-col items-end gap-0.5 tabular-nums">
+        {totals.subtotal10 > 0 && (
+          <p>
+            10％対象 {formatQuantity(totals.subtotal10)}円　消費税 {formatQuantity(totals.tax10)}円
+          </p>
+        )}
+        {totals.subtotal8 > 0 && (
+          <p>
+            8％対象 {formatQuantity(totals.subtotal8)}円　消費税 {formatQuantity(totals.tax8)}円
+          </p>
+        )}
+        {totals.subtotalExempt > 0 && <p>対象外 {formatQuantity(totals.subtotalExempt)}円</p>}
+      </div>
+      <div className="mt-3 border-t border-line pt-2">
+        <p>お支払期限 {ymd(dueOn)}</p>
+        <p className="break-words">お振込先 {bank ?? "（自社の情報に振込先がありません）"}</p>
+        {postal && <p>{postal}</p>}
+        {note && <p className="mt-1 break-words whitespace-pre-wrap">備考: {note}</p>}
+      </div>
+    </section>
   );
 }

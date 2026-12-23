@@ -18,7 +18,7 @@ import { Alert } from "@/components/Alert";
 import { buttonClassName } from "@/components/Button";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
 import { Field } from "@/components/Field";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextArea";
 import { correctInvoice, deleteInvoiceDraft, saveInvoice, voidInvoiceAction } from "../actions";
@@ -98,10 +98,16 @@ export default async function InvoiceDetailPage({ params, searchParams }: PagePr
 
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <BackLink href={INVOICES_URL} label="一覧へ" />
-          <h1 className="text-2xl font-bold">請求書（下書き）</h1>
-          <StatusBadge status="draft" />
+        <div className="flex flex-col items-start gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+            <h1 className="text-2xl font-bold break-words">請求書（下書き）{invoice.customerName ? ` ${invoice.customerName}` : ""}</h1>
+            <StatusBadge status="draft" />
+          </div>
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <LinkButton href={INVOICES_URL}>請求書の一覧へ</LinkButton>
+          <LinkButton href="/admin/customers">取引先を登録する</LinkButton>
+          </div>
         </div>
         {invoice.replacesInvoiceNo && (
           <Alert tone="info">
@@ -142,11 +148,17 @@ export default async function InvoiceDetailPage({ params, searchParams }: PagePr
   const changeable = canVoidOrCorrect(invoice);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <BackLink href={INVOICES_URL} label="一覧へ" />
-        <h1 className="text-2xl font-bold tabular-nums">請求書 {invoice.invoiceNo}</h1>
-        <StatusBadge status={invoice.status} />
-        <PaymentBadge status={invoice.status} paymentStatus={invoice.paymentStatus} dueOn={invoice.dueOn} today={today} />
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold break-words tabular-nums">請求書 {invoice.invoiceNo}{invoice.customerName ? ` ${invoice.customerName}` : ""}</h1>
+          <StatusBadge status={invoice.status} />
+          <PaymentBadge status={invoice.status} paymentStatus={invoice.paymentStatus} dueOn={invoice.dueOn} today={today} />
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <LinkButton href={INVOICES_URL}>請求書の一覧へ</LinkButton>
+        {invoice.status === "issued" && <LinkButton href="/admin/deposits">入金消込</LinkButton>}
+        </div>
       </div>
       <p className="text-sm text-ink-muted">
         発行 {invoice.issuedAt ? formatDateTime(invoice.issuedAt) : "−"} {invoice.issuedByName ?? ""}

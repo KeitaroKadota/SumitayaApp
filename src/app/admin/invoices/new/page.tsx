@@ -3,7 +3,7 @@ import { COMPANY_MISSING, DEFAULT_PRICE_BASIS, INVOICE_NOTE, isCompanyReady } fr
 import { INVOICES_URL, currentRounding, getCompanySettings, listInvoiceCustomers } from "@/utils/invoicesServer";
 import { todayJST } from "@/utils/jst";
 import { Alert } from "@/components/Alert";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
 import { saveInvoice } from "../actions";
 import { InvoiceForm } from "../InvoiceForm";
 import { companyForCheck, toFormCustomer } from "../formData";
@@ -19,9 +19,15 @@ export default async function NewInvoicePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <BackLink href={INVOICES_URL} label="一覧へ" />
-        <h1 className="text-2xl font-bold">請求書（下書き）</h1>
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold">請求書（新しい下書き）</h1>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2">
+          <LinkButton href={INVOICES_URL}>請求書の一覧へ</LinkButton>
+        <LinkButton href="/admin/customers">取引先を登録する</LinkButton>
+        </div>
       </div>
       {!isCompanyReady(company) && <Alert tone="warning">{COMPANY_MISSING}</Alert>}
       <InvoiceForm

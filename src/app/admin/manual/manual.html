@@ -2277,10 +2277,11 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   町内会などの取引先あての請求書を作り、発行して印刷・PDFに保存します。取引先へ請求するときに使います。
   <ul>
-    <li>一覧は状態（下書き・発行済み・取消・すべて）で切り替え、入金（未入金・入金済み・期限切れ）・取引先・月で絞り込めます。</li>
-    <li><span class="btn">請求書を作る</span> で、宛先・件名・発行日・お支払期限・明細・備考を入れて作れます。単価は税抜・税込のどちらで入れるか選べます。</li>
+    <li>一覧の上に、その月の数字（下書き・その月の発行・未入金・お支払期限が過ぎた）が出ます。期限が過ぎたものがあると黄色になります。<span class="btn">前の月</span>・<span class="btn">次の月</span> で月を送れます。</li>
+    <li>一覧は上のタブ（すべて・下書き・発行済み・取消、それぞれ件数付き）で切り替え、入金の札（未入金・入金済み・期限切れ）と取引先で絞り込めます。</li>
+    <li><span class="btn">＋請求書を作る</span> で、①宛先・件名 ②日付・単価の入れ方 ③明細 ④備考 の順に入れて作れます。右側に、入れた内容がそのまま請求書の見本として出ます。単価は税抜・税込のどちらで入れるか選べます。</li>
     <li>明細は <span class="btn">商品から選ぶ</span> で商品マスタから入れたり、<span class="btn">行を足す</span> で足したりできます。金額・消費税は自動で計算されます。</li>
-    <li><span class="btn">保存する</span> で下書きにし、<span class="btn">印刷して確認する</span> で見た目を確かめられます。要らない下書きは <span class="btn">削除する</span> で消せます。</li>
+    <li>画面の下の帯の <span class="btn">保存する</span> で下書きにし、<span class="btn">印刷して確認する</span> で見た目を確かめられます。発行できない理由があるときは、帯にその理由が出ます。要らない下書きは <span class="btn">削除する</span> で消せます。</li>
     <li><span class="btn">発行する</span> を押すと請求書番号が付き、内容は直せなくなります。</li>
     <li>一覧でチェックを入れた請求書を <span class="btn">選んだものを印刷する</span> でまとめて印刷・PDFに保存できます（A4縦・1件1枚）。</li>
     <li>発行した請求書の間違いは、<span class="btn">訂正する</span> で訂正の下書きを作るか、理由を入れて <span class="btn">取り消す</span> を押します。</li>
@@ -2290,23 +2291,25 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">請求書の発行（おおよその配置）</div><div class="body">
-  <span class="title">請求書の発行</span>　<span class="btn">請求書を作る</span>
-  <div class="box"><span class="mark">1</span>状態（下書き・発行済み・取消）・入金（未入金・入金済み・期限切れ）・取引先・月　<span class="btn">絞り込む</span></div>
-  <div class="box"><span class="mark">2</span>一覧（番号・状態・発行日・取引先・ご請求額・期限・入金）<span class="btn">印刷する</span>　<span class="btn">選んだものを印刷する</span></div>
-  <div class="box"><span class="mark">3</span>作成：宛先・件名・お届け先・発行日・取引期間・お支払期限・明細 <span class="btn">商品から選ぶ</span> <span class="btn">行を足す</span>・備考　<span class="btn">保存する</span> <span class="btn">印刷して確認する</span> <span class="btn">発行する</span></div>
+  <span class="title">請求書の発行</span>　<span class="btn">＋請求書を作る</span> <span class="btn">入金消込</span>　<span class="btn">前の月</span> <span class="btn">次の月</span>
+  <div class="box"><span class="mark">1</span>その月の数字：下書き／その月の発行／未入金／お支払期限が過ぎた</div>
+  <div class="box"><span class="mark">2</span>タブ（すべて・下書き・発行済み・取消）・入金の札（未入金・入金済み・期限切れ）・取引先　<span class="btn">検索</span></div>
+  <div class="box"><span class="mark">3</span>一覧（番号・状態・発行日・取引先・ご請求額・期限・入金）<span class="btn">選んだものを印刷する</span></div>
+  <div class="box"><span class="mark">4</span>作成：左に ①宛先・件名 ②日付・単価 ③明細 <span class="btn">商品から選ぶ</span> <span class="btn">行を足す</span> ④備考、右に請求書の見本。下の帯に <span class="btn">保存する</span> <span class="btn">印刷して確認する</span> <span class="btn">発行する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
-  <tr><td class="n">2</td><td>請求書の一覧です。入金の状態も出ます。</td></tr>
-  <tr><td class="n">3</td><td>請求書の作成の画面です。</td></tr>
+  <tr><td class="n">1</td><td>選んだ月の数字です。お支払期限が過ぎたものがあると黄色になります。</td></tr>
+  <tr><td class="n">2</td><td>切り替えと絞り込みです。</td></tr>
+  <tr><td class="n">3</td><td>請求書の一覧です。入金の状態も出ます。期限が過ぎたお支払期限は赤で出ます。</td></tr>
+  <tr><td class="n">4</td><td>請求書の作成の画面です。右の見本で、お客様に届く形を見ながら入れられます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>請求書を作って発行する</strong>
   <ol class="steps">
-    <li><span class="btn">請求書を作る</span> を押します。</li>
+    <li><span class="btn">＋請求書を作る</span> を押します。</li>
     <li>宛先の取引先を選び、件名・発行日・お支払期限・明細（日付・品名・摘要・数量・単位・単価・税率）を入れます。<span class="btn">商品から選ぶ</span> で商品マスタから選べます。</li>
-    <li><span class="btn">保存する</span> を押します。<span class="btn">印刷して確認する</span> で見た目を確かめられます。</li>
+    <li>右の見本で見た目を確かめ、下の帯の <span class="btn">保存する</span> を押します。<span class="btn">印刷して確認する</span> で印刷の形も確かめられます。</li>
     <li>よければ <span class="btn">発行する</span> を押します。請求書番号が付きます。</li>
     <li><span class="btn">印刷する</span> から印刷・PDFに保存して、お送りします。</li>
   </ol>

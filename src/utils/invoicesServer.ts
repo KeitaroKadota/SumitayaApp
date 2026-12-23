@@ -514,6 +514,58 @@ const lastDayOfMonth = (month: string) => {
 export const listInvoices = async (filter: InvoiceFilter, page: number): Promise<{ total: number; items: Invoice[] }> => {
   const where = (sql: SqlLike) => sql`
     ${filter.tab === "all" ? sql`true` : sql`i.status = ${filter.tab}`}
+    and ${invoiceRestWhere(sql, filter)}`;
+  // 並び: 下書きを先に、そのほかは発行日の新しい順(EV-01 手順2)
+  const order = (sql: SqlLike) =>
+    sql`order by (i.status = 'draft') desc, i.issued_on desc nulls last, i.invoice_no desc nulls last, i.created_at desc`;
+  const [count] = await query((sql) => sql<{ n: number }[]>`select count(*)::int as n from invoices i where ${where(sql)}`);
+  const rows = await query((sql) =>
+    SELECT_INVOICE(sql, where(sql), sql`${order(sql)} limit ${INVOICES_PAGE_SIZE} offset ${(page - 1) * INVOICES_PAGE_SIZE}`)
+  );
+  return { total: count.n, items: rows.map(toInvoice) };
+};
+
+// 状態のタブの件数(取引先・月・入金の絞り込みは効かせる。2026-12-23 G01 の見直し 案1)
+export const countInvoicesByStatus = async (filter: InvoiceFilter): Promise<Record<InvoiceTab, number>> => {
+  const rows = await query(
+    (sql) => sql<{ status: string; n: number }[]>`
+      select i.status, count(*)::int as n from invoices i where ${invoiceRestWhere(sql, filter)} group by i.status`
+  );
+  const by = (s: string) => rows.find((r) => r.status === s)?.n ?? 0;
+  return { draft: by("draft"), issued: by("issued"), void: by("void"), all: rows.reduce((s, r) => s + r.n, 0) };
+};
+
+// 一覧のタイル(2026-12-23 G01 の見直し 案1)。下書き・未入金・期限切れは月に関係なく全体、この月の発行は見ている月。
+// 未入金は発行済みで入金済みでないもの、期限切れは一覧の「期限切れ」と同じ(未入金でお支払期限が今日より前)
+export type InvoiceOverview = {
+  drafts: number;
+  monthIssued: number;
+  monthIssuedTotal: number;
+  unpaid: number;
+  unpaidTotal: number;
+  overdue: number;
+  overdueTotal: number;
+};
+
+export const getInvoiceOverview = async (month: string, today: string): Promise<InvoiceOverview> => {
+  const [r] = await query(
+    (sql) => sql<InvoiceOverview[]>`
+      select
+        count(*) filter (where status = 'draft')::int as drafts,
+        count(*) filter (where status = 'issued' and issued_on between ${`${month}-01`} and ${lastDayOfMonth(month)})::int as "monthIssued",
+        coalesce(sum(total) filter (where status = 'issued' and issued_on between ${`${month}-01`} and ${lastDayOfMonth(month)}), 0)::int as "monthIssuedTotal",
+        count(*) filter (where status = 'issued' and payment_status <> 'paid')::int as unpaid,
+        coalesce(sum(total) filter (where status = 'issued' and payment_status <> 'paid'), 0)::int as "unpaidTotal",
+        count(*) filter (where status = 'issued' and payment_status = 'unpaid' and due_on < ${today})::int as overdue,
+        coalesce(sum(total) filter (where status = 'issued' and payment_status = 'unpaid' and due_on < ${today}), 0)::int as "overdueTotal"
+      from invoices`
+  );
+  return r ?? { drafts: 0, monthIssued: 0, monthIssuedTotal: 0, unpaid: 0, unpaidTotal: 0, overdue: 0, overdueTotal: 0 };
+};
+
+// 状態以外の絞り込み(取引先・月・入金)。一覧とタブの件数で同じ条件を使う
+const invoiceRestWhere = (sql: SqlLike, filter: InvoiceFilter) => sql`
+    true
     ${filter.customerId ? sql`and i.customer_id = ${filter.customerId}` : sql``}
     ${filter.month ? sql`and (i.status = 'draft' or i.issued_on between ${`${filter.month}-01`} and ${lastDayOfMonth(filter.month)})` : sql``}
     ${
@@ -525,15 +577,6 @@ export const listInvoices = async (filter: InvoiceFilter, page: number): Promise
             ? sql`and i.status = 'issued' and i.payment_status = 'unpaid' and i.due_on < ${filter.today}`
             : sql``
     }`;
-  // 並び: 下書きを先に、そのほかは発行日の新しい順(EV-01 手順2)
-  const order = (sql: SqlLike) =>
-    sql`order by (i.status = 'draft') desc, i.issued_on desc nulls last, i.invoice_no desc nulls last, i.created_at desc`;
-  const [count] = await query((sql) => sql<{ n: number }[]>`select count(*)::int as n from invoices i where ${where(sql)}`);
-  const rows = await query((sql) =>
-    SELECT_INVOICE(sql, where(sql), sql`${order(sql)} limit ${INVOICES_PAGE_SIZE} offset ${(page - 1) * INVOICES_PAGE_SIZE}`)
-  );
-  return { total: count.n, items: rows.map(toInvoice) };
-};
 
 // 下書きの件数(状態のタブの「下書き 2」)
 export const countDraftInvoices = async (): Promise<number> => {
