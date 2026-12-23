@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAccess } from "@/utils/auth";
-import { READ_STATUSES, SLIP_STATUSES, confirmBlockers, formatSlipQuantity } from "@/utils/deliverySlipRules";
+import { READ_STATUSES, SLIP_STATUSES, confirmBlockers, formatSlipQuantity, type ReadStatus, type SlipStatus } from "@/utils/deliverySlipRules";
 import { ITEM_CODES_URL, SLIPS_URL, findConfirmedDuplicates, getSlip, getSlipFiles, slipUrl } from "@/utils/deliverySlipServer";
 import { formatDate, formatDateShort, formatDateTime } from "@/utils/format";
 import { getAiUsage } from "@/utils/gemini";
@@ -10,9 +10,8 @@ import { receivingUrl } from "@/utils/receiving";
 import { getSignedUrls } from "@/utils/storage";
 import { AiUsageNotice } from "@/components/AiUsageNotice";
 import { Alert } from "@/components/Alert";
-import { Badge } from "@/components/Badge";
 import { ConfirmSubmitButton } from "@/components/ConfirmSubmitButton";
-import { BackLink } from "@/components/LinkButton";
+import { BackLink, LinkButton } from "@/components/LinkButton";
 import { SubmitButton } from "@/components/SubmitButton";
 import { cancelDeliverySlip, confirmDeliverySlip, rereadDeliverySlip, saveDeliverySlip, unconfirmDeliverySlip } from "../actions";
 import { AutoRefresh } from "./AutoRefresh";
@@ -36,7 +35,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   status: "この納品書は、今の状態ではこの操作ができません。",
   busy: "読み取りできない状態です（読み取り中か、確かめ中ではありません）。",
   save: "保存できませんでした。時間をおいてもう一度お試しください。",
-  confirm: "確定できませんでした。下の「確定するには」の点を直してから、もう一度「確定する」を押してください。",
+  confirm: "確定できませんでした。右の上の「確定するには」の点を直してから、もう一度「確定する」を押してください。",
   cancel: "取り消せない状態です（確かめ中・確定の納品書だけ取り消せます）。",
   unconfirm: "確定を取り消せませんでした。検収済みのときは、C-02 で検収を取り消してください（ほかの人が更新したときは、画面を開き直してください）。",
 };
@@ -129,19 +128,51 @@ export default async function DeliverySlipPage({
     flags: l.checkFlags,
   }));
 
+  const canCancel = (slip.status === "draft" || slip.status === "confirmed") && !reading;
+  const canUnconfirm = (slip.status === "confirmed" || slip.status === "needs_review") && !reading;
+
   return (
     <div className="flex flex-col gap-4">
       {reading && !slip.readingStale && <AutoRefresh />}
-      <div>
-        <BackLink href={SLIPS_URL} label="一覧へ" />
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">納品書の確認</h1>
-        <span className={slip.status === "cancelled" ? "line-through" : ""}>
-          <Badge tone={draft ? "warning" : "neutral"}>{SLIP_STATUSES[slip.status]}</Badge>
-        </span>
-        <Badge tone="neutral">読み取り: {READ_STATUSES[slip.readStatus]}</Badge>
-        {slip.needsCheck && <Badge tone="warning">⚠ 要確認</Badge>}
+      <div className="flex flex-col items-start gap-2.5">
+        <div className="flex items-center gap-3">
+          <span className="h-7 w-1.5 rounded-sm bg-accent" aria-hidden="true" />
+          <h1 className="text-2xl font-bold">納品書の確認</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <LinkButton href={SLIPS_URL}>納品書へ</LinkButton>
+          <LinkButton href={ITEM_CODES_URL}>品番の対応表</LinkButton>
+          {draft && (
+            <form action={rereadDeliverySlip.bind(null, slip.id)}>
+              <input type="hidden" name="version" value={slip.version} />
+              <ConfirmSubmitButton
+                variant="secondary"
+                confirmMessage="直した内容は消え、読み取り直した結果で置き換わります。よいですか？"
+                pendingText="読み取り中…"
+                disabled={reading && !slip.readingStale}
+              >
+                ✦ もう一度AIで読み取る
+              </ConfirmSubmitButton>
+            </form>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Pill tone={STATUS_TONE[slip.status]}>{SLIP_STATUSES[slip.status]}</Pill>
+          <Pill tone={READ_TONE[slip.readStatus]}>読み取り: {READ_STATUSES[slip.readStatus]}</Pill>
+          {slip.needsCheck && draft && <Pill tone="bg-warning-soft text-warning">⚠ 要確認</Pill>}
+          <span className="text-ink-muted">登録 {formatDate(slip.createdAt)}</span>
+          {!draft && slip.status !== "cancelled" && slip.confirmedAt && (
+            <>
+              <span className="text-ink-muted">
+                確定 {slip.confirmedByName ?? "−"}・{formatDateTime(slip.confirmedAt)}
+              </span>
+              {/* C-02 G02 照合の結果・検収へ */}
+              <Link href={receivingUrl(slip.id)} className="font-bold text-primary hover:underline">
+                照合の結果・検収を見る ›
+              </Link>
+            </>
+          )}
+        </div>
       </div>
 
       {done && <Alert tone="success">{done}</Alert>}
@@ -154,7 +185,6 @@ export default async function DeliverySlipPage({
       {draft && (slip.readStatus === "manual" || slip.readStatus === "failed" || read === "manual" || read === "failed") && (
         <Alert tone="warning">{MANUAL_MESSAGE}</Alert>
       )}
-      {aiNotes && draft && <Alert tone="info">AIからの注意: {aiNotes}</Alert>}
 
       {/* EV-10 手順3・4 の確認(保存のあとに出す) */}
       {prompt === "arithmetic" && (
@@ -195,97 +225,101 @@ export default async function DeliverySlipPage({
         </Alert>
       )}
       {slip.status === "cancelled" && <Alert tone="info">この納品書は取り消しました（画像は残してあります）。</Alert>}
-      {!draft && slip.status !== "cancelled" && slip.confirmedAt && (
-        <p className="text-sm">
-          <Badge tone="success">
-            確定（{slip.confirmedByName ?? "−"}・{formatDateTime(slip.confirmedAt)}）
-          </Badge>
-          {/* C-02 G02 照合の結果・検収へ */}
-          <Link href={receivingUrl(slip.id)} className="ml-2 font-bold text-primary hover:underline">
-            照合の結果・検収を見る
-          </Link>
-        </p>
-      )}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <section className="flex flex-col gap-2">
-          <h2 className="font-bold">画像</h2>
-          <SlipPagesViewer pages={pages} />
-          {draft && (
-            <form action={rereadDeliverySlip.bind(null, slip.id)} className="flex flex-col gap-2">
-              <input type="hidden" name="version" value={slip.version} />
-              <div>
-                <ConfirmSubmitButton
-                  variant="secondary"
-                  confirmMessage="直した内容は消え、読み取り直した結果で置き換わります。よいですか？"
-                  pendingText="読み取り中…"
-                  disabled={reading && !slip.readingStale}
-                >
-                  もう一度AIで読み取る
-                </ConfirmSubmitButton>
-              </div>
-              <AiUsageNotice usage={usage} />
-            </form>
-          )}
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        {/* 左: 画像(大きい画面では、右をスクロールしてもついてくる) */}
+        <section className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
+          <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+            <span>画像</span>
+            <span className="text-xs font-normal opacity-90">{pages.length}ページ</span>
+          </h2>
+          <div className="flex min-h-0 flex-col gap-2 overflow-auto p-4">
+            <SlipPagesViewer pages={pages} />
+            {draft && <AiUsageNotice usage={usage} />}
+          </div>
         </section>
 
-        <section className="flex min-w-0 flex-col gap-2">
-          <h2 className="font-bold">読み取り結果{draft ? "（AIが読んだ値。違えば直してください）" : ""}</h2>
-          <div className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
-            <SlipReviewForm
-              key={slip.version}
-              action={saveDeliverySlip.bind(null, slip.id)}
-              initialValues={initialValues}
-              initialLines={initialLines}
-              headerFlags={slip.checkFlags}
-              suppliers={suppliers}
-              version={slip.version}
-              readOnly={readOnly}
-              slipConfidence={slip.confidence}
-              hasAiResult={slip.aiResult !== null}
-              today={todayJST()}
-            />
-          </div>
+        {/* 右: 読み取り結果(① 仕入先・伝票 ② 明細 ③ 合計・計算 と、下に固定の操作の帯) */}
+        <div className="flex min-w-0 flex-col gap-3.5">
           {blockers.length > 0 && (
-            <div className="text-sm text-ink-muted">
-              <p>確定するには、次を直してください:</p>
+            <section className="rounded-lg border border-warning-line bg-warning-soft px-4 py-3 text-sm text-warning">
+              <p className="font-bold">確定するには、次を直してください（{blockers.length}件）</p>
               <ul className="list-disc pl-5">
                 {blockers.map((b) => (
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
-          <p className="text-xs text-ink-muted">
-            登録: {formatDate(slip.createdAt)}
-            <Link href={ITEM_CODES_URL} className="font-bold text-primary hover:underline">
-              品番の対応表を見る
-            </Link>
-          </p>
-        </section>
+          {aiNotes && draft && (
+            <p className="rounded-lg border border-[#C9D5E8] bg-primary-soft px-4 py-3 text-sm text-primary">✦ AIからの注意: {aiNotes}</p>
+          )}
+          <SlipReviewForm
+            key={slip.version}
+            action={saveDeliverySlip.bind(null, slip.id)}
+            initialValues={initialValues}
+            initialLines={initialLines}
+            headerFlags={slip.checkFlags}
+            suppliers={suppliers}
+            version={slip.version}
+            readOnly={readOnly}
+            slipConfidence={slip.confidence}
+            hasAiResult={slip.aiResult !== null}
+            today={todayJST()}
+            blockerCount={blockers.length}
+            extraActions={
+              <>
+                {canUnconfirm && (
+                  <ConfirmSubmitButton
+                    form="slip-unconfirm"
+                    variant="secondary"
+                    confirmMessage="確定を取り消して、確かめ中に戻します。よいですか？"
+                    pendingText="取消中…"
+                  >
+                    確定を取り消す
+                  </ConfirmSubmitButton>
+                )}
+                {canCancel && (
+                  <ConfirmSubmitButton form="slip-cancel" confirmMessage="この納品書を取り消してよいですか？（画像は残ります）" pendingText="取消中…">
+                    取消
+                  </ConfirmSubmitButton>
+                )}
+              </>
+            }
+          />
+        </div>
       </div>
 
-      {/* EV-11 取消・確定の取消(CH-12) */}
-      {(slip.status === "draft" || slip.status === "confirmed" || slip.status === "needs_review") && !reading && (
-        <div className="flex flex-wrap justify-end gap-2 rounded-lg border border-line bg-surface p-4">
-          {(slip.status === "confirmed" || slip.status === "needs_review") && (
-            <form action={unconfirmDeliverySlip.bind(null, slip.id)}>
-              <input type="hidden" name="version" value={slip.version} />
-              <ConfirmSubmitButton variant="secondary" confirmMessage="確定を取り消して、確かめ中に戻します。よいですか？" pendingText="取消中…">
-                確定を取り消す
-              </ConfirmSubmitButton>
-            </form>
-          )}
-          {(slip.status === "draft" || slip.status === "confirmed") && (
-            <form action={cancelDeliverySlip.bind(null, slip.id)}>
-              <input type="hidden" name="version" value={slip.version} />
-              <ConfirmSubmitButton confirmMessage="この納品書を取り消してよいですか？（画像は残ります）" pendingText="取消中…">
-                取消
-              </ConfirmSubmitButton>
-            </form>
-          )}
-        </div>
+      {/* EV-11 取消・確定の取消(CH-12)。ボタンは操作の帯にあり、form でこのフォームを送る */}
+      {canUnconfirm && (
+        <form id="slip-unconfirm" action={unconfirmDeliverySlip.bind(null, slip.id)} className="hidden">
+          <input type="hidden" name="version" value={slip.version} />
+        </form>
+      )}
+      {canCancel && (
+        <form id="slip-cancel" action={cancelDeliverySlip.bind(null, slip.id)} className="hidden">
+          <input type="hidden" name="version" value={slip.version} />
+        </form>
       )}
     </div>
   );
+}
+
+// 状態・読み取りの札(G01 の一覧と同じ色)
+const STATUS_TONE: Record<SlipStatus, string> = {
+  draft: "bg-warning-soft text-warning",
+  confirmed: "bg-primary-soft text-primary",
+  needs_review: "bg-[#FCEDEA] text-danger",
+  accepted: "bg-success-soft text-success",
+  cancelled: "bg-[#EEEDEA] text-ink-muted line-through",
+};
+const READ_TONE: Record<ReadStatus, string> = {
+  pending: "bg-[#EEEDEA] text-ink-muted",
+  reading: "bg-primary-soft text-primary",
+  done: "bg-success-soft text-success",
+  failed: "bg-[#FCEDEA] text-danger",
+  manual: "bg-[#EEEDEA] text-ink-muted",
+};
+function Pill({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return <span className={`inline-flex rounded-full px-2.5 py-0.5 font-bold whitespace-nowrap ${tone}`}>{children}</span>;
 }

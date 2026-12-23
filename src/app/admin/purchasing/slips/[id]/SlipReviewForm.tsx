@@ -68,6 +68,22 @@ const LINE_FIELDS: Record<string, string> = {
   product: "product",
 };
 
+// 番号付きの藍の帯のカード(2026-12-23 G03 の見直し 案2)
+function Band({ n, title, right, children }: { n: number; title: string; right?: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-lg border border-line bg-surface">
+      <h2 className="flex items-center justify-between gap-2 bg-primary px-4 py-2.5 font-bold text-white">
+        <span className="flex items-center gap-2">
+          <span className="inline-flex size-[22px] items-center justify-center rounded-full bg-white text-xs text-primary">{n}</span>
+          {title}
+        </span>
+        {right && <span className="text-xs font-normal opacity-90">{right}</span>}
+      </h2>
+      <div className="flex flex-col gap-3 p-4">{children}</div>
+    </section>
+  );
+}
+
 const num = (v: string) => parseSlipAmount(v).value;
 const yen = (n: number) => `${n.toLocaleString("ja-JP")}円`;
 
@@ -104,6 +120,8 @@ export function SlipReviewForm({
   slipConfidence,
   hasAiResult,
   today,
+  blockerCount = 0,
+  extraActions,
 }: {
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   initialValues: Record<string, string>;
@@ -117,6 +135,10 @@ export function SlipReviewForm({
   hasAiResult: boolean;
   // 今日("YYYY-MM-DD"。日本時間。サーバーから渡す)
   today: string;
+  // 確定するまでに直すことの数(保存してある内容で数える。下の操作の帯に出す)
+  blockerCount?: number;
+  // 下の操作の帯に足すボタン(取消・確定の取消。外のフォームを form で送る)
+  extraActions?: React.ReactNode;
 }) {
   const [state, formAction] = useActionState(action, { errors: {}, formError: null, values: initialValues });
   const [vals, setVals] = useState<Record<string, string>>(initialValues);
@@ -275,6 +297,7 @@ export function SlipReviewForm({
         </Alert>
       )}
 
+      <Band n={1} title="仕入先・伝票">
       <div className="grid gap-3 sm:grid-cols-2">
         <Field id="s_supplier_id" label="仕入先" error={e.supplier_id}>
           <Select
@@ -310,9 +333,9 @@ export function SlipReviewForm({
         onChange={(v) => set("tax_included", v)}
         disabled={readOnly}
       />
+      </Band>
 
-      <section className="flex flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-        <h2 className="font-bold">明細</h2>
+      <Band n={2} title="明細" right={`${lines.length}行`}>
         {lineErrors.length > 0 && (
           <ul className="text-sm text-danger">
             {lineErrors.map(([k, msg]) => (
@@ -322,7 +345,7 @@ export function SlipReviewForm({
         )}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[60rem] text-sm">
-            <thead className="border-b border-line bg-canvas text-left">
+            <thead className="border-b border-[#C9D5E8] bg-primary-soft text-left whitespace-nowrap text-primary">
               <tr>
                 <th className="px-1 py-2">No</th>
                 <th className="px-1 py-2">品番</th>
@@ -418,21 +441,27 @@ export function SlipReviewForm({
             </Button>
           </div>
         )}
-      </section>
+      </Band>
 
+      <Band n={3} title="合計・計算">
       <div className="grid gap-3 sm:grid-cols-3">
         {text("subtotal", "小計（税抜・円）", { numeric: true })}
         {text("tax", "税（円）", { numeric: true })}
         {text("total", "合計（税込・円）", { numeric: true })}
       </div>
-      <p className="text-sm tabular-nums">
-        計算: 明細の合計 {yen(linesSum)} {sumTarget === null ? "" : sumOk ? "✓" : "✖"}
+      <div className="flex flex-wrap gap-2 text-sm tabular-nums">
+        <CheckPill ok={sumTarget === null ? null : sumOk}>
+          明細の合計 {yen(linesSum)}
+          {sumTarget === null ? "" : sumOk ? " = " : " ≠ "}
+          {sumTarget === null ? "" : `${header.taxIncluded ? "合計" : "小計"} ${yen(sumTarget)}`}
+        </CheckPill>
         {header.subtotal !== null && header.tax !== null && (
-          <>
-            　小計＋税 {yen(header.subtotal + header.tax)} {header.total === null ? "" : totalOk ? "✓" : "✖"}
-          </>
+          <CheckPill ok={header.total === null ? null : totalOk}>
+            小計＋税 {yen(header.subtotal + header.tax)}
+            {header.total === null ? "" : totalOk ? " = 合計" : ` ≠ 合計 ${yen(header.total)}`}
+          </CheckPill>
         )}
-      </p>
+      </div>
 
       <Field id="s_note" label="メモ" error={e.note}>
         <TextArea
@@ -444,9 +473,19 @@ export function SlipReviewForm({
           disabled={readOnly}
         />
       </Field>
+      </Band>
 
+      {/* 操作の帯(画面の下に固定。いつでも保存・確定を押せる) */}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface px-4 py-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+        {!readOnly && (
+          <span className={`text-sm font-bold ${blockerCount > 0 ? "text-warning" : "text-success"}`}>
+            {blockerCount > 0 ? `確定まで あと${blockerCount}件` : "✓ 確定できます"}
+          </span>
+        )}
+        <span className="ml-auto flex flex-wrap gap-2">
+          {extraActions}
       {!readOnly && (
-        <div className="flex flex-wrap justify-end gap-2">
+        <>
           <IntentButton intent="save" variant="secondary" pendingText="保存中…">
             保存
           </IntentButton>
@@ -470,8 +509,21 @@ export function SlipReviewForm({
           >
             確定する
           </IntentButton>
-        </div>
+        </>
       )}
+        </span>
+      </div>
     </form>
+  );
+}
+
+// 計算のチェックの札(✓ 緑・✖ 赤・まだ比べられない 灰)
+function CheckPill({ ok, children }: { ok: boolean | null; children: React.ReactNode }) {
+  const tone = ok === null ? "bg-[#EEEDEA] text-ink-muted" : ok ? "bg-success-soft text-success" : "bg-[#FCEDEA] text-danger";
+  return (
+    <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${tone}`}>
+      {ok === null ? "" : ok ? "✓ " : "✖ "}
+      {children}
+    </span>
   );
 }
