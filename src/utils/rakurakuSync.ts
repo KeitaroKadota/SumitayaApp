@@ -205,3 +205,20 @@ export const getRakurakuLatest = async (): Promise<{ receivedAt: Date; createdAt
   );
   return row ? { receivedAt: row.received_at, createdAt: row.created_at } : null;
 };
+
+// G01 右上のボタン(2026-12-23 G01 の見直し): 定期の取り込み(毎朝・毎時)の、最後の成功と最後の失敗
+// cron_runs の job_name は rakuraku_mail_sync と rakuraku_mail_sync_hNN
+export type RakurakuSyncStatus = { lastSucceededAt: Date | null; lastFailedAt: Date | null; lastError: string | null };
+export const getRakurakuSyncStatus = async (): Promise<RakurakuSyncStatus> => {
+  const prefix = RAKURAKU_SYNC_JOB;
+  const rows = await query(
+    (sql) => sql<{ status: string; at: Date; error: string | null }[]>`
+      select distinct on (status) status, coalesce(finished_at, started_at) as at, error
+      from cron_runs
+      where left(job_name, ${prefix.length}) = ${prefix} and status in ('succeeded', 'failed')
+      order by status, started_at desc`
+  );
+  const ok = rows.find((r) => r.status === "succeeded");
+  const ng = rows.find((r) => r.status === "failed");
+  return { lastSucceededAt: ok?.at ?? null, lastFailedAt: ng?.at ?? null, lastError: ng?.error ?? null };
+};

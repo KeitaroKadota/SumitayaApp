@@ -1735,8 +1735,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   お客様の問い合わせ（メール・楽天・Yahoo!・Amazon・自社ショップ）を一覧で見て、種類を確かめ、返信文を作って記録する画面です。返信はこのシステムからは送らず、楽楽自動応対やモールの画面から送ります。
   <ul>
-    <li>状態・種類・経路・担当で絞り込み、お客様名・メール・件名で検索できます。受信から1時間を超えたものには印が付きます。</li>
-    <li>楽楽自動応対のメールを <span class="btn">今すぐ取り込む</span> ですぐに取り込めます。モールのメッセージなどは <span class="btn">貼り付けて取り込む</span> で入れます。</li>
+    <li>未対応・対応中・お客様の返事待ちなどの件数を上のタイルで見て、状態のタブで切り替えます。種類・経路・担当で絞り込み、お客様名・メール・件名で検索できます。受信から1時間を超えたものには印が付きます。</li>
+    <li>右上の「楽楽自動応対」のボタンで、自動の取り込みが動いているかが分かります（止まっていると赤）。カーソルを合わせると、詳しい状態と <span class="btn">今すぐ取り込む</span> が出ます。モールのメッセージなどは <span class="btn">＋ 問い合わせを登録</span> で貼り付けて入れます。</li>
     <li>AIが問い合わせの種類（在庫・納期の確認／返品・交換の依頼／よくある質問／特注の相談／その他）を見分け、お客様の名前・注文番号・商品などを抜き出します。違えば手で直せます。</li>
     <li>種類ごとに <span class="btn">AIで返信文の案を作る</span> か <span class="btn">ひな形で案を作る</span> で返信文の案を作れます（<a href="#s-templates">返信のひな形</a>・<a href="#s-faq">よくある質問</a> が元になります）。</li>
     <li>返品・交換の依頼は、注文を探して受付を登録できます（<a href="#s-returns">返品</a> に載ります）。</li>
@@ -1749,10 +1749,10 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">問い合わせ（一覧と詳細のおおよその配置）</div><div class="body">
-  <span class="title">問い合わせ</span>　<span class="btn">貼り付けて取り込む</span>
-  <div class="box"><span class="mark">1</span>楽楽自動応対：最後の受信・取り込みの日時　<span class="btn">今すぐ取り込む</span>　／ AIの残り: 本日あと○回</div>
-  <div class="box"><span class="mark">2</span>状態・種類・経路・担当・検索　<span class="btn">絞り込む</span></div>
-  <div class="box"><span class="mark">3</span>一覧（受信・経過・種類・経路・お客様・要約・状態・担当）　● 1時間超　未送信の案あり</div>
+  <span class="title">問い合わせ</span>　<span class="btn">＋ 問い合わせを登録</span> <span class="btn">特注</span> <span class="btn">返品</span> <span class="btn">見込み顧客</span>　…　<span class="btn">⚠ 楽楽自動応対: 止まっています</span>
+  <div class="box"><span class="mark">1</span>右上の楽楽自動応対のボタン（カーソルで詳しく・<span class="btn">今すぐ取り込む</span>）／ AIの残り: 本日あと○回</div>
+  <div class="box"><span class="mark">2</span>タイル：未対応（うち3日より前）・対応中・お客様の返事待ち・今日届いた</div>
+  <div class="box"><span class="mark">3</span>問い合わせの一覧：状態のタブ（未対応／対応中／お客様の返事待ち／返信済み・完了／すべて）、種類・経路・担当・検索　<span class="btn">検索</span>、表（受信・経過・種類・経路・お客様・要約・状態・担当）　● 1時間超　未送信の案あり</div>
   <div class="box"><span class="mark">4</span>詳細：届いた内容／種類（AIの見分け）<span class="btn">保存する</span> <span class="btn">AIで見分け直す</span>／抜き出した情報 <span class="btn">直す</span></div>
   <div class="box"><span class="mark">5</span>種類ごとのパネル（在庫照会・よくある質問・返品・特注）：<span class="btn">AIで返信文の案を作る</span> <span class="btn">ひな形で案を作る</span></div>
   <div class="box"><span class="mark">6</span>返信文：<span class="btn">保存する</span> <span class="btn">コピーする</span> <span class="btn">送信済みにする…</span> <span class="btn">使わない</span>　<span class="btn">＋ 手で返信文を書く</span></div>
@@ -1760,9 +1760,9 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>楽楽自動応対からの取り込みの状況と、今日のAIの残りの回数です。</td></tr>
-  <tr><td class="n">2</td><td>絞り込みの条件です。初めは「未対応・対応中・返事待ち」が出ます。</td></tr>
-  <tr><td class="n">3</td><td>問い合わせの一覧です。受信から1時間を超えたものに「● 1時間超」が出ます。</td></tr>
+  <tr><td class="n">1</td><td>楽楽自動応対からの自動の取り込みの状況です。止まっていると赤くなります。カーソルを合わせる（押す）と、最後に取り込んだ日時・エラーの内容と <span class="btn">今すぐ取り込む</span> が出ます。その下は今日のAIの残りの回数です。</td></tr>
+  <tr><td class="n">2</td><td>件数のまとめです。3日より前の未対応があると黄色になります。</td></tr>
+  <tr><td class="n">3</td><td>問い合わせの一覧です。初めは「未対応」のタブが、待たせている順（古い順）で出ます。種類の札は色分けされ、AIが見分けたものには「AI」が付きます。表は10行分の高さで中をスクロールします。受信から1時間を超えたものに「● 1時間超」が出ます。</td></tr>
   <tr><td class="n">4</td><td>問い合わせの本文と、AIが見分けた種類（「⚠ 要確認」は自信が低いもの）、AIが抜き出した情報（お客様の名前・注文番号・商品・希望日など）です。</td></tr>
   <tr><td class="n">5</td><td>種類に合わせた返信文の案の作り方です。</td></tr>
   <tr><td class="n">6</td><td>作った返信文の案です。案は複数残せます。</td></tr>
@@ -1771,8 +1771,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>使い方</h3>
 <div class="card"><strong>問い合わせを取り込む</strong>
   <ol class="steps">
-    <li>楽楽自動応対のメールは自動で取り込まれます（毎朝7時と、8〜20時の1時間おき）。すぐに取り込むときは <span class="btn">今すぐ取り込む</span> を押します。「続きは次の取り込みで取ります」と出たら、もう一度押します。</li>
-    <li>モールのメッセージなど自動で入らないものは、<span class="btn">貼り付けて取り込む</span> を押します。楽楽自動応対とのつながりが止まっているときも、メールの本文をこの方法で取り込めます。</li>
+    <li>楽楽自動応対のメールは自動で取り込まれます（毎朝7時と、8〜20時の1時間おき）。すぐに取り込むときは、右上の「楽楽自動応対」のボタンにカーソルを合わせ、<span class="btn">今すぐ取り込む</span> を押します。「続きは次の取り込みで取ります」と出たら、もう一度押します。</li>
+    <li>モールのメッセージなど自動で入らないものは、<span class="btn">＋ 問い合わせを登録</span> を押します。楽楽自動応対とのつながりが止まっているときも、メールの本文をこの方法で取り込めます。</li>
     <li>経路・受信日時（例: 2026/11/20 09:12）・お客様の名前・メールアドレス・件名・本文を入れます。前の問い合わせの続きなら「続きのメッセージ」で選びます。</li>
     <li>「取り込んだらAIで種類を見分ける」を選んで、<span class="btn">取り込む</span> を押します。</li>
   </ol>

@@ -23,13 +23,60 @@ const DUPLICATE_WINDOW_DAYS = 3;
 // ---- EV-01 一覧 ----
 
 export type InquiryFilter = {
-  // "open"(未対応・対応中・返事待ち)・"all"・個別の状態
-  status: "open" | "all" | InquiryStatus;
+  // "open"(未対応・対応中・返事待ち)・"done"(返信済み・完了・対応不要。2026-12-23 タブ)・"all"・個別の状態
+  status: InquiryStatusGroup | InquiryStatus;
   // ""(すべて)・"none"(未分類)・個別の種類
   category: "" | "none" | InquiryCategory;
   channel: "" | InquiryChannel;
   assignedTo: string;
   q: string;
+};
+
+export type InquiryStatusGroup = "open" | "done" | "all";
+const OPEN_STATUSES: InquiryStatus[] = ["new", "in_progress", "waiting"];
+// 待たせている順(古い順)に並べる絞り込み。済み・すべては新しい順
+const oldestFirst = (status: InquiryFilter["status"]): boolean => status === "open" || OPEN_STATUSES.includes(status as InquiryStatus);
+
+// 状態以外の絞り込み(種類・経路・担当・検索)。一覧とタブの件数で共通
+const otherConds = (sql: Sql, filter: InquiryFilter): SqlFragment => {
+  const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
+  return sql`
+    ${filter.category === "none" ? sql`and i.category is null` : filter.category ? sql`and i.category = ${filter.category}` : sql``}
+    ${filter.channel ? sql`and i.channel = ${filter.channel}` : sql``}
+    ${filter.assignedTo ? sql`and i.assigned_to = ${filter.assignedTo}` : sql``}
+    ${
+      like
+        ? sql`and (i.customer_name ilike ${like} or i.customer_email ilike ${like} or i.subject ilike ${like})`
+        : sql``
+    }`;
+};
+
+// タブの件数(2026-12-23 G01 の見直し)。種類・経路・担当・検索の絞り込みは効かせる
+export type InquiryTabCounts = Record<InquiryStatus, number>;
+export const countInquiriesByStatus = async (filter: InquiryFilter): Promise<InquiryTabCounts> => {
+  const rows = await query(
+    (sql) => sql<{ status: InquiryStatus; n: number }[]>`
+      select i.status, count(*)::int as n from inquiries i
+      where i.parent_inquiry_id is null ${otherConds(sql, filter)}
+      group by i.status`
+  );
+  const out: InquiryTabCounts = { new: 0, in_progress: 0, waiting: 0, replied: 0, closed: 0, ignored: 0 };
+  for (const r of rows) out[r.status] = r.n;
+  return out;
+};
+
+// タイル(2026-12-23 G01 の見直し): 未対応(うち3日より前)・今日届いた(楽楽・貼り付けなど)
+export type InquiryOverview = { newOld: number; todayTotal: number; todayApi: number };
+export const getInquiryOverview = async (): Promise<InquiryOverview> => {
+  const [r] = await query(
+    (sql) => sql<{ new_old: number; today_total: number; today_api: number }[]>`
+      select
+        count(*) filter (where status = 'new' and received_at < now() - interval '3 days')::int as new_old,
+        count(*) filter (where (received_at at time zone 'Asia/Tokyo')::date = (now() at time zone 'Asia/Tokyo')::date)::int as today_total,
+        count(*) filter (where source = 'api' and (received_at at time zone 'Asia/Tokyo')::date = (now() at time zone 'Asia/Tokyo')::date)::int as today_api
+      from inquiries where parent_inquiry_id is null`
+  );
+  return { newOld: r?.new_old ?? 0, todayTotal: r?.today_total ?? 0, todayApi: r?.today_api ?? 0 };
 };
 
 export type InquiryListItem = {
@@ -54,24 +101,18 @@ export const listInquiries = async (
   filter: InquiryFilter,
   page: number
 ): Promise<{ total: number; items: InquiryListItem[] }> => {
-  const like = filter.q ? `%${escapeLike(filter.q)}%` : null;
   const where = (sql: Sql): SqlFragment => sql`
     i.parent_inquiry_id is null
     ${
       filter.status === "open"
         ? sql`and i.status in ('new', 'in_progress', 'waiting')`
-        : filter.status === "all"
-          ? sql``
-          : sql`and i.status = ${filter.status}`
+        : filter.status === "done"
+          ? sql`and i.status in ('replied', 'closed', 'ignored')`
+          : filter.status === "all"
+            ? sql``
+            : sql`and i.status = ${filter.status}`
     }
-    ${filter.category === "none" ? sql`and i.category is null` : filter.category ? sql`and i.category = ${filter.category}` : sql``}
-    ${filter.channel ? sql`and i.channel = ${filter.channel}` : sql``}
-    ${filter.assignedTo ? sql`and i.assigned_to = ${filter.assignedTo}` : sql``}
-    ${
-      like
-        ? sql`and (i.customer_name ilike ${like} or i.customer_email ilike ${like} or i.subject ilike ${like})`
-        : sql``
-    }`;
+    ${otherConds(sql, filter)}`;
 
   const [{ total }] = await query((sql) => sql<{ total: number }[]>`select count(*)::int as total from inquiries i where ${where(sql)}`);
   const rows = await query(
@@ -109,7 +150,7 @@ export const listInquiries = async (
              ) as has_unsent_draft
       from inquiries i left join employees e on e.id = i.assigned_to
       where ${where(sql)}
-      order by i.received_at desc, i.id
+      order by ${oldestFirst(filter.status) ? sql`i.received_at asc` : sql`i.received_at desc`}, i.id
       limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`
   );
   return {
