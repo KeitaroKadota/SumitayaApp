@@ -1876,7 +1876,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   よくある質問と回答を登録する画面です。<a href="#s-inquiries">問い合わせ</a> の返信文を作るときの根拠になります。
   <ul>
-    <li>話題で絞り込み、質問・回答・ことばで検索できます。「使わないものも出す」で使っていないものも表示できます。</li>
+    <li>話題のタブ（件数付き）で切り替え、質問・回答・ことばで検索できます。「使わないものも出す」で使っていないものも表示できます。</li>
     <li><span class="btn">＋ 新しく作る</span> で、話題・質問・回答・ことば・根拠・元のURL・確かめた日を入れて1件ずつ作れます。</li>
     <li>同じ質問がすでにあるときは知らせます（それでも保存することもできます）。</li>
     <li>質問を押すと編集できます。使わなくなったものは「使う」のチェックを外します。</li>
@@ -1886,15 +1886,15 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 </div>
 <h3>画面の見かた</h3>
 <div class="screen"><div class="bar">よくある質問（おおよその配置）</div><div class="body">
-  <span class="title">よくある質問</span>　<span class="btn">＋ 新しく作る</span>　<span class="btn">CSVで取り込む</span>
-  <div class="box"><span class="mark">1</span>話題・検索（質問・回答・ことば）・使わないものも出す　<span class="btn">検索する</span></div>
+  <span class="title">よくある質問</span>　<span class="btn">＋ 新しく作る</span>　<span class="btn">CSVで取り込む</span>　<span class="btn">問い合わせへ</span>
+  <div class="box"><span class="mark">1</span>話題のタブ（件数付き）・検索（質問・回答・ことば）<span class="btn">検索</span>・使わないものも出す</div>
   <div class="box"><span class="mark">2</span>一覧（話題・質問・根拠・確かめた日・使う）</div>
-  <div class="box"><span class="mark">3</span>編集：話題・並び順・質問・回答・ことば・根拠・元のURL・確かめた日・使う　<span class="btn">保存する</span></div>
+  <div class="box"><span class="mark">3</span>編集：左に ① 質問と回答 ② 候補に出すことば・根拠、右に使われ方、下に固定の <span class="btn">保存する</span></div>
 </div></div>
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
-  <tr><td class="n">1</td><td>絞り込みです。</td></tr>
-  <tr><td class="n">2</td><td>よくある質問の一覧です。</td></tr>
+  <tr><td class="n">1</td><td>話題のタブと検索です。タブの数字はその話題の件数です。</td></tr>
+  <tr><td class="n">2</td><td>よくある質問の一覧です。表は10行分の高さで中をスクロールします。</td></tr>
   <tr><td class="n">3</td><td>「ことば」は、問い合わせの文にこの言葉があると候補に出すための言葉です（空白で区切ります。例: 法被 はっぴ 半纏 サイズ 身長）。</td></tr>
 </table></div>
 <h3>使い方</h3>
@@ -1907,8 +1907,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <div class="card"><strong>CSVでまとめて取り込む</strong>
   <ol class="steps">
     <li><span class="btn">CSVで取り込む</span> を押し、CSVファイル（4MBまで）を選びます。ID が空なら新規、入っていれば更新です。</li>
-    <li><span class="btn">内容を確認する</span> を押し、新規・更新・エラーを確かめます。</li>
-    <li><span class="btn">登録する</span> を押します（エラーの行は登録しません）。</li>
+    <li><span class="btn">内容を確認する</span> を押し、②の新規・更新・エラーのタブで中身を確かめます。</li>
+    <li>画面の下の <span class="btn">◯件を登録する</span> を押します（エラーの行は登録しません）。</li>
   </ol>
 </div>
 <div class="card link"><strong>ほかの画面とのつながり</strong>

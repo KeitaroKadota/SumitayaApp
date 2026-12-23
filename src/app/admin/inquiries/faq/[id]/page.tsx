@@ -1,7 +1,8 @@
 import { requireAccess } from "@/utils/auth";
 import { getFaqEntry } from "@/utils/faq";
 import { Alert } from "@/components/Alert";
-import { BackLink } from "@/components/LinkButton";
+import { BackLink, LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveFaq } from "../actions";
 import { FaqForm } from "../FaqForm";
 
@@ -24,10 +25,9 @@ export default async function FaqEditPage({ params }: PageProps<"/admin/inquirie
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/inquiries/faq" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">よくある質問の編集</h1>
+      <PageHeading title="よくある質問の編集">
+        <LinkButton href="/admin/inquiries/faq">よくある質問の一覧へ</LinkButton>
+      </PageHeading>
       <FaqForm
         key={faq.id}
         action={saveFaq.bind(null, faq.id)}

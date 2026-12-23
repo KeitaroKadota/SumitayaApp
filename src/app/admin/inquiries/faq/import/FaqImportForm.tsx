@@ -7,6 +7,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert } from "@/components/Alert";
 import { Button } from "@/components/Button";
+import { NumberedBand } from "@/components/NumberedBand";
+import { TABLE_BODY_ROW, TABLE_HEAD_CELL, TABLE_SCROLL_BOX } from "@/components/tableStyle";
 import { Field } from "@/components/Field";
 import { formatQuantity } from "@/utils/format";
 import type { FaqPlannedKind } from "@/utils/faqCsv";
@@ -84,107 +86,126 @@ export function FaqImportForm({ columnsText }: { columnsText: string }) {
   const hasErrors = (preview?.counts.error ?? 0) > 0;
   const nothingToApply = preview ? preview.counts.add + preview.counts.update === 0 : true;
 
-  return (
-    <div className="flex flex-col gap-6">
-      {error && <Alert tone="error">{error}</Alert>}
+  const countOf = (k: TabKey): number =>
+    !preview ? 0 : k === "all" ? preview.counts.add + preview.counts.update + preview.counts.error : preview.counts[k];
 
-      {/* 手順1 ファイルを選ぶ */}
-      <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-        <Field id="file" label="CSVファイル" required description={columnsText}>
-          <input
-            ref={fileRef}
-            id="file"
-            name="file"
-            type="file"
-            accept=".csv,text/csv"
-            className="min-h-11 text-base"
-            onChange={() => {
-              // ファイルを選び直したら、確認をやり直す
-              setPreview(null);
-              setError(null);
-            }}
-          />
-        </Field>
-        <p className="text-xs text-ink-muted">※更新の行は、空欄の項目も空にします。ファイルは4MBまでです。</p>
-        <div className="flex justify-end">
-          <Button disabled={busy !== null} onClick={() => run("preview")}>
-            {busy === "preview" ? "確認中…" : "内容を確認する"}
+  // 2026-12-23 G04 の見直し(案1): ① ファイルを選ぶ ② 確かめる(区分のタブ)、右に CSV の形、［登録する］は下に固定
+  return (
+    <div className="flex flex-col gap-4">
+      {error && <Alert tone="error">{error}</Alert>}
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          <NumberedBand n={1} title="ファイルを選ぶ">
+            <Field id="file" label="CSVファイル" required>
+              <input
+                ref={fileRef}
+                id="file"
+                name="file"
+                type="file"
+                accept=".csv,text/csv"
+                className="min-h-11 text-base"
+                onChange={() => {
+                  // ファイルを選び直したら、確認をやり直す
+                  setPreview(null);
+                  setError(null);
+                }}
+              />
+            </Field>
+            <div>
+              <Button disabled={busy !== null} onClick={() => run("preview")}>
+                {busy === "preview" ? "確認中…" : "内容を確認する"}
+              </Button>
+            </div>
+          </NumberedBand>
+
+          {preview && (
+            <NumberedBand
+              n={2}
+              title="確かめる"
+              right={`新規 ${formatQuantity(preview.counts.add)}・更新 ${formatQuantity(preview.counts.update)}・エラー ${formatQuantity(preview.counts.error)}`}
+            >
+              <p className="text-sm font-bold">
+                {preview.fileName}（{preview.encodingLabel}・{formatQuantity(preview.dataRowCount)}行）
+              </p>
+              {preview.warnings.map((w) => (
+                <Alert key={w} tone="warning">
+                  {w}
+                </Alert>
+              ))}
+              {preview.unusedColumns.length > 0 && <p className="text-sm text-ink-muted">使わなかった列: {preview.unusedColumns.join("、")}</p>}
+
+              <div className="flex flex-wrap gap-1 border-b border-line" role="tablist" aria-label="表示する区分">
+                {TABS.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t.key}
+                    onClick={() => setTab(t.key)}
+                    className={`-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-[3px] px-3.5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                      tab === t.key ? "border-primary text-primary" : "border-transparent text-ink-muted hover:text-ink"
+                    } ${t.key === "error" && countOf("error") > 0 && tab !== t.key ? "text-danger" : ""}`}
+                  >
+                    {t.label}
+                    <span className="text-xs font-normal">{formatQuantity(countOf(t.key))}</span>
+                  </button>
+                ))}
+              </div>
+
+              {rows.length === 0 ? (
+                <p className="text-sm text-ink-muted">この区分の行はありません。</p>
+              ) : (
+                <div className={TABLE_SCROLL_BOX}>
+                  <table className="w-full text-sm">
+                    <thead className="text-left">
+                      <tr>
+                        <th className={`${TABLE_HEAD_CELL} text-right`}>行</th>
+                        <th className={TABLE_HEAD_CELL}>区分</th>
+                        <th className={TABLE_HEAD_CELL}>質問</th>
+                        <th className={TABLE_HEAD_CELL}>内容</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r) => (
+                        <tr key={`${r.line}-${r.kind}`} className={`${TABLE_BODY_ROW} align-top`}>
+                          <td className="px-3 py-2 text-right tabular-nums">{r.line}</td>
+                          <td className={`px-3 py-2 whitespace-nowrap ${r.kind === "error" ? "font-bold text-danger" : ""}`}>{KIND_LABELS[r.kind]}</td>
+                          <td className="px-3 py-2">{r.question || "（空）"}</td>
+                          <td className="px-3 py-2">{r.kind === "error" ? <span className="text-danger">⚠ {r.detail}</span> : r.detail}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <p className="text-xs text-ink-muted">区分ごとに最大{ROWS_PER_VIEW}行まで表示します（件数はすべて数えています）。</p>
+            </NumberedBand>
+          )}
+        </div>
+        <aside className="flex min-w-0 flex-[1_1_320px] flex-col gap-4 lg:max-w-[360px]">
+          <section className="overflow-hidden rounded-lg border border-line bg-surface">
+            <h2 className="bg-primary px-4 py-2.5 font-bold text-white">CSVの形</h2>
+            <div className="flex flex-col gap-2 p-4 text-sm">
+              <p>{columnsText}</p>
+              <p className="text-ink-muted">更新の行は、空欄の項目も空にします。ファイルは4MBまでです。</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      {preview && (
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-line-strong bg-surface p-3 shadow-[0_-2px_8px_rgba(0,0,0,0.06)]">
+          {hasErrors && !nothingToApply && <p className="text-sm text-ink-muted">エラーの行は登録しません。</p>}
+          {nothingToApply && <p className="text-sm text-ink-muted">登録する内容がありません。</p>}
+          <Button variant="secondary" disabled={busy !== null} onClick={cancel}>
+            {busy === "cancel" ? "取消中…" : "取り消す"}
+          </Button>
+          <Button disabled={busy !== null || nothingToApply} onClick={() => run("apply")}>
+            {busy === "apply"
+              ? "登録中…"
+              : `${formatQuantity(preview.counts.add + preview.counts.update)}件を登録する`}
           </Button>
         </div>
-      </section>
-
-      {/* 手順2 確認して登録する */}
-      {preview && (
-        <section className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5">
-          <h2 className="text-lg font-bold">
-            {preview.fileName}（{preview.encodingLabel}・{formatQuantity(preview.dataRowCount)}行）
-          </h2>
-          <p className="text-sm tabular-nums">
-            新規 {formatQuantity(preview.counts.add)}件　更新 {formatQuantity(preview.counts.update)}件　エラー{" "}
-            {formatQuantity(preview.counts.error)}件
-          </p>
-          {preview.warnings.map((w) => (
-            <Alert key={w} tone="warning">
-              {w}
-            </Alert>
-          ))}
-          {preview.unusedColumns.length > 0 && (
-            <p className="text-sm text-ink-muted">使わなかった列: {preview.unusedColumns.join("、")}</p>
-          )}
-
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="表示する区分">
-            {TABS.map((t) => (
-              <Button
-                key={t.key}
-                role="tab"
-                aria-selected={tab === t.key}
-                variant={tab === t.key ? "primary" : "secondary"}
-                onClick={() => setTab(t.key)}
-              >
-                {t.label}
-              </Button>
-            ))}
-          </div>
-
-          {rows.length === 0 ? (
-            <p className="text-sm text-ink-muted">この区分の行はありません。</p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border border-line">
-              <table className="w-full text-sm">
-                <thead className="border-b border-line bg-canvas text-left">
-                  <tr>
-                    <th className="px-3 py-2 text-right">行</th>
-                    <th className="px-3 py-2">区分</th>
-                    <th className="px-3 py-2">質問</th>
-                    <th className="px-3 py-2">内容</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={`${r.line}-${r.kind}`} className="border-b border-line last:border-b-0 align-top">
-                      <td className="px-3 py-2 text-right tabular-nums">{r.line}</td>
-                      <td className={`px-3 py-2 ${r.kind === "error" ? "font-bold text-danger" : ""}`}>{KIND_LABELS[r.kind]}</td>
-                      <td className="px-3 py-2">{r.question || "（空）"}</td>
-                      <td className="px-3 py-2">{r.kind === "error" ? <span className="text-danger">⚠ {r.detail}</span> : r.detail}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p className="text-xs text-ink-muted">区分ごとに最大{ROWS_PER_VIEW}行まで表示します（件数はすべて数えています）。</p>
-
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {hasErrors && !nothingToApply && <p className="text-sm text-ink-muted">エラーの行は登録しません。</p>}
-            {nothingToApply && <p className="text-sm text-ink-muted">登録する内容がありません。</p>}
-            <Button variant="secondary" disabled={busy !== null} onClick={cancel}>
-              {busy === "cancel" ? "取消中…" : "取り消す"}
-            </Button>
-            <Button disabled={busy !== null || nothingToApply} onClick={() => run("apply")}>
-              {busy === "apply" ? "登録中…" : "登録する"}
-            </Button>
-          </div>
-        </section>
       )}
     </div>
   );

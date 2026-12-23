@@ -1,5 +1,6 @@
 import { requireAccess } from "@/utils/auth";
-import { BackLink } from "@/components/LinkButton";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeading } from "@/components/PageHeading";
 import { saveFaq } from "../actions";
 import { FaqForm } from "../FaqForm";
 
@@ -9,10 +10,9 @@ export default async function NewFaqPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <BackLink href="/admin/inquiries/faq" label="一覧へ" />
-      </div>
-      <h1 className="text-2xl font-bold">よくある質問の新規作成</h1>
+      <PageHeading title="よくある質問の新規作成">
+        <LinkButton href="/admin/inquiries/faq">よくある質問の一覧へ</LinkButton>
+      </PageHeading>
       <FaqForm action={saveFaq.bind(null, null)} initialValues={{ sort_order: "0", source_name: "site", is_active: "1" }} />
     </div>
   );
