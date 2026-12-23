@@ -191,7 +191,7 @@
     <li><a href="#g-e3">E 経費</a>（<a href="#s-expenses">一覧</a>）</li>
     <li><a href="#g-m">マスタ</a>
       <ol>
-        <li><a href="#s-employees">従業員</a>／<a href="#s-products">商品</a>／<a href="#s-suppliers">仕入先</a>／<a href="#s-customers">取引先</a>／<a href="#s-holidays">祝日・休業日</a></li>
+        <li><a href="#s-employees">従業員</a>／<a href="#s-products">商品</a>／<a href="#s-suppliers">仕入先</a>／<a href="#s-customers">取引先</a>／<a href="#s-holidays">祝日・休業日</a>／<a href="#s-login-history">ログインの記録</a></li>
       </ol>
     </li>
     <li><a href="#sp">スマホでの使い方</a>
@@ -231,6 +231,19 @@
   <tr><td>スマホのホーム</td><td>スマホ</td><td>打刻、自分のタスク、経費の登録、納品書の撮影、棚卸、在庫の増減、製造指示の「できた」の記録、LINE通知の設定、パスワード変更（<a href="#sp">スマホでの使い方</a>）</td></tr>
   <tr><td>管理画面</td><td>パソコン</td><td>問い合わせ・受注・在庫・売上・請求などの一覧を見て、確かめる仕事。スマホのホームの <span class="btn">管理画面へ</span> から開きます（管理画面の仕事の権限がある方だけに出ます）。管理画面の左メニューの <span class="btn">ホームへ</span> でスマホのホームに戻れます。</td></tr>
 </table></div>
+<h3>管理画面の共通の形</h3>
+<div class="card">
+  管理画面は、どの画面も同じ順番で並んでいます。
+  <ol class="steps">
+    <li><strong>見出し</strong>：左に朱の線と画面の名前、右にその画面でよく使うボタン（<span class="btn">＋ 新規登録</span>・<span class="btn">CSVで取り込む</span> など）と短い説明があります。ほかの画面へ戻るときも、見出しの右のボタン（<span class="btn">一覧へ</span> など）を使います。</li>
+    <li><strong>月や期間の切り替え</strong>：<span class="btn">‹ 前</span>・<span class="btn">次 ›</span> のボタンで切り替えます（月や期間で見る画面だけ）。</li>
+    <li><strong>数字のタイル</strong>：大事な数をまとめて出します。<strong>黄色</strong>は確かめたほうがよいもの、<strong>赤</strong>は直さないと先に進めないものです。</li>
+    <li><strong>藍の帯のカード</strong>：一覧や入力の欄は、上に藍色の帯の付いたカードに入っています。帯のすぐ下の<strong>件数付きのタブ</strong>（例: 未対応・対応済み・すべて）で切り替え、その下の丸い<strong>札</strong>（例: 分類・勘定科目）や検索で絞り込みます。</li>
+    <li><strong>表</strong>：見出しの行は、表を下へ動かしても上に残ります。名前やコードを押すと、詳しい画面が開きます。</li>
+    <li><strong>下に固定の操作の帯</strong>：入力の画面では、<span class="btn">保存する</span> などのボタンが画面の下に残るので、長い画面でも下まで動かさずに押せます。止める・消すボタンは左、保存は右にあります。</li>
+  </ol>
+  <p class="muted">広い画面では、右の脇に状態や説明の欄が出ることがあります。狭い画面では下に回ります。</p>
+</div>
 </section>
 
 <section class="sec" id="intro-login">
@@ -285,6 +298,7 @@
   <tr><td>商品・祝日・休業日</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">−</td></tr>
   <tr><td>仕入先</td><td class="c">○</td><td class="c">○</td><td class="c">−</td><td class="c">○</td></tr>
   <tr><td>取引先</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">○</td></tr>
+  <tr><td>ログインの記録</td><td class="c">○</td><td class="c">−</td><td class="c">−</td><td class="c">−</td></tr>
 </table></div>
 <p class="muted">打刻は、従業員の登録で「勤怠（打刻）の対象」になっている方だけが使えます。</p>
 </section>
@@ -2418,7 +2432,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
     <li>押し忘れは <span class="btn">打刻を追加する</span> で理由を入れて足せます。時刻を直すときは同じ種類の打刻を置き換えられます。</li>
     <li>間違えた打刻は、理由を入れて <span class="btn">取り消す</span> を押します（取り消した打刻も記録として残ります）。</li>
     <li>問題のない異常は、理由を入れて <span class="btn">確認済みにする</span> を押します（打刻漏れなどの「要修正」は、打刻を直すと解決します）。</li>
-    <li><span class="btn">シフトへ</span>・<span class="btn">異常へ</span> で <a href="#s-shifts">シフト</a>・<a href="#s-alerts">勤怠の異常</a> へ移れます。締め済みの期間は直せません。</li>
+    <li>見出しの右の <span class="btn">シフト</span>・<span class="btn">勤怠の異常</span>・<span class="btn">給与CSV</span> で <a href="#s-shifts">シフト</a>・<a href="#s-alerts">勤怠の異常</a>・<a href="#s-payroll">給与CSV</a> へ移れます。締め済みの期間は直せません。</li>
   </ul>
   <div>使える人：社長・経理</div>
   <div>自動で行われること：打刻を追加・取り消すと、その人のその週と期間の勤怠をその場でチェックし直し、直った異常は解決になってタスクも完了します（チェックできなかったときは、次の毎朝のチェックで行います）。確認済みにした異常のタスクも自動で完了します。</div>
@@ -2912,7 +2926,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <strong>この画面でできること</strong>
   祝日・定休日（水・木）・臨時休業・臨時営業を管理する画面です。年の初めに1年分を作り、臨時の休み・営業が決まったときに直します。
   <ul>
-    <li>年を切り替えて、その年の休日の一覧を見られます。月で絞り込めます。</li>
+    <li>年を切り替えて、その年の休日の一覧を見られます。上のタイルで、祝日・定休日・臨時休業・店が休みの日の数が分かります。月の札で絞り込めます。</li>
     <li><span class="btn">この年の休日を作る</span> で、祝日と定休日（水・木）をまとめて作ります。すでにある日は変えません。</li>
     <li>臨時休業・臨時営業は、日付・名前・種類を入れて <span class="btn">追加する</span> を押します。</li>
     <li><span class="btn">変更する</span> で、その日の名前・メモと、店を休みにするか営業にするかを変えられます。</li>
@@ -2931,7 +2945,7 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <div class="table-wrap"><table>
   <tr><th>番号</th><th>中身</th></tr>
   <tr><td class="n">1</td><td>臨時の休業・営業を足します。</td></tr>
-  <tr><td class="n">2</td><td>その年の休日の一覧です。月で絞り込めます。</td></tr>
+  <tr><td class="n">2</td><td>その年の休日の一覧です。月の札で絞り込めます。店は「休み」が赤、「営業」が緑の札で出ます。</td></tr>
 </table></div>
 <h3>使い方</h3>
 <div class="card"><strong>1年分を作る・変える</strong>
@@ -2945,6 +2959,50 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
   <ul>
     <li>ここの休業日は → 各一覧の「休」「祝」の印に使われます。</li>
     <li>勤怠の一覧・給与CSVの「休出」（休業日の勤務）の判定と、シフトのまとめて入力で休業日を飛ばすのに使われます。</li>
+  </ul>
+</div>
+</section>
+
+<section class="sec" id="s-login-history">
+<p class="crumb">マスタ ＞ ログインの記録</p>
+<h2>ログインの記録</h2>
+<div class="card lead">
+  <strong>この画面でできること</strong>
+  このシステムにログインを試した記録を見る画面です。知らない時刻・場所・端末からのログインや、失敗が続いていないかを確かめるときに使います。
+  <ul>
+    <li>上のタイルで、直近の記録のうちの成功・失敗の件数と、最後に失敗した日時・ログインIDが分かります。</li>
+    <li>「すべて」「失敗だけ」のタブ（件数付き）で切り替えられます。</li>
+    <li>一覧には、日時・ログインID・従業員・結果（成功・再設定して成功・パスワード違い・ロック中・IDが無い・使えないアカウント）・IPアドレス・端末（OS・ブラウザのおおよそ）が出ます。</li>
+    <li>新しい順に直近300件・1年分まで出ます。パスワードは記録していません。</li>
+  </ul>
+  <div>使える人：社長だけ</div>
+  <div>自動で行われること：ログインの画面でログインを試すたびに、1件ずつ記録されます。</div>
+</div>
+<h3>画面の見かた</h3>
+<div class="screen"><div class="bar">ログインの記録（おおよその配置）</div><div class="body">
+  <span class="title">ログインの記録</span>　説明の文
+  <div class="box"><span class="mark">1</span>数字のタイル：成功／失敗（黄）／最後の失敗（日時・ログインID）</div>
+  <div class="box"><span class="mark">2</span>藍の帯「記録」：すべて・失敗だけのタブ（件数付き）</div>
+  <div class="box"><span class="mark">3</span>一覧（日時・ログインID・従業員・結果・IPアドレス・端末）</div>
+</div></div>
+<div class="table-wrap"><table>
+  <tr><th>番号</th><th>中身</th></tr>
+  <tr><td class="n">1</td><td>失敗があると黄色になります。数は直近の記録（すべて）から数えます。</td></tr>
+  <tr><td class="n">2</td><td>失敗だけを見たいときは「失敗だけ」を押します。</td></tr>
+  <tr><td class="n">3</td><td>結果は、成功が緑、失敗が赤の札で出ます。端末の欄にマウスを乗せると、ブラウザの情報をそのまま見られます。</td></tr>
+</table></div>
+<h3>使い方</h3>
+<div class="card"><strong>あやしいログインがないか確かめる</strong>
+  <ol class="steps">
+    <li>「失敗だけ」を押し、同じログインIDの失敗が続いていないか、知らないIPアドレス・端末がないかを見ます。</li>
+    <li>心当たりのない成功があれば、<a href="#s-employees">従業員</a> の画面のアカウントの欄で <span class="btn">初期パスワードを発行</span> か <span class="btn">再設定リンクを送る</span> を押し、パスワードを変えてください。</li>
+  </ol>
+</div>
+<div class="note"><strong>注意</strong><br>パスワードを5回続けて間違えると、そのアカウントは15分ロックされます（結果は「ロック中」）。15分たつと自動で解けます。本人に心当たりがあるかを確かめてください。</div>
+<div class="card link"><strong>ほかの画面とのつながり</strong>
+  <ul>
+    <li>ログインの画面でログインを試すと → ここに記録されます。</li>
+    <li>パスワードの発行・再設定は → <a href="#s-employees">従業員</a> の画面のアカウントの欄で行います。</li>
   </ul>
 </div>
 </section>
