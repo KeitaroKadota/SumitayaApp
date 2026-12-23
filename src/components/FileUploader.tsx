@@ -119,6 +119,7 @@ export function FileUploader({
   maxFiles = 1,
   disabled = false,
   allowPdf = true,
+  pickMany = false,
   note,
 }: {
   files: PreparedFile[];
@@ -127,12 +128,15 @@ export function FileUploader({
   maxFiles?: number;
   disabled?: boolean;
   allowPdf?: boolean;
+  // true: 「写真をまとめて選ぶ」(アルバムから何枚でも)を足し、PDF も何個でも選べるようにする(C-01 G02B。2026-12-23)
+  pickMany?: boolean;
   note?: string;
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const cameraRef = useRef<HTMLInputElement>(null);
   const pdfRef = useRef<HTMLInputElement>(null);
+  const albumRef = useRef<HTMLInputElement>(null);
   const full = files.length >= maxFiles;
 
   const onFiles = async (list: FileList | null) => {
@@ -180,6 +184,7 @@ export function FileUploader({
     setBusy(false);
     if (cameraRef.current) cameraRef.current.value = "";
     if (pdfRef.current) pdfRef.current.value = "";
+    if (albumRef.current) albumRef.current.value = "";
   };
 
   const remove = (key: string) => {
@@ -230,6 +235,11 @@ export function FileUploader({
           <Button variant="secondary" onClick={() => cameraRef.current?.click()} disabled={disabled || busy}>
             ＋ 撮影
           </Button>
+          {pickMany && (
+            <Button variant="secondary" onClick={() => albumRef.current?.click()} disabled={disabled || busy}>
+              写真をまとめて選ぶ
+            </Button>
+          )}
           {allowPdf && (
             <Button variant="secondary" onClick={() => pdfRef.current?.click()} disabled={disabled || busy}>
               PDFを選ぶ
@@ -248,10 +258,22 @@ export function FileUploader({
             ref={pdfRef}
             type="file"
             accept="application/pdf"
+            multiple={pickMany}
             aria-label="PDFを選ぶ"
             className="hidden"
             onChange={(e) => onFiles(e.target.files)}
           />
+          {pickMany && (
+            <input
+              ref={albumRef}
+              type="file"
+              accept="image/*"
+              multiple
+              aria-label="写真をまとめて選ぶ"
+              className="hidden"
+              onChange={(e) => onFiles(e.target.files)}
+            />
+          )}
         </div>
       )}
       {busy && <p className="text-sm text-primary">写真を小さくしています…</p>}

@@ -35,6 +35,8 @@ export type ReadStatus = keyof typeof READ_STATUSES;
 
 // 【仮】1件の納品書のページ数・明細の数(00_仮決め一覧 C-01-仮-02)
 export const SLIP_MAX_PAGES = 5;
+// まとめて上げる(G02B。1枚の写真・1つのPDF＝1件の納品書)の1回の件数の上限(仮。2026-12-23 角田さん B-1)
+export const SLIP_BATCH_MAX = 10;
 export const SLIP_MAX_LINES = 100;
 // 【仮】読み取りの確かさの基準。伝票か明細のどれかがこれ未満なら「要確認」(C-01-仮-01)
 export const CONFIDENCE_THRESHOLD = 0.8;

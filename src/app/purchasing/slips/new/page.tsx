@@ -1,5 +1,6 @@
 // G02 納品書を撮る・上げる(スマホ。PCでも使える。C-01 03 EV-04)。機能キー purchasing(社長・店舗・経理)。
 // ページを選ぶとすぐに保存し、「上げて読み取る」で納品書を作って AI で読み取る。終わったら G03(確認・修正)へ移る。
+import Link from "next/link";
 import { fullName, requireAccess } from "@/utils/auth";
 import { CAPTURE_URL } from "@/utils/deliverySlipServer";
 import { getAiUsage } from "@/utils/gemini";
@@ -32,6 +33,13 @@ export default async function NewDeliverySlipPage() {
           <BackLink href="/" label="ホーム" />
         </div>
         <h1 className="text-xl font-bold">納品書を撮る</h1>
+        <Link
+          href="/purchasing/slips/batch"
+          className="flex items-center justify-between gap-2 rounded-lg border border-primary bg-primary-soft px-4 py-3 text-sm font-bold text-primary"
+        >
+          <span>何件もまとめて上げる（1枚＝1件）</span>
+          <span aria-hidden="true">›</span>
+        </Link>
         <AiUsageNotice usage={usage} />
         {usage.state === "stopped" && (
           <p className="text-sm text-ink-muted">AIを使えないときは、上げたあとに画像を見ながら手で入力できます。</p>

@@ -12,6 +12,7 @@ import {
   arePagesUsable,
   createSlip,
   duplicateNoteOf,
+  getSlip,
   isActiveSupplier,
   readSlipWithAi,
   slipUrl,
@@ -70,4 +71,55 @@ export async function createDeliverySlip(_prev: FormState, formData: FormData): 
   // 手順5: G03 へ
   revalidatePath(SLIPS_URL);
   redirect(`${slipUrl(id)}?read=${outcome}`);
+}
+
+// ---- まとめて上げる(G02B。1枚の写真・1つのPDF＝1件の納品書。2026-12-23 角田さん B-1) ----
+// 画面が1件ずつ「作る」→ 全部作れたら1件ずつ「読み取る」を呼ぶ。画面を閉じても、作った納品書は残る
+// (読み取っていない分は「待ち」のまま。G03 の「もう一度AIで読み取る」で読める)。
+
+export type BatchCreateResult = { ok: true; id: string } | { ok: false; error: string };
+
+export async function createBatchSlip(fileId: string, supplierId: string): Promise<BatchCreateResult> {
+  const me = await requireAccess("purchasing", CAPTURE_URL);
+  // CH-04(1ページ)・仕入先
+  if (supplierId && !(await isActiveSupplier(supplierId))) return { ok: false, error: "仕入先を選び直してください。" };
+  if (!(await arePagesUsable([fileId], me.id))) return { ok: false, error: "使えないファイルです。選び直してください。" };
+  try {
+    const id = await createSlip([fileId], supplierId || null, me.id);
+    revalidatePath(SLIPS_URL);
+    return { ok: true, id };
+  } catch (e) {
+    console.error("納品書を登録できませんでした:", e instanceof Error ? e.message : e);
+    return { ok: false, error: "登録できませんでした。" };
+  }
+}
+
+export type BatchReadResult = {
+  outcome: "done" | "manual" | "failed" | "busy";
+  // 読み取れたときの中身の要約(仕入先・納品日・明細の行数)
+  summary: string;
+};
+
+export async function readBatchSlip(id: string): Promise<BatchReadResult> {
+  const me = await requireAccess("purchasing", CAPTURE_URL);
+  let outcome: BatchReadResult["outcome"] = "failed";
+  try {
+    outcome = await readSlipWithAi(id, me.id);
+  } catch (e) {
+    console.error("納品書を読み取れませんでした:", e instanceof Error ? e.message : e);
+  }
+  let summary = "";
+  try {
+    const loaded = await getSlip(id);
+    if (loaded && outcome === "done") {
+      const { slip, lines } = loaded;
+      summary = [slip.supplierName ?? slip.supplierNameRead ?? "仕入先（不明）", slip.deliveryDate ? formatDateShort(slip.deliveryDate) : "", `${lines.length}行`]
+        .filter(Boolean)
+        .join("・");
+    }
+  } catch {
+    // 要約が作れなくても読み取りの結果は返す
+  }
+  revalidatePath(SLIPS_URL);
+  return { outcome, summary };
 }
