@@ -2193,8 +2193,8 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>使い方</h3>
 <div class="card"><strong>請求書を登録して支払予定にする</strong>
   <ol class="steps">
-    <li><span class="btn">請求書を登録する</span> を押し、種類（仕入れ（発注・検収と照らし合わせる）／その他（家賃・電気・外注など））と、分かれば仕入先を選びます。</li>
-    <li>請求書の写真かPDFを選び、<span class="btn">登録して読み取る</span> を押します（30秒ほどかかることがあります）。AIを使わないときは <span class="btn">AIを使わずに手で入力する</span> を押します。</li>
+    <li><span class="btn">請求書を登録する</span> を押し、① 種類（仕入れ（発注・検収と照らし合わせる）／その他（家賃・電気・外注など））と、② 分かれば仕入先を選びます。右側に、最近登録した請求書と、今日のAIの残りの回数が出ます。</li>
+    <li>③ 請求書の写真かPDFを選び、<span class="btn">登録して読み取る</span> を押します（30秒ほどかかることがあります）。AIを使わないときは <span class="btn">AIを使わずに手で入力する</span> を押します。</li>
     <li>画像と読み取り結果を見比べて直し、<span class="btn">保存する</span> を押します。</li>
     <li>仕入れの請求書は「明細と突合」を確かめます。差があっても正しいときは、理由（例: 値上げの連絡あり）を入れて <span class="btn">差異を認める</span> を押します。</li>
     <li><span class="btn">確認して支払予定にする</span> を押します。できないときは「支払予定にするには、次を直して…」と出るので直します。</li>
@@ -2367,14 +2367,15 @@ https://（このシステムのアドレス）/tasks/（タスクの番号）</
 <h3>使い方</h3>
 <div class="card"><strong>はじめに口座を登録する</strong>
   <ol class="steps">
-    <li><span class="btn">口座の設定</span> を押し、<span class="btn">口座を登録する</span> を押します。</li>
+    <li><span class="btn">口座の設定</span> を押し、<span class="btn">＋ 口座を登録する</span> を押します。</li>
     <li>銀行名・支店名・種類・口座番号（下4けた）・CSVの形・「消込の対象にする」を入れて <span class="btn">保存する</span> を押します。</li>
+    <li>口座の設定の上の数字で、登録した口座・消込の対象・取り込めない対象の口座が分かります。消込の対象でCSVの形が決まっていない口座は、表に黄色の「未設定（取り込めません）」の札が出ます。表の「最後の取り込み」で、いつ明細を取り込んだかも分かります。</li>
   </ol>
 </div>
 <div class="card"><strong>明細を取り込んで消し込む</strong>
   <ol class="steps">
     <li><span class="btn">明細を取り込む</span> を押し、① 口座、② ネットバンキングの「入出金明細」からダウンロードしたCSVを選びます。</li>
-    <li><span class="btn">内容を確認する</span> を押し、よければ <span class="btn">登録する（新規 ○件）</span> を押します。</li>
+    <li><span class="btn">内容を確認する</span> を押します。確認の上の数字（新しく入る・取り込み済み・エラー・期間）と表を見て、よければ <span class="btn">登録する（新規 ○件）</span> を押します。取り込みの画面の右側に、口座ごとの入っている期間が出ます。</li>
     <li>未消込の一覧で、候補の請求書が正しければ <span class="btn">消込する</span> を押します。違うときは <span class="btn">ほかを選ぶ</span>（候補が無いときは <span class="btn">請求書を選ぶ</span>）で選んで <span class="btn">消込する</span>。</li>
     <li>請求書と関係のない入金は <span class="btn">対象外にする</span> を押し、理由を選びます。</li>
   </ol>

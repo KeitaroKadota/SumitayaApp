@@ -269,6 +269,12 @@ export const listPayables = async (filter: PayableFilter, page: number): Promise
   return { total: count.n, items: rows.map(toPayable) };
 };
 
+// G02 の脇(2026-12-23 案1): 最近登録した請求書(登録の新しい順)
+export const listRecentPayables = async (limit: number): Promise<Payable[]> => {
+  const rows = await query((sql) => SELECT_PAYABLE(sql, sql`true`, sql`order by r.created_at desc limit ${limit}`));
+  return rows.map(toPayable);
+};
+
 // 状態ごとの件数(タブ・左メニューのバッジ)
 export const countPayablesByTab = async (): Promise<Record<PayableTab, number>> => {
   const rows = await query((sql) => sql<{ status: PayableStatus; n: number }[]>`

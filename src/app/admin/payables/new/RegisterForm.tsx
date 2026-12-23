@@ -74,17 +74,17 @@ export function RegisterForm({
       {state.formError && <Alert tone="error">{state.formError}</Alert>}
       {sendError && <Alert tone="error">{sendError}</Alert>}
 
-      <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+      <div className="flex flex-col gap-4">
         <RadioGroup
           name="kind"
-          label="種類"
+          label="① 種類"
           required
           options={KIND_OPTIONS}
           defaultValue={state.values.kind || "purchase"}
           disabled={busy}
           error={e.kind}
         />
-        <Field id="supplier_id" label="仕入先（分かれば）" error={e.supplier_id}>
+        <Field id="supplier_id" label="② 仕入先（分かれば）" error={e.supplier_id}>
           <Select id="supplier_id" name="supplier_id" defaultValue={state.values.supplier_id ?? ""} disabled={busy} invalid={!!e.supplier_id}>
             <option value="">AIに任せる</option>
             {suppliers.map((s) => (
@@ -95,7 +95,7 @@ export function RegisterForm({
           </Select>
         </Field>
         <div className="flex flex-col gap-1">
-          <p className="flex items-center gap-2 text-sm font-bold">請求書</p>
+          <p className="flex items-center gap-2 text-sm font-bold">③ 請求書</p>
           <FileUploader
             files={files}
             onChange={(next) => {
@@ -116,7 +116,7 @@ export function RegisterForm({
         name="mode"
         value="ai"
         disabled={busy || !configured || files.length === 0}
-        className={buttonClassName("primary", "lg", "w-full")}
+        className={buttonClassName("primary", "lg", "w-full sm:w-auto sm:self-start")}
       >
         {sending ? "送信中…" : pending && mode === "ai" ? "読み取り中…（30秒ほどかかることがあります）" : "登録して読み取る"}
       </button>

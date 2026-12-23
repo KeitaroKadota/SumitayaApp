@@ -22,6 +22,15 @@ export const maxDuration = 60;
 // 確認の画面に出す先頭の件数(02 G02)と、エラーの文の数の上限
 const PREVIEW_ROWS = 20;
 const MAX_ERRORS_SHOWN = 200;
+// 取引日の期間(「12/01〜12/22」。1日だけならその日、無ければ「−」)
+const periodLabelOf = (dates: string[]): string => {
+  if (dates.length === 0) return "−";
+  const sorted = [...dates].sort();
+  const from = formatDateShort(sorted[0]);
+  const to = formatDateShort(sorted[sorted.length - 1]);
+  return from === to ? from : `${from}〜${to}`;
+};
+
 const STATUS_LABELS = { new: "新規", imported: "取込済み", duplicate: "重複（取り込まない）" } as const;
 
 const json = (body: BankImportResponse, status = 200) => Response.json(body, { status });
@@ -102,6 +111,10 @@ export async function POST(request: Request) {
         errors: planned.errors.slice(0, MAX_ERRORS_SHOWN).map((e) => e.message),
         unusedColumns: planned.unusedColumns,
         newCount: c.add,
+        importedCount: c.same,
+        depositCount: planned.depositCount,
+        withdrawalCount: planned.withdrawalCount,
+        periodLabel: periodLabelOf(planned.entries.map((e) => e.transactionOn)),
         rows: planned.entries.slice(0, PREVIEW_ROWS).map((e) => ({
           line: e.line,
           dateLabel: formatDateShort(e.transactionOn),

@@ -52,6 +52,11 @@ export type BankImportPreview = {
   errors: string[];
   unusedColumns: string[];
   newCount: number;
+  // 確認のタイル(2026-12-23 G02 の見直し 案1): 取り込み済みの件数・入金と出金の件数・取引日の期間
+  importedCount: number;
+  depositCount: number;
+  withdrawalCount: number;
+  periodLabel: string;
   rows: BankPreviewRow[];
 };
 

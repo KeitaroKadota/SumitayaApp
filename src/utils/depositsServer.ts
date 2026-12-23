@@ -407,6 +407,22 @@ export const sumMatchedDeposits = async (accountId: string, month: string): Prom
   return row?.total ?? 0;
 };
 
+// G02・G04 の脇と表(2026-12-23 案1): 口座ごとの、入っている明細の取引日の期間と、最後の取り込みの日時
+export type AccountImportInfo = { from: string | null; to: string | null; lastImportedAt: Date | null };
+export const listAccountImportInfo = async (): Promise<Map<string, AccountImportInfo>> => {
+  const rows = await query(
+    (sql) => sql<{ bank_account_id: string; from_on: string | null; to_on: string | null; last_at: Date | null }[]>`
+      select a.id as bank_account_id,
+             to_char(min(t.transaction_on), 'YYYY-MM-DD') as from_on,
+             to_char(max(t.transaction_on), 'YYYY-MM-DD') as to_on,
+             max(t.created_at) as last_at
+      from bank_accounts a
+      left join bank_transactions t on t.bank_account_id = a.id
+      group by a.id`
+  );
+  return new Map(rows.map((r) => [r.bank_account_id, { from: r.from_on, to: r.to_on, lastImportedAt: r.last_at }]));
+};
+
 // 左メニューの件数のバッジ(未消込の入金。すべての口座・月)
 export const countUnmatchedDeposits = async (): Promise<number> => {
   const [row] = await query(
